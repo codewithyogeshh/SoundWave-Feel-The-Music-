@@ -15,6 +15,7 @@ import 'package:soundwave/core/widgets/app_background.dart';
 import 'package:soundwave/core/widgets/glass_card.dart';
 import 'package:soundwave/core/widgets/premium_dialog.dart';
 import 'package:soundwave/core/widgets/premium_sheet.dart';
+import 'package:soundwave/core/widgets/premium_snackbar.dart';
 import 'package:soundwave/core/widgets/reveal.dart';
 import 'package:soundwave/features/online/widgets/download_options_sheet.dart';
 import 'package:soundwave/features/player/models/song_model.dart';
@@ -1214,7 +1215,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
         onTap: () {
           HapticFeedback.lightImpact();
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
+            PremiumSnackBar(
               content: Text('Sharing "${song.title}" by ${song.artist}'),
             ),
           );
@@ -2448,7 +2449,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                                     .addSongToPlaylist(pl.id, song);
                                 Navigator.pop(ctx);
                                 ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
+                                  PremiumSnackBar(
                                     content: Text('Added to ${pl.name}'),
                                   ),
                                 );
@@ -2687,7 +2688,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                         ref.read(sleepTimerProvider.notifier).startEndOfTrack();
                         Navigator.pop(ctx);
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
+                          PremiumSnackBar(
                             content: Text(
                               'Sleep timer: pausing after the current song',
                             ),
@@ -2708,7 +2709,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                           ref.read(sleepTimerProvider.notifier).startTimer(mins);
                           Navigator.pop(ctx);
                           ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
+                            PremiumSnackBar(
                               content: Text(
                                 'Sleep timer set for $mins minutes with volume fade-out',
                               ),
@@ -2746,7 +2747,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                                 .addMinutes(5);
                             Navigator.pop(ctx);
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
+                              PremiumSnackBar(
                                 content:
                                     Text('Added 5 minutes to sleep timer'),
                               ),
@@ -2776,7 +2777,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                                 .cancelTimer();
                             Navigator.pop(ctx);
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
+                              PremiumSnackBar(
                                 content: Text('Sleep timer cancelled'),
                               ),
                             );

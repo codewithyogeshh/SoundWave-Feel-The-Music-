@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:soundwave/core/widgets/premium_snackbar.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:soundwave/app/theme/text_styles.dart';
@@ -86,13 +87,13 @@ class _UpdateAvailableDialogState extends ConsumerState<UpdateAvailableDialog> {
       );
       if (!opened && mounted) {
         ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-          const SnackBar(content: Text('Could not open the download link.')),
+          PremiumSnackBar(content: Text('Could not open the download link.')),
         );
       }
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-        const SnackBar(content: Text('Could not open the download link.')),
+        PremiumSnackBar(content: Text('Could not open the download link.')),
       );
     }
   }

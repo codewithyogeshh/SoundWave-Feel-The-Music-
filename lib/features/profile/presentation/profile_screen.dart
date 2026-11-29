@@ -9,6 +9,7 @@ import 'package:soundwave/core/widgets/developer_spotlight_card.dart';
 import 'package:soundwave/core/widgets/glass_card.dart';
 import 'package:soundwave/core/widgets/premium_dialog.dart';
 import 'package:soundwave/core/widgets/premium_sheet.dart';
+import 'package:soundwave/core/widgets/premium_snackbar.dart';
 import 'package:soundwave/core/widgets/song_track_tile.dart';
 import 'package:soundwave/features/library/services/library_storage_service.dart';
 import 'package:soundwave/features/online/services/download_service.dart';
@@ -434,7 +435,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       onTap: () {
                         ref.read(themeProvider.notifier).setTheme(theme);
                         ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
+                          PremiumSnackBar(
                             content: Text('Switched to ${theme.label} theme'),
                             duration: const Duration(seconds: 1),
                             backgroundColor: theme.secondaryBackground,
@@ -530,7 +531,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 onChanged: (val) {
                   ref.read(highQualityStreamProvider.notifier).setEnabled(val);
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
+                    PremiumSnackBar(
                       content: Text(
                         val
                             ? 'Streaming in 320 kbps'
@@ -623,7 +624,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 onChanged: (val) {
                   ref.read(batterySaverProvider.notifier).setEnabled(val);
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
+                    PremiumSnackBar(
                       content: Text(val ? 'Battery saver on — glow and equalizer effects paused' : 'Battery saver off'),
                       duration: const Duration(seconds: 1),
                     ),
@@ -641,7 +642,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 onChanged: (val) {
                   ref.read(pauseOnHeadphoneUnplugProvider.notifier).setEnabled(val);
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
+                    PremiumSnackBar(
                       content: Text(val ? 'Music will pause when headphones disconnect' : 'Music will keep playing without headphones'),
                       duration: const Duration(seconds: 1),
                     ),
@@ -659,7 +660,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 onChanged: (val) {
                   ref.read(pauseOnLowBatteryProvider.notifier).setEnabled(val);
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
+                    PremiumSnackBar(
                       content: Text(val ? 'Music will pause at 15% battery' : 'Music will keep playing on low battery'),
                       duration: const Duration(seconds: 1),
                     ),
@@ -677,7 +678,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 onChanged: (val) {
                   ref.read(stopWhenAppClosedProvider.notifier).setEnabled(val);
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
+                    PremiumSnackBar(
                       content: Text(val ? 'Swiping the app away will stop the music' : 'Music keeps playing after the app is swiped away'),
                       duration: const Duration(seconds: 1),
                     ),
@@ -699,7 +700,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 onTap: () {
                   ref.read(libraryProvider.notifier).scanLocalMusic();
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
+                    PremiumSnackBar(
                       content: Text('Scanning device storage for music...'),
                       duration: Duration(seconds: 2),
                     ),
@@ -717,7 +718,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   PaintingBinding.instance.imageCache.clear();
                   PaintingBinding.instance.imageCache.clearLiveImages();
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
+                    PremiumSnackBar(
                       content: Text('Memory and artwork cache cleared successfully!'),
                       duration: Duration(seconds: 2),
                     ),
@@ -1316,7 +1317,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                             .setDestination(option.destination);
                         Navigator.of(sheetContext).pop();
                         ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
+                          PremiumSnackBar(
                             content: Text(
                               option.destination == DownloadDestination.inApp
                                   ? 'Downloads will be saved inside SoundWave'
@@ -1445,7 +1446,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                             .setDuration(option);
                         Navigator.of(sheetContext).pop();
                         ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
+                          PremiumSnackBar(
                             content: Text(
                               option == Duration.zero
                                   ? 'Fade off — music starts and stops instantly'
@@ -1679,7 +1680,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final count = storage.getCachedLyricsCount();
     if (count == 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No saved lyrics to clear')),
+        PremiumSnackBar(content: Text('No saved lyrics to clear')),
       );
       return;
     }
@@ -1718,7 +1719,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     if (!mounted) return;
     setState(() {});
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Saved lyrics cleared')),
+      PremiumSnackBar(content: Text('Saved lyrics cleared')),
     );
   }
 
@@ -1738,7 +1739,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       debugPrint('ProfileScreen: sharing the app failed: $error');
       if (!context.mounted) return;
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-        const SnackBar(content: Text('Could not share the app on this device.')),
+        PremiumSnackBar(content: Text('Could not share the app on this device.')),
       );
     }
   }

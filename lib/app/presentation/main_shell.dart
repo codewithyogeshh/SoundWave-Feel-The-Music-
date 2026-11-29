@@ -9,6 +9,7 @@ import 'package:soundwave/core/widgets/app_background.dart';
 import 'package:soundwave/core/widgets/gradient_button.dart';
 import 'package:soundwave/core/widgets/premium_dialog.dart';
 import 'package:soundwave/core/widgets/premium_sheet.dart';
+import 'package:soundwave/core/widgets/premium_snackbar.dart';
 import 'package:soundwave/features/explore/presentation/explore_screen.dart';
 import 'package:soundwave/features/home/presentation/home_screen.dart';
 import 'package:soundwave/features/library/presentation/library_screen.dart';
@@ -163,7 +164,7 @@ class _MainShellState extends ConsumerState<MainShell>
                       await ref.read(libraryProvider.notifier).scanLocalMusic();
                       if (mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
+                          PremiumSnackBar(
                             backgroundColor: AppColors.secondaryBackground,
                             behavior: SnackBarBehavior.floating,
                             shape: RoundedRectangleBorder(
@@ -182,7 +183,7 @@ class _MainShellState extends ConsumerState<MainShell>
                     } else {
                       if (mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
+                          PremiumSnackBar(
                             backgroundColor: AppColors.secondaryBackground,
                             behavior: SnackBarBehavior.floating,
                             shape: RoundedRectangleBorder(

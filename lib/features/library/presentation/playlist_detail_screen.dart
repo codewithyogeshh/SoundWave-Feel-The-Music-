@@ -8,6 +8,7 @@ import 'package:soundwave/core/widgets/app_background.dart';
 import 'package:soundwave/core/widgets/empty_state_widget.dart';
 import 'package:soundwave/core/widgets/gradient_button.dart';
 import 'package:soundwave/core/widgets/premium_dialog.dart';
+import 'package:soundwave/core/widgets/premium_menu.dart';
 import 'package:soundwave/core/widgets/premium_sheet.dart';
 import 'package:soundwave/core/widgets/song_track_tile.dart';
 import 'package:soundwave/features/library/models/playlist_model.dart';
@@ -62,7 +63,7 @@ class PlaylistDetailScreen extends ConsumerWidget {
                 if (playlist.isCustom)
                   PopupMenuButton<String>(
                     icon: const Icon(Icons.more_vert_rounded, color: Colors.white),
-                    color: AppColors.secondaryBackground,
+                    tooltip: 'Playlist options',
                     onSelected: (val) {
                       if (val == 'rename') {
                         _showRenameDialog(context, ref, playlist);
@@ -71,13 +72,19 @@ class PlaylistDetailScreen extends ConsumerWidget {
                       }
                     },
                     itemBuilder: (ctx) => [
-                      const PopupMenuItem(
+                      premiumMenuItem(
+                        theme: activeTheme,
                         value: 'rename',
-                        child: Text('Rename Playlist', style: TextStyle(color: Colors.white)),
+                        icon: Icons.edit_outlined,
+                        label: 'Rename Playlist',
+                        accent: AppColors.purple,
                       ),
-                      const PopupMenuItem(
+                      premiumMenuItem(
+                        theme: activeTheme,
                         value: 'delete',
-                        child: Text('Delete Playlist', style: TextStyle(color: Colors.redAccent)),
+                        icon: Icons.delete_outline_rounded,
+                        label: 'Delete Playlist',
+                        danger: true,
                       ),
                     ],
                   ),

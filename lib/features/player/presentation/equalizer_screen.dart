@@ -90,28 +90,74 @@ class EqualizerScreen extends ConsumerWidget {
                 const SizedBox(height: 18),
 
                 // 5-Band Vertical Slider Console
+                _buildConsoleHeader('5-BAND CONSOLE', 'dB SCALE', activeTheme),
+                const SizedBox(height: 8),
                 _buildSlidersConsole(context, eq, eqNotifier, activeTheme),
                 const SizedBox(height: 18),
 
                 // Bass Boost & 3D Spatial Virtualizer Effects
+                _buildConsoleHeader('ACOUSTIC ENHANCERS', 'STUDIO', activeTheme),
+                const SizedBox(height: 8),
                 _buildAcousticEnhancers(context, eq, eqNotifier, activeTheme),
                 const SizedBox(height: 20),
 
                 // Reset Action
                 Center(
-                  child: TextButton.icon(
-                    onPressed: eq.isEnabled ? () => eqNotifier.resetToFlat() : null,
-                    icon: Icon(
-                      Icons.refresh_rounded,
-                      size: 18,
-                      color: eq.isEnabled ? activeTheme.secondaryAccent : AppColors.textMuted,
-                    ),
-                    label: Text(
-                      'Reset to Studio Flat (0 dB)',
-                      style: TextStyle(
-                        color: eq.isEnabled ? activeTheme.secondaryAccent : AppColors.textMuted,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
+                  child: GestureDetector(
+                    onTap: eq.isEnabled ? () => eqNotifier.resetToFlat() : null,
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 220),
+                      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [
+                            activeTheme.secondaryAccent
+                                .withValues(alpha: eq.isEnabled ? 0.24 : 0.08),
+                            activeTheme.primaryAccent
+                                .withValues(alpha: eq.isEnabled ? 0.16 : 0.05),
+                          ],
+                        ),
+                        borderRadius: BorderRadius.circular(30),
+                        border: Border.all(
+                          color: eq.isEnabled
+                              ? activeTheme.secondaryAccent.withValues(alpha: 0.5)
+                              : Colors.white.withValues(alpha: 0.12),
+                        ),
+                        boxShadow: eq.isEnabled
+                            ? [
+                                BoxShadow(
+                                  color: activeTheme.secondaryAccent.withValues(alpha: 0.28),
+                                  blurRadius: 18,
+                                  offset: const Offset(0, 8),
+                                ),
+                              ]
+                            : null,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.restart_alt_rounded,
+                            size: 18,
+                            color: eq.isEnabled
+                                ? activeTheme.secondaryAccent
+                                : AppColors.textMuted,
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            'Reset to Studio Flat (0 dB)',
+                            style: TextStyle(
+                              color: eq.isEnabled
+                                  ? Colors.white
+                                  : AppColors.textMuted,
+                              fontSize: 12.5,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.1,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
@@ -122,6 +168,81 @@ class EqualizerScreen extends ConsumerWidget {
           ),
         ),
       ),
+    );
+  }
+
+  /// Gradient section label with a hairline underneath, so the console and the
+  /// enhancer cards read as two titled blocks instead of loose rows.
+  Widget _buildConsoleHeader(
+    String title,
+    String trailing,
+    AppThemeType theme,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Container(
+              width: 4,
+              height: 15,
+              decoration: BoxDecoration(
+                gradient: theme.accentGradient,
+                borderRadius: BorderRadius.circular(3),
+                boxShadow: [
+                  BoxShadow(
+                    color: theme.highlightColor.withValues(alpha: 0.45),
+                    blurRadius: 7,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text(
+              title,
+              style: AppTextStyles.subtitle.copyWith(
+                fontSize: 11,
+                letterSpacing: 1.3,
+                fontWeight: FontWeight.w800,
+                color: Colors.white,
+              ),
+            ),
+            const Spacer(),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+              decoration: BoxDecoration(
+                color: theme.primaryAccent.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(
+                  color: theme.primaryAccent.withValues(alpha: 0.3),
+                ),
+              ),
+              child: Text(
+                trailing,
+                style: TextStyle(
+                  fontSize: 8.5,
+                  letterSpacing: 1.0,
+                  fontWeight: FontWeight.w800,
+                  color: theme.primaryAccent,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 7),
+        Container(
+          height: 1,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [
+                theme.primaryAccent.withValues(alpha: 0.42),
+                theme.highlightColor.withValues(alpha: 0.14),
+                Colors.transparent,
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 
@@ -309,10 +430,25 @@ class EqualizerScreen extends ConsumerWidget {
                 children: [
                   // dB Readout Badge
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.05),
-                      borderRadius: BorderRadius.circular(6),
+                      color: gain.abs() > 0.1 && eq.isEnabled
+                          ? activeTheme.primaryAccent.withValues(alpha: 0.18)
+                          : Colors.white.withValues(alpha: 0.05),
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: gain.abs() > 0.1 && eq.isEnabled
+                            ? activeTheme.primaryAccent.withValues(alpha: 0.45)
+                            : Colors.white.withValues(alpha: 0.08),
+                      ),
+                      boxShadow: gain.abs() > 0.1 && eq.isEnabled
+                          ? [
+                              BoxShadow(
+                                color: activeTheme.primaryAccent.withValues(alpha: 0.3),
+                                blurRadius: 9,
+                              ),
+                            ]
+                          : null,
                     ),
                     child: Text(
                       '${gain > 0 ? '+' : ''}${gain.toStringAsFixed(1)}',
@@ -406,17 +542,53 @@ class EqualizerScreen extends ConsumerWidget {
                 children: [
                   Row(
                     children: [
-                      Icon(Icons.speaker_group_rounded, color: activeTheme.primaryAccent, size: 20),
-                      const SizedBox(width: 8),
+                      Container(
+                        width: 30,
+                        height: 30,
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [
+                              activeTheme.primaryAccent,
+                              activeTheme.primaryAccent.withValues(alpha: 0.5),
+                            ],
+                          ),
+                          borderRadius: BorderRadius.circular(10),
+                          boxShadow: [
+                            BoxShadow(
+                              color: activeTheme.primaryAccent.withValues(alpha: 0.35),
+                              blurRadius: 10,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: Icon(
+                          Icons.speaker_group_rounded,
+                          color: activeTheme.onPrimaryAccent,
+                          size: 17,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
                       Text('Dynamic Bass Boost', style: AppTextStyles.cardTitle.copyWith(fontSize: 14)),
                     ],
                   ),
-                  Text(
-                    '${(eq.bassBoost * 100).toInt()}%',
-                    style: TextStyle(
-                      color: activeTheme.primaryAccent,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 13,
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: activeTheme.primaryAccent.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                        color: activeTheme.primaryAccent.withValues(alpha: 0.34),
+                      ),
+                    ),
+                    child: Text(
+                      '${(eq.bassBoost * 100).toInt()}%',
+                      style: TextStyle(
+                        color: activeTheme.primaryAccent,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 11.5,
+                      ),
                     ),
                   ),
                 ],
@@ -460,17 +632,53 @@ class EqualizerScreen extends ConsumerWidget {
                 children: [
                   Row(
                     children: [
-                      Icon(Icons.surround_sound_rounded, color: activeTheme.secondaryAccent, size: 20),
-                      const SizedBox(width: 8),
+                      Container(
+                        width: 30,
+                        height: 30,
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                            colors: [
+                              activeTheme.secondaryAccent,
+                              activeTheme.secondaryAccent.withValues(alpha: 0.5),
+                            ],
+                          ),
+                          borderRadius: BorderRadius.circular(10),
+                          boxShadow: [
+                            BoxShadow(
+                              color: activeTheme.secondaryAccent.withValues(alpha: 0.35),
+                              blurRadius: 10,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: Icon(
+                          Icons.surround_sound_rounded,
+                          color: activeTheme.onPrimaryAccent,
+                          size: 17,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
                       Text('3D Spatial Virtualizer', style: AppTextStyles.cardTitle.copyWith(fontSize: 14)),
                     ],
                   ),
-                  Text(
-                    '${(eq.virtualizer * 100).toInt()}%',
-                    style: TextStyle(
-                      color: activeTheme.secondaryAccent,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 13,
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: activeTheme.secondaryAccent.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                        color: activeTheme.secondaryAccent.withValues(alpha: 0.34),
+                      ),
+                    ),
+                    child: Text(
+                      '${(eq.virtualizer * 100).toInt()}%',
+                      style: TextStyle(
+                        color: activeTheme.secondaryAccent,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 11.5,
+                      ),
                     ),
                   ),
                 ],

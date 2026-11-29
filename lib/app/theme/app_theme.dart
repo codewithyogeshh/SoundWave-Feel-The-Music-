@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:soundwave/app/theme/app_colors.dart';
 import 'package:soundwave/app/theme/theme_model.dart';
+import 'package:soundwave/core/widgets/premium_menu.dart';
 import 'package:soundwave/core/widgets/premium_transitions.dart';
 
 class AppTheme {
@@ -61,6 +62,7 @@ class AppTheme {
       progressIndicatorTheme: ProgressIndicatorThemeData(
         color: theme.primaryAccent,
       ),
+      popupMenuTheme: premiumPopupMenuTheme(theme),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: theme.secondaryBackground,
         contentTextStyle: const TextStyle(color: Colors.white, fontSize: 13),

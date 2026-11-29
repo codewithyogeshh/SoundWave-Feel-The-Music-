@@ -9,7 +9,9 @@ import 'package:soundwave/core/widgets/featured_music_banner.dart';
 import 'package:soundwave/core/widgets/glass_card.dart';
 import 'package:soundwave/core/widgets/gradient_button.dart';
 import 'package:soundwave/core/widgets/premium_dialog.dart';
+import 'package:soundwave/core/widgets/premium_menu.dart';
 import 'package:soundwave/core/widgets/loading_widget.dart';
+import 'package:soundwave/core/widgets/premium_snackbar.dart';
 import 'package:soundwave/core/widgets/song_track_tile.dart';
 import 'package:soundwave/features/library/models/playlist_model.dart';
 import 'package:soundwave/features/library/models/song_filter_state.dart';
@@ -487,11 +489,6 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
         padding: EdgeInsets.zero,
         iconSize: 18,
         tooltip: 'Playlist options',
-        color: activeTheme.secondaryBackground,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-          side: const BorderSide(color: AppColors.glassBorderSubtle),
-        ),
         icon: const Icon(
           Icons.more_vert_rounded,
           color: Colors.white,
@@ -520,46 +517,35 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
           }
         },
         itemBuilder: (ctx) => [
-          const PopupMenuItem(
+          premiumMenuItem(
+            theme: activeTheme,
             value: 'play',
-            child: Row(
-              children: [
-                Icon(Icons.play_arrow_rounded, color: AppColors.neonBlue, size: 20),
-                SizedBox(width: 10),
-                Text('Play All', style: TextStyle(color: Colors.white, fontSize: 13)),
-              ],
-            ),
+            icon: Icons.play_arrow_rounded,
+            label: 'Play All',
+            accent: AppColors.neonBlue,
           ),
-          const PopupMenuItem(
+          premiumMenuItem(
+            theme: activeTheme,
             value: 'shuffle',
-            child: Row(
-              children: [
-                Icon(Icons.shuffle_rounded, color: AppColors.purple, size: 18),
-                SizedBox(width: 10),
-                Text('Shuffle Play', style: TextStyle(color: Colors.white, fontSize: 13)),
-              ],
-            ),
+            icon: Icons.shuffle_rounded,
+            label: 'Shuffle Play',
+            accent: AppColors.purple,
           ),
           if (pl.isCustom) ...[
-            const PopupMenuItem(
+            premiumMenuHairline(activeTheme),
+            premiumMenuItem(
+              theme: activeTheme,
               value: 'rename',
-              child: Row(
-                children: [
-                  Icon(Icons.edit_outlined, color: AppColors.purple, size: 18),
-                  SizedBox(width: 10),
-                  Text('Rename', style: TextStyle(color: Colors.white, fontSize: 13)),
-                ],
-              ),
+              icon: Icons.edit_outlined,
+              label: 'Rename',
+              accent: AppColors.purple,
             ),
-            const PopupMenuItem(
+            premiumMenuItem(
+              theme: activeTheme,
               value: 'delete',
-              child: Row(
-                children: [
-                  Icon(Icons.delete_outline_rounded, color: Colors.redAccent, size: 18),
-                  SizedBox(width: 10),
-                  Text('Delete', style: TextStyle(color: Colors.redAccent, fontSize: 13)),
-                ],
-              ),
+              icon: Icons.delete_outline_rounded,
+              label: 'Delete',
+              danger: true,
             ),
           ],
         ],
@@ -1005,7 +991,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
       ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
         ..showSnackBar(
-          const SnackBar(
+          PremiumSnackBar(
             content: Text('Listening history cleared.'),
             behavior: SnackBarBehavior.floating,
           ),

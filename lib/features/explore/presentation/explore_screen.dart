@@ -9,6 +9,7 @@ import 'package:soundwave/core/widgets/animated_equalizer.dart';
 import 'package:soundwave/core/widgets/glass_card.dart';
 import 'package:soundwave/core/widgets/gradient_button.dart';
 import 'package:soundwave/core/widgets/loading_widget.dart';
+import 'package:soundwave/core/widgets/premium_refresh_indicator.dart';
 import 'package:soundwave/core/widgets/section_header.dart';
 import 'package:soundwave/features/library/models/playlist_model.dart';
 import 'package:soundwave/features/player/models/song_model.dart';
@@ -75,9 +76,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      body: RefreshIndicator(
-        color: activeTheme.primaryAccent,
-        backgroundColor: activeTheme.secondaryBackground,
+      body: PremiumRefreshIndicator(
         onRefresh: () async {
           HapticFeedback.lightImpact();
           ref.invalidate(onlineTrendingProvider);

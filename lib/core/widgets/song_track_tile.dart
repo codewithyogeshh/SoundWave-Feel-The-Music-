@@ -8,7 +8,9 @@ import 'package:soundwave/core/widgets/album_artwork.dart';
 import 'package:soundwave/core/widgets/animated_equalizer.dart';
 import 'package:soundwave/core/widgets/glass_card.dart';
 import 'package:soundwave/core/widgets/premium_dialog.dart';
+import 'package:soundwave/core/widgets/premium_menu.dart';
 import 'package:soundwave/core/widgets/premium_sheet.dart';
+import 'package:soundwave/core/widgets/premium_snackbar.dart';
 import 'package:soundwave/features/player/models/song_model.dart';
 import 'package:soundwave/shared/providers/library_provider.dart';
 import 'package:soundwave/shared/providers/player_provider.dart';
@@ -212,16 +214,11 @@ class SongTrackTile extends ConsumerWidget {
                 color: AppColors.textMuted,
                 size: 20,
               ),
-              color: activeTheme.secondaryBackground,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-                side: const BorderSide(color: AppColors.glassBorderSubtle),
-              ),
               onSelected: (val) {
                 if (val == 'play_next') {
                   ref.read(playerProvider.notifier).playNextInQueue(song);
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
+                    PremiumSnackBar(
                       content: Text('Playing next: "${song.title}"'),
                       backgroundColor: AppColors.secondaryBackground,
                       behavior: SnackBarBehavior.floating,
@@ -230,7 +227,7 @@ class SongTrackTile extends ConsumerWidget {
                 } else if (val == 'add_to_queue') {
                   ref.read(playerProvider.notifier).addToQueue(song);
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
+                    PremiumSnackBar(
                       content: Text('Added to queue: "${song.title}"'),
                       backgroundColor: AppColors.secondaryBackground,
                       behavior: SnackBarBehavior.floating,
@@ -240,7 +237,7 @@ class SongTrackTile extends ConsumerWidget {
                   _showAddToPlaylistDialog(context, ref, song);
                 } else if (val == 'share') {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
+                    PremiumSnackBar(
                       content: Text('Sharing "${song.title}" by ${song.artist}'),
                       backgroundColor: AppColors.secondaryBackground,
                       behavior: SnackBarBehavior.floating,
@@ -251,55 +248,41 @@ class SongTrackTile extends ConsumerWidget {
                 }
               },
               itemBuilder: (ctx) => [
-                const PopupMenuItem(
+                premiumMenuItem(
+                  theme: activeTheme,
                   value: 'play_next',
-                  child: Row(
-                    children: [
-                      Icon(Icons.queue_play_next_rounded, color: AppColors.neonBlue, size: 18),
-                      SizedBox(width: 10),
-                      Text('Play Next', style: TextStyle(color: Colors.white, fontSize: 13)),
-                    ],
-                  ),
+                  icon: Icons.queue_play_next_rounded,
+                  label: 'Play Next',
+                  accent: AppColors.neonBlue,
                 ),
-                const PopupMenuItem(
+                premiumMenuItem(
+                  theme: activeTheme,
                   value: 'add_to_queue',
-                  child: Row(
-                    children: [
-                      Icon(Icons.playlist_add_rounded, color: AppColors.neonBlue, size: 18),
-                      SizedBox(width: 10),
-                      Text('Add to Queue', style: TextStyle(color: Colors.white, fontSize: 13)),
-                    ],
-                  ),
+                  icon: Icons.playlist_play_rounded,
+                  label: 'Add to Queue',
+                  accent: AppColors.neonBlue,
                 ),
-                const PopupMenuItem(
+                premiumMenuItem(
+                  theme: activeTheme,
                   value: 'add_to_playlist',
-                  child: Row(
-                    children: [
-                      Icon(Icons.playlist_add_rounded, color: AppColors.purple, size: 18),
-                      SizedBox(width: 10),
-                      Text('Add to Playlist', style: TextStyle(color: Colors.white, fontSize: 13)),
-                    ],
-                  ),
+                  icon: Icons.playlist_add_rounded,
+                  label: 'Add to Playlist',
+                  accent: AppColors.purple,
                 ),
-                const PopupMenuItem(
+                premiumMenuHairline(activeTheme),
+                premiumMenuItem(
+                  theme: activeTheme,
                   value: 'share',
-                  child: Row(
-                    children: [
-                      Icon(Icons.share_outlined, color: AppColors.textSecondary, size: 18),
-                      SizedBox(width: 10),
-                      Text('Share Song', style: TextStyle(color: Colors.white, fontSize: 13)),
-                    ],
-                  ),
+                  icon: Icons.share_rounded,
+                  label: 'Share Song',
+                  accent: AppColors.textSecondary,
                 ),
-                const PopupMenuItem(
+                premiumMenuItem(
+                  theme: activeTheme,
                   value: 'details',
-                  child: Row(
-                    children: [
-                      Icon(Icons.info_outline_rounded, color: AppColors.textMuted, size: 18),
-                      SizedBox(width: 10),
-                      Text('Song Details', style: TextStyle(color: Colors.white, fontSize: 13)),
-                    ],
-                  ),
+                  icon: Icons.info_outline_rounded,
+                  label: 'Song Details',
+                  accent: AppColors.textMuted,
                 ),
               ],
             ),
@@ -351,7 +334,7 @@ class SongTrackTile extends ConsumerWidget {
                             .addSongToPlaylist(pl.id, song);
                         Navigator.pop(ctx);
                         ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
+                          PremiumSnackBar(
                             content:
                                 Text('Added "${song.title}" to "${pl.name}"'),
                             backgroundColor: AppColors.secondaryBackground,

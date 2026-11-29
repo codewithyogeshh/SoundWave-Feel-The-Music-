@@ -6,6 +6,7 @@ import 'package:soundwave/app/theme/theme_model.dart';
 import 'package:soundwave/core/widgets/album_artwork.dart';
 import 'package:soundwave/core/widgets/glass_card.dart';
 import 'package:soundwave/core/widgets/premium_sheet.dart';
+import 'package:soundwave/core/widgets/premium_snackbar.dart';
 import 'package:soundwave/features/online/services/download_service.dart';
 import 'package:soundwave/features/player/models/song_model.dart';
 import 'package:soundwave/shared/providers/download_provider.dart';
@@ -54,7 +55,7 @@ Future<void> _startDownload(
   final toPhone = destination == DownloadDestination.phoneStorage;
   final messenger = ScaffoldMessenger.of(context);
   messenger.showSnackBar(
-    SnackBar(
+    PremiumSnackBar(
       content: Text(
         toPhone
             ? 'Downloading "${song.title}" to phone storage (Music/SoundWave)…'
@@ -68,7 +69,7 @@ Future<void> _startDownload(
       .read(downloadProvider.notifier)
       .downloadSong(song, destination: destination);
   messenger.showSnackBar(
-    SnackBar(
+    PremiumSnackBar(
       content: Text(
         res.success
             ? (toPhone
@@ -370,7 +371,7 @@ class DownloadOptionsSheet extends ConsumerWidget {
                       .removeDownload(downloadedSong);
                   if (context.mounted) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
+                      PremiumSnackBar(
                         content: Text('Removed "${song.title}" from offline downloads'),
                         backgroundColor: AppColors.secondaryBackground,
                       ),

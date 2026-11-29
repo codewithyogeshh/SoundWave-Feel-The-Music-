@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:soundwave/app/theme/app_colors.dart';
 import 'package:soundwave/core/widgets/glass_card.dart';
+import 'package:soundwave/core/widgets/premium_snackbar.dart';
 import 'package:soundwave/shared/providers/theme_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -19,14 +20,14 @@ class DeveloperSpotlightCard extends ConsumerWidget {
       } else {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Could not open GitHub link: $url')),
+            PremiumSnackBar(content: Text('Could not open GitHub link: $url')),
           );
         }
       }
     } catch (_) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not open browser for GitHub profile')),
+          PremiumSnackBar(content: Text('Could not open browser for GitHub profile')),
         );
       }
     }

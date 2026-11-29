@@ -8,6 +8,7 @@ import 'package:soundwave/core/widgets/album_artwork.dart';
 import 'package:soundwave/core/widgets/glass_card.dart';
 import 'package:soundwave/core/widgets/gradient_button.dart';
 import 'package:soundwave/core/widgets/loading_widget.dart';
+import 'package:soundwave/core/widgets/premium_refresh_indicator.dart';
 import 'package:soundwave/core/widgets/reveal.dart';
 import 'package:soundwave/core/widgets/section_header.dart';
 import 'package:soundwave/features/online/widgets/download_options_sheet.dart';
@@ -85,9 +86,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      body: RefreshIndicator(
-        color: activeTheme.primaryAccent,
-        backgroundColor: activeTheme.secondaryBackground,
+      body: PremiumRefreshIndicator(
         onRefresh: _refreshFeeds,
         child: CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(

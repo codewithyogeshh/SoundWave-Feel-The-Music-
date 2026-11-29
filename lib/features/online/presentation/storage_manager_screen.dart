@@ -9,6 +9,7 @@ import 'package:soundwave/core/widgets/app_background.dart';
 import 'package:soundwave/core/widgets/glass_card.dart';
 import 'package:soundwave/core/widgets/gradient_button.dart';
 import 'package:soundwave/core/widgets/premium_dialog.dart';
+import 'package:soundwave/core/widgets/premium_snackbar.dart';
 import 'package:soundwave/features/online/services/download_service.dart';
 import 'package:soundwave/features/player/models/song_model.dart';
 import 'package:soundwave/shared/providers/download_provider.dart';
@@ -153,7 +154,7 @@ class _StorageManagerScreenState extends ConsumerState<StorageManagerScreen> {
       _selecting = false;
     });
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
+      PremiumSnackBar(
         content: Text(
           'Freed ${_formatBytes(bytes)} — '
           '${songs.length} ${songs.length == 1 ? 'download' : 'downloads'} removed',

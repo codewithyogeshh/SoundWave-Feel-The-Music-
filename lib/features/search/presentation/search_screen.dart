@@ -10,7 +10,9 @@ import 'package:soundwave/core/widgets/album_artwork.dart';
 import 'package:soundwave/core/widgets/empty_state_widget.dart';
 import 'package:soundwave/core/widgets/glass_card.dart';
 import 'package:soundwave/core/widgets/gradient_button.dart';
+import 'package:soundwave/core/widgets/premium_refresh_indicator.dart';
 import 'package:soundwave/core/widgets/premium_sheet.dart';
+import 'package:soundwave/core/widgets/premium_snackbar.dart';
 import 'package:soundwave/features/online/widgets/download_options_sheet.dart';
 import 'package:soundwave/features/player/models/song_model.dart';
 import 'package:soundwave/features/search/utils/voice_query_cleaner.dart';
@@ -154,7 +156,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(
+        PremiumSnackBar(
           content: Text(message),
           behavior: SnackBarBehavior.floating,
           duration: Duration(seconds: actionLabel == null ? 3 : 6),
@@ -836,9 +838,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     SearchNotifier notifier,
     AppThemeType activeTheme,
   ) {
-    return RefreshIndicator(
-      color: activeTheme.primaryAccent,
-      backgroundColor: activeTheme.secondaryBackground,
+    return PremiumRefreshIndicator(
       onRefresh: notifier.refreshTrending,
       child: SingleChildScrollView(
         physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
