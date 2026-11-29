@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:soundwave/core/widgets/premium_loading_indicator.dart';
 import 'package:on_audio_query/on_audio_query.dart';
 import 'package:soundwave/app/theme/app_colors.dart';
 
@@ -183,10 +184,7 @@ class AlbumArtwork extends StatelessWidget {
           child: SizedBox(
             width: 20,
             height: 20,
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-              valueColor: AlwaysStoppedAnimation<Color>(AppColors.neonBlue),
-            ),
+            child: PremiumLoadingIndicator(size: 24, strokeWidth: 2),
           ),
         ),
       );

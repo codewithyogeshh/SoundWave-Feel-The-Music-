@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:soundwave/core/widgets/premium_progress_bar.dart';
+import 'package:soundwave/core/widgets/premium_loading_indicator.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -344,16 +346,10 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
             ),
           ),
           if (downloaded.isNotEmpty)
-            TextButton(
+            premiumDialogGhostButton(
+              label: _selecting ? 'Done' : 'Select',
               onPressed: _toggleSelecting,
-              child: Text(
-                _selecting ? 'Done' : 'Select',
-                style: TextStyle(
-                  color: activeTheme.primaryAccent,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 13,
-                ),
-              ),
+              color: activeTheme.primaryAccent,
             ),
         ],
       ),
@@ -521,16 +517,10 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
                     style: AppTextStyles.songTitle.copyWith(fontSize: 13.5),
                   ),
                   const SizedBox(height: 6),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(4),
-                    child: LinearProgressIndicator(
-                      value: progress > 0 ? progress : null,
-                      minHeight: 4,
-                      backgroundColor: Colors.white.withValues(alpha: 0.12),
-                      valueColor: AlwaysStoppedAnimation<Color>(
-                        activeTheme.primaryAccent,
-                      ),
-                    ),
+                  PremiumProgressBar(
+                    value: progress > 0 ? progress : null,
+                    minHeight: 4,
+                    backgroundColor: Colors.white.withValues(alpha: 0.12),
                   ),
                 ],
               ),
@@ -778,7 +768,7 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
     return trending.when(
       loading: () => const Padding(
         padding: EdgeInsets.symmetric(vertical: 22),
-        child: Center(child: CircularProgressIndicator.adaptive()),
+        child: Center(child: PremiumLoadingIndicator()),
       ),
       error: (_, _) => Padding(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 8),
@@ -793,12 +783,10 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
                 ),
               ),
             ),
-            TextButton(
+            premiumDialogGhostButton(
+              label: 'Retry',
               onPressed: () => ref.invalidate(onlineTrendingProvider),
-              child: Text(
-                'Retry',
-                style: TextStyle(color: activeTheme.primaryAccent),
-              ),
+              color: activeTheme.primaryAccent,
             ),
           ],
         ),

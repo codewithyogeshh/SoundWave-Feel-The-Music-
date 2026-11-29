@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:soundwave/core/widgets/premium_loading_indicator.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:soundwave/app/theme/app_colors.dart';
@@ -138,10 +139,10 @@ class TrendingSongCard extends ConsumerWidget {
                             ? SizedBox(
                                 width: 16,
                                 height: 16,
-                                child: CircularProgressIndicator(
-                                  value: downloadProgress > 0 ? downloadProgress : null,
+                                child: PremiumLoadingIndicator(
+                                  size: 20,
                                   strokeWidth: 2,
-                                  color: activeTheme.primaryAccent,
+                                  value: downloadProgress > 0 ? downloadProgress : null,
                                 ),
                               )
                             : Icon(

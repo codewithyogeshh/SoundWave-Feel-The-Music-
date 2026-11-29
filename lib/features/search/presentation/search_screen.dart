@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:soundwave/core/widgets/premium_loading_indicator.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:soundwave/app/theme/app_colors.dart';
@@ -603,11 +604,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                         child: SizedBox(
                           width: 16,
                           height: 16,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            valueColor:
-                                AlwaysStoppedAnimation<Color>(activeTheme.primaryAccent),
-                          ),
+                          child: PremiumLoadingIndicator(size: 24, strokeWidth: 2),
                         ),
                       ),
                     GestureDetector(
@@ -1079,7 +1076,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              CircularProgressIndicator(color: activeTheme.primaryAccent),
+              PremiumLoadingIndicator(size: 32),
               const SizedBox(height: 16),
               const Text(
                 'Searching online streams...',
@@ -1167,10 +1164,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 child: SizedBox(
                   width: 22,
                   height: 22,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2.2,
-                    color: activeTheme.primaryAccent,
-                  ),
+                  child: PremiumLoadingIndicator(size: 22, strokeWidth: 2.2),
                 ),
               ),
             );
@@ -1305,10 +1299,10 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                     ? SizedBox(
                         width: 20,
                         height: 20,
-                        child: CircularProgressIndicator(
-                          value: downloadProgress > 0 ? downloadProgress : null,
+                        child: PremiumLoadingIndicator(
+                          size: 20,
                           strokeWidth: 2,
-                          color: activeTheme.primaryAccent,
+                          value: downloadProgress > 0 ? downloadProgress : null,
                         ),
                       )
                     : Icon(

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:soundwave/core/widgets/premium_loading_indicator.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:soundwave/app/theme/app_colors.dart';
@@ -133,7 +134,7 @@ class _LyricsViewerState extends ConsumerState<LyricsViewer> {
 
     final body = lyricsAsync.when(
       loading: () => const Center(
-        child: CircularProgressIndicator.adaptive(),
+        child: PremiumLoadingIndicator(),
       ),
       error: (_, _) => LyricsUnavailable(fullScreen: widget.fullScreen),
       data: (lyrics) {
@@ -538,7 +539,7 @@ class LyricsUnavailable extends ConsumerWidget {
                   ? const SizedBox(
                       width: 13,
                       height: 13,
-                      child: CircularProgressIndicator(strokeWidth: 2),
+                      child: PremiumLoadingIndicator(size: 16, strokeWidth: 2),
                     )
                   : Icon(Icons.refresh_rounded, size: fullScreen ? 17 : 14),
               label: Text(

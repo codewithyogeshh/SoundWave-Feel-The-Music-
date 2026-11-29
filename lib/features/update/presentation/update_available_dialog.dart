@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:soundwave/core/widgets/premium_progress_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:soundwave/core/widgets/premium_snackbar.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -130,14 +131,10 @@ class _UpdateAvailableDialogState extends ConsumerState<UpdateAvailableDialog> {
           ),
           const SizedBox(height: 12),
           if (_downloading) ...[
-            ClipRRect(
-              borderRadius: BorderRadius.circular(20),
-              child: LinearProgressIndicator(
-                value: _progress > 0 ? _progress : null,
-                minHeight: 6,
-                color: activeTheme.primaryAccent,
-                backgroundColor: Colors.white24,
-              ),
+            PremiumProgressBar(
+              value: _progress > 0 ? _progress : null,
+              minHeight: 6,
+              backgroundColor: Colors.white24,
             ),
             const SizedBox(height: 10),
             Text(

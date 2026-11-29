@@ -2,6 +2,7 @@ import 'dart:ui' show FontFeature;
 
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
+import 'package:soundwave/core/widgets/premium_loading_indicator.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -1239,10 +1240,10 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
             ? Icons.check_circle_rounded
             : Icons.arrow_circle_down_rounded,
         spinner: isDownloading
-            ? CircularProgressIndicator(
-                value: downloadProgress > 0 ? downloadProgress : null,
+            ? PremiumLoadingIndicator(
+                size: 20,
                 strokeWidth: 2,
-                color: activeTheme.onPrimaryGradient,
+                value: downloadProgress > 0 ? downloadProgress : null,
               )
             : null,
         onTap: () {
@@ -1424,7 +1425,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
               child: SizedBox(
                 width: 24,
                 height: 24,
-                child: CircularProgressIndicator.adaptive(strokeWidth: 2),
+                child: PremiumLoadingIndicator(size: 20, strokeWidth: 2),
               ),
             ),
             error: (_, _) => _buildLocalFallbackList(currentSong, libState, activeTheme),

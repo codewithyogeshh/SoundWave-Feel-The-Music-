@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:soundwave/core/widgets/premium_loading_indicator.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:soundwave/app/theme/app_colors.dart';
 import 'package:soundwave/app/theme/text_styles.dart';
@@ -67,10 +68,7 @@ class _LoadingWidgetState extends ConsumerState<LoadingWidget>
                   ],
                 ),
                 child: const Center(
-                  child: CircularProgressIndicator(
-                    strokeWidth: 3,
-                    valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                  ),
+                  child: PremiumLoadingIndicator(size: 36, strokeWidth: 3),
                 ),
               ),
               const SizedBox(height: 18),

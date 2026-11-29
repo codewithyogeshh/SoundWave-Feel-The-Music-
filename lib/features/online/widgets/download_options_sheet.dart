@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:soundwave/core/widgets/premium_progress_bar.dart';
+import 'package:soundwave/core/widgets/premium_loading_indicator.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:soundwave/app/theme/app_colors.dart';
 import 'package:soundwave/app/theme/text_styles.dart';
@@ -238,10 +240,7 @@ class DownloadOptionsSheet extends ConsumerWidget {
                             SizedBox(
                               width: 16,
                               height: 16,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: AppColors.neonBlue,
-                              ),
+                              child: PremiumLoadingIndicator(size: 20, strokeWidth: 2),
                             ),
                             SizedBox(width: 10),
                             Text(
@@ -265,14 +264,9 @@ class DownloadOptionsSheet extends ConsumerWidget {
                       ],
                     ),
                     const SizedBox(height: 10),
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(6),
-                      child: LinearProgressIndicator(
-                        value: progress > 0 ? progress : null,
-                        minHeight: 6,
-                        backgroundColor: Colors.white.withValues(alpha: 0.1),
-                        valueColor: const AlwaysStoppedAnimation<Color>(AppColors.neonBlue),
-                      ),
+                    PremiumProgressBar(
+                      value: progress > 0 ? progress : null,
+                      minHeight: 6,
                     ),
                   ],
                 ),
