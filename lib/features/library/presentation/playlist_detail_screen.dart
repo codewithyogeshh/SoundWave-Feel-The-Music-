@@ -7,6 +7,7 @@ import 'package:soundwave/core/widgets/album_artwork.dart';
 import 'package:soundwave/core/widgets/app_background.dart';
 import 'package:soundwave/core/widgets/empty_state_widget.dart';
 import 'package:soundwave/core/widgets/gradient_button.dart';
+import 'package:soundwave/core/widgets/premium_dialog.dart';
 import 'package:soundwave/core/widgets/premium_sheet.dart';
 import 'package:soundwave/core/widgets/song_track_tile.dart';
 import 'package:soundwave/features/library/models/playlist_model.dart';
@@ -351,37 +352,42 @@ class PlaylistDetailScreen extends ConsumerWidget {
     final activeTheme = ref.read(themeProvider);
     showDialog<void>(
       context: context,
-      builder: (ctx) {
-        return AlertDialog(
-          backgroundColor: activeTheme.secondaryBackground,
-          title: const Text('Rename Playlist', style: TextStyle(color: Colors.white)),
-          content: TextField(
-            controller: controller,
-            autofocus: true,
-            style: const TextStyle(color: Colors.white),
-            decoration: const InputDecoration(
-              hintText: 'New playlist name',
-              hintStyle: TextStyle(color: AppColors.textMuted),
-            ),
+      builder: (ctx) => PremiumDialog(
+        theme: activeTheme,
+        icon: Icons.edit_rounded,
+        title: 'Rename Playlist',
+        subtitle: playlist.name,
+        actions: [
+          premiumDialogGhostButton(
+            label: 'Cancel',
+            onPressed: () => Navigator.pop(ctx),
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: const Text('Cancel', style: TextStyle(color: AppColors.textMuted)),
-            ),
-            TextButton(
-              onPressed: () {
-                final name = controller.text.trim();
-                if (name.isNotEmpty) {
-                  ref.read(libraryProvider.notifier).renamePlaylist(playlist.id, name);
-                  Navigator.pop(ctx);
-                }
-              },
-              child: Text('Rename', style: TextStyle(color: activeTheme.primaryAccent)),
-            ),
-          ],
-        );
-      },
+          premiumDialogPrimaryButton(
+            theme: activeTheme,
+            label: 'Rename',
+            icon: Icons.check_rounded,
+            onPressed: () {
+              final name = controller.text.trim();
+              if (name.isNotEmpty) {
+                ref
+                    .read(libraryProvider.notifier)
+                    .renamePlaylist(playlist.id, name);
+                Navigator.pop(ctx);
+              }
+            },
+          ),
+        ],
+        child: TextField(
+          controller: controller,
+          autofocus: true,
+          style: const TextStyle(color: Colors.white),
+          decoration: premiumFieldDecoration(
+            theme: activeTheme,
+            label: 'New playlist name',
+            hint: playlist.name,
+          ),
+        ),
+      ),
     ).whenComplete(controller.dispose);
   }
 
@@ -390,32 +396,35 @@ class PlaylistDetailScreen extends ConsumerWidget {
     WidgetRef ref,
     PlaylistModel playlist,
   ) {
+    final activeTheme = ref.read(themeProvider);
     showDialog(
       context: context,
-      builder: (ctx) {
-        return AlertDialog(
-          backgroundColor: AppColors.secondaryBackground,
-          title: const Text('Delete Playlist?', style: TextStyle(color: Colors.white)),
-          content: Text(
-            'Are you sure you want to delete "${playlist.name}"? This cannot be undone.',
-            style: const TextStyle(color: AppColors.textSecondary),
+      builder: (ctx) => PremiumDialog(
+        theme: activeTheme,
+        icon: Icons.delete_outline_rounded,
+        title: 'Delete Playlist?',
+        subtitle: playlist.name,
+        actions: [
+          premiumDialogGhostButton(
+            label: 'Cancel',
+            onPressed: () => Navigator.pop(ctx),
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: const Text('Cancel', style: TextStyle(color: AppColors.textMuted)),
-            ),
-            TextButton(
-              onPressed: () {
-                ref.read(libraryProvider.notifier).deletePlaylist(playlist.id);
-                Navigator.pop(ctx); // Close dialog
-                Navigator.pop(context); // Go back to library
-              },
-              child: const Text('Delete', style: TextStyle(color: Colors.redAccent)),
-            ),
-          ],
-        );
-      },
+          premiumDialogDangerButton(
+            label: 'Delete',
+            icon: Icons.delete_rounded,
+            onPressed: () {
+              ref.read(libraryProvider.notifier).deletePlaylist(playlist.id);
+              Navigator.pop(ctx); // Close dialog
+              Navigator.pop(context); // Go back to library
+            },
+          ),
+        ],
+        child: Text(
+          'Are you sure you want to delete "${playlist.name}"? '
+          'This cannot be undone.',
+          style: AppTextStyles.subtitle.copyWith(height: 1.45),
+        ),
+      ),
     );
   }
 

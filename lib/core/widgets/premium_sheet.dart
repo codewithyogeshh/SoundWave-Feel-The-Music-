@@ -140,6 +140,205 @@ class PremiumSheetHeader extends StatelessWidget {
   }
 }
 
+/// Thin gradient hairline that separates a sheet header from its content.
+Widget premiumSheetDivider(AppThemeType theme) {
+  return Container(
+    height: 1,
+    margin: const EdgeInsets.symmetric(vertical: 12),
+    decoration: BoxDecoration(
+      gradient: LinearGradient(
+        colors: [
+          theme.primaryAccent.withValues(alpha: 0.45),
+          theme.highlightColor.withValues(alpha: 0.16),
+          Colors.transparent,
+        ],
+      ),
+    ),
+  );
+}
+
+/// One tappable option inside a sheet: glass row with a gradient icon badge,
+/// a title, a quiet second line and an optional trailing widget.
+class PremiumSheetRow extends StatelessWidget {
+  final AppThemeType theme;
+  final IconData icon;
+  final String title;
+  final String? subtitle;
+  final Widget? trailing;
+  final VoidCallback? onTap;
+  final Color? accent;
+  final bool selected;
+  final bool showChevron;
+
+  const PremiumSheetRow({
+    super.key,
+    required this.theme,
+    required this.icon,
+    required this.title,
+    this.subtitle,
+    this.trailing,
+    this.onTap,
+    this.accent,
+    this.selected = false,
+    this.showChevron = true,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final color = accent ?? theme.primaryAccent;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: onTap,
+          child: Ink(
+            decoration: BoxDecoration(
+              color: selected
+                  ? color.withValues(alpha: 0.16)
+                  : AppColors.glassWhiteMedium,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: selected
+                    ? color.withValues(alpha: 0.45)
+                    : AppColors.glassBorderSubtle,
+              ),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
+              child: Row(
+                children: [
+                  Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          color.withValues(alpha: 0.9),
+                          color.withValues(alpha: 0.45),
+                        ],
+                      ),
+                      borderRadius: BorderRadius.circular(12),
+                      boxShadow: [
+                        BoxShadow(
+                          color: color.withValues(alpha: 0.3),
+                          blurRadius: 10,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: Icon(icon, size: 18, color: theme.onPrimaryAccent),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        if (subtitle != null) ...[
+                          const SizedBox(height: 2),
+                          Text(
+                            subtitle!,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              color: AppColors.textMuted,
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  trailing ??
+                      (showChevron
+                          ? const Icon(
+                              Icons.chevron_right_rounded,
+                              color: AppColors.textMuted,
+                              size: 20,
+                            )
+                          : const SizedBox.shrink()),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Gradient pill used for single-choice options (speed, sleep timer, fade).
+Widget premiumChoiceChip({
+  required AppThemeType theme,
+  required String label,
+  required bool selected,
+  required VoidCallback onTap,
+  IconData? icon,
+}) {
+  return GestureDetector(
+    onTap: onTap,
+    child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+      decoration: BoxDecoration(
+        gradient: selected ? theme.primaryGradient : null,
+        color: selected ? null : AppColors.glassWhiteMedium,
+        borderRadius: BorderRadius.circular(30),
+        border: Border.all(
+          color: selected
+              ? theme.highlightColor.withValues(alpha: 0.55)
+              : AppColors.glassBorderSubtle,
+        ),
+        boxShadow: selected
+            ? [
+                BoxShadow(
+                  color: theme.primaryAccent.withValues(alpha: 0.35),
+                  blurRadius: 14,
+                  offset: const Offset(0, 5),
+                ),
+              ]
+            : null,
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[
+            Icon(
+              icon,
+              size: 14,
+              color: selected ? theme.onPrimaryGradient : AppColors.textMuted,
+            ),
+            const SizedBox(width: 5),
+          ],
+          Text(
+            label,
+            style: TextStyle(
+              color: selected ? theme.onPrimaryGradient : Colors.white70,
+              fontSize: 12.5,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
 /// Small glass pill for counts, badges and inline actions inside a sheet.
 class PremiumSheetPill extends StatelessWidget {
   final String label;

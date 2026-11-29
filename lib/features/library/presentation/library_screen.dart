@@ -8,6 +8,7 @@ import 'package:soundwave/core/widgets/empty_state_widget.dart';
 import 'package:soundwave/core/widgets/featured_music_banner.dart';
 import 'package:soundwave/core/widgets/glass_card.dart';
 import 'package:soundwave/core/widgets/gradient_button.dart';
+import 'package:soundwave/core/widgets/premium_dialog.dart';
 import 'package:soundwave/core/widgets/loading_widget.dart';
 import 'package:soundwave/core/widgets/song_track_tile.dart';
 import 'package:soundwave/features/library/models/playlist_model.dart';
@@ -971,37 +972,30 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
   }
 
   Future<void> _confirmClearHistory() async {
+    final activeTheme = ref.read(themeProvider);
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.secondaryBackground,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
-        title: const Text(
-          'Clear listening history?',
-          style: TextStyle(color: Colors.white, fontSize: 17),
-        ),
-        content: const Text(
-          'Every song is removed from Recently Played. Downloads, playlists and favourites stay as they are.',
-          style: TextStyle(color: AppColors.textSecondary, fontSize: 13.5),
-        ),
+      builder: (ctx) => PremiumDialog(
+        theme: activeTheme,
+        icon: Icons.history_toggle_off_rounded,
+        title: 'Clear listening history?',
+        subtitle: 'Recently played will start fresh',
         actions: [
-          TextButton(
+          premiumDialogGhostButton(
+            label: 'Cancel',
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text(
-              'Cancel',
-              style: TextStyle(color: AppColors.textMuted),
-            ),
           ),
-          TextButton(
+          premiumDialogDangerButton(
+            label: 'Clear',
+            icon: Icons.delete_sweep_rounded,
             onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text(
-              'Clear',
-              style: TextStyle(color: Colors.redAccent),
-            ),
           ),
         ],
+        child: Text(
+          'Every song is removed from Recently Played. Downloads, playlists and '
+          'favourites stay as they are.',
+          style: AppTextStyles.subtitle.copyWith(fontSize: 13, height: 1.45),
+        ),
       ),
     );
 
@@ -1155,38 +1149,41 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
     final activeTheme = ref.read(themeProvider);
     showDialog<void>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: activeTheme.secondaryBackground,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text('Rename Playlist', style: AppTextStyles.cardTitle.copyWith(fontSize: 18)),
-        content: TextField(
-          controller: controller,
-          autofocus: true,
-          style: const TextStyle(color: Colors.white),
-          decoration: InputDecoration(
-            labelText: 'New Name',
-            labelStyle: TextStyle(color: activeTheme.primaryAccent),
-          ),
-        ),
+      builder: (ctx) => PremiumDialog(
+        theme: activeTheme,
+        icon: Icons.edit_rounded,
+        title: 'Rename Playlist',
+        subtitle: playlist.name,
         actions: [
-          TextButton(
+          premiumDialogGhostButton(
+            label: 'Cancel',
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel', style: TextStyle(color: AppColors.textMuted)),
           ),
-          GradientButton.pill(
-            height: 34,
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+          premiumDialogPrimaryButton(
+            theme: activeTheme,
+            label: 'Save',
+            icon: Icons.check_rounded,
             onPressed: () {
               final newName = controller.text.trim();
               if (newName.isNotEmpty) {
-                ref.read(libraryProvider.notifier).renamePlaylist(playlist.id, newName);
+                ref
+                    .read(libraryProvider.notifier)
+                    .renamePlaylist(playlist.id, newName);
                 Navigator.pop(ctx);
               }
             },
-            text: 'Save',
-            icon: Icons.check_rounded,
           ),
         ],
+        child: TextField(
+          controller: controller,
+          autofocus: true,
+          style: const TextStyle(color: Colors.white),
+          decoration: premiumFieldDecoration(
+            theme: activeTheme,
+            label: 'New Name',
+            hint: playlist.name,
+          ),
+        ),
       ),
     ).whenComplete(controller.dispose);
   }
@@ -1195,31 +1192,30 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
     final activeTheme = ref.read(themeProvider);
     showDialog<void>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: activeTheme.secondaryBackground,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text('Delete Playlist', style: AppTextStyles.cardTitle.copyWith(fontSize: 18)),
-        content: Text(
-          'Are you sure you want to delete "${playlist.name}"? This will not delete your audio files.',
-          style: AppTextStyles.subtitle.copyWith(fontSize: 13),
-        ),
+      builder: (ctx) => PremiumDialog(
+        theme: activeTheme,
+        icon: Icons.delete_outline_rounded,
+        title: 'Delete Playlist',
+        subtitle: playlist.name,
         actions: [
-          TextButton(
+          premiumDialogGhostButton(
+            label: 'Cancel',
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel', style: TextStyle(color: AppColors.textMuted)),
           ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.redAccent,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-            ),
+          premiumDialogDangerButton(
+            label: 'Delete',
+            icon: Icons.delete_rounded,
             onPressed: () {
               ref.read(libraryProvider.notifier).deletePlaylist(playlist.id);
               Navigator.pop(ctx);
             },
-            child: const Text('Delete', style: TextStyle(color: Colors.white)),
           ),
         ],
+        child: Text(
+          'Are you sure you want to delete "${playlist.name}"? '
+          'This will not delete your audio files.',
+          style: AppTextStyles.subtitle.copyWith(height: 1.45),
+        ),
       ),
     );
   }
@@ -1231,67 +1227,65 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
 
     showDialog<void>(
       context: context,
-      builder: (ctx) {
-        return AlertDialog(
-          backgroundColor: activeTheme.secondaryBackground,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-          title: Text('New Playlist', style: AppTextStyles.cardTitle.copyWith(fontSize: 20)),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: titleController,
-                autofocus: true,
-                style: const TextStyle(color: Colors.white),
-                decoration: InputDecoration(
-                  labelText: 'Playlist Name',
-                  labelStyle: TextStyle(color: activeTheme.primaryAccent),
-                  hintText: 'e.g., Midnight Vibes',
-                  hintStyle: const TextStyle(color: AppColors.textMuted),
-                ),
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: descController,
-                style: const TextStyle(color: Colors.white),
-                decoration: const InputDecoration(
-                  labelText: 'Description (optional)',
-                  labelStyle: TextStyle(color: AppColors.textSecondary),
-                  hintText: 'e.g., Chill night drive tracks',
-                  hintStyle: TextStyle(color: AppColors.textMuted),
-                ),
-              ),
-            ],
+      builder: (ctx) => PremiumDialog(
+        theme: activeTheme,
+        icon: Icons.playlist_add_rounded,
+        title: 'New Playlist',
+        subtitle: 'A fresh home for your favourite songs',
+        actions: [
+          premiumDialogGhostButton(
+            label: 'Cancel',
+            onPressed: () => Navigator.pop(ctx),
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: const Text('Cancel', style: TextStyle(color: AppColors.textMuted)),
+          premiumDialogPrimaryButton(
+            theme: activeTheme,
+            label: 'Create',
+            icon: Icons.check_rounded,
+            onPressed: () {
+              final name = titleController.text.trim();
+              if (name.isNotEmpty) {
+                ref.read(libraryProvider.notifier).createPlaylist(
+                      name,
+                      description: descController.text.trim(),
+                    );
+                Navigator.pop(ctx);
+              }
+            },
+          ),
+        ],
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: titleController,
+              autofocus: true,
+              style: const TextStyle(color: Colors.white),
+              decoration: premiumFieldDecoration(
+                theme: activeTheme,
+                label: 'Playlist Name',
+                hint: 'e.g. Midnight Vibes',
+              ),
             ),
-            GradientButton.pill(
-              onPressed: () {
-                final name = titleController.text.trim();
-                if (name.isNotEmpty) {
-                  ref.read(libraryProvider.notifier).createPlaylist(
-                        name,
-                        description: descController.text.trim(),
-                      );
-                  Navigator.pop(ctx);
-                }
-              },
-              text: 'Create',
-              icon: Icons.check_rounded,
+            const SizedBox(height: 12),
+            TextField(
+              controller: descController,
+              style: const TextStyle(color: Colors.white),
+              decoration: premiumFieldDecoration(
+                theme: activeTheme,
+                label: 'Description (optional)',
+                hint: 'e.g. Chill night drive tracks',
+              ),
             ),
           ],
-        );
-      },
+        ),
+      ),
     ).whenComplete(() {
       titleController.dispose();
       descController.dispose();
     });
   }
-}
-/// Soft theme-coloured light bleeding in behind the library content.
+
+}/// Soft theme-coloured light bleeding in behind the library content.
 class _LibraryAmbientGlow extends StatelessWidget {
   const _LibraryAmbientGlow({required this.theme});
 

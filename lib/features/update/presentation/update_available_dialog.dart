@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:soundwave/app/theme/text_styles.dart';
+import 'package:soundwave/core/widgets/premium_dialog.dart';
 import 'package:soundwave/features/update/services/apk_installer.dart';
 import 'package:soundwave/features/update/services/update_service.dart';
 import 'package:soundwave/shared/providers/theme_provider.dart';
@@ -100,22 +101,24 @@ class _UpdateAvailableDialogState extends ConsumerState<UpdateAvailableDialog> {
   Widget build(BuildContext context) {
     final activeTheme = ref.watch(themeProvider);
 
-    return AlertDialog(
-      backgroundColor: activeTheme.secondaryBackground,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-      title: Row(
-        children: [
-          Icon(Icons.system_update_rounded, color: activeTheme.primaryAccent),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              'Update available',
-              style: AppTextStyles.cardTitle.copyWith(fontSize: 18),
-            ),
-          ),
-        ],
-      ),
-      content: Column(
+    return PremiumDialog(
+      theme: activeTheme,
+      icon: Icons.system_update_rounded,
+      title: 'Update available',
+      subtitle: 'SoundWave v${widget.info.version}',
+      actions: [
+        premiumDialogGhostButton(
+          label: 'Later',
+          onPressed: _downloading ? null : () => Navigator.pop(context),
+        ),
+        premiumDialogPrimaryButton(
+          theme: activeTheme,
+          label: 'Update now',
+          icon: Icons.download_rounded,
+          onPressed: _downloading ? null : _startUpdate,
+        ),
+      ],
+      child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -126,10 +129,14 @@ class _UpdateAvailableDialogState extends ConsumerState<UpdateAvailableDialog> {
           ),
           const SizedBox(height: 12),
           if (_downloading) ...[
-            LinearProgressIndicator(
-              value: _progress > 0 ? _progress : null,
-              color: activeTheme.primaryAccent,
-              backgroundColor: Colors.white24,
+            ClipRRect(
+              borderRadius: BorderRadius.circular(20),
+              child: LinearProgressIndicator(
+                value: _progress > 0 ? _progress : null,
+                minHeight: 6,
+                color: activeTheme.primaryAccent,
+                backgroundColor: Colors.white24,
+              ),
             ),
             const SizedBox(height: 10),
             Text(
@@ -156,32 +163,24 @@ class _UpdateAvailableDialogState extends ConsumerState<UpdateAvailableDialog> {
                 ),
               ),
             ],
+            const SizedBox(height: 6),
+            TextButton.icon(
+              style: TextButton.styleFrom(
+                foregroundColor: activeTheme.primaryAccent,
+                padding: EdgeInsets.zero,
+                visualDensity: VisualDensity.compact,
+              ),
+              onPressed: _openInBrowser,
+              icon: const Icon(Icons.open_in_new_rounded, size: 15),
+              label: const Text(
+                'Open in browser',
+                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
+              ),
+            ),
           ],
         ],
       ),
-      actions: [
-        TextButton(
-          onPressed: _downloading ? null : _openInBrowser,
-          child: const Text(
-            'Open in browser',
-            style: TextStyle(color: Colors.white70),
-          ),
-        ),
-        TextButton(
-          onPressed: _downloading ? null : () => Navigator.pop(context),
-          child: const Text('Later', style: TextStyle(color: Colors.white)),
-        ),
-        TextButton(
-          onPressed: _downloading ? null : _startUpdate,
-          child: Text(
-            'Update now',
-            style: TextStyle(
-              color: activeTheme.primaryAccent,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ),
-      ],
     );
   }
 }
+

@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:soundwave/app/theme/app_colors.dart';
+import 'package:soundwave/core/widgets/premium_sheet.dart';
 import 'package:soundwave/features/player/utils/voice_command_parser.dart';
 import 'package:soundwave/shared/providers/library_provider.dart';
 import 'package:soundwave/shared/providers/player_provider.dart';
@@ -278,53 +279,28 @@ class _VoiceControlSheetState extends ConsumerState<VoiceControlSheet> {
     final song = ref.watch(playerProvider).currentSong;
 
     return Container(
-      padding: EdgeInsets.only(
-        left: 20,
-        right: 20,
-        top: 16,
-        bottom: MediaQuery.of(context).padding.bottom + 20,
-      ),
-      decoration: const BoxDecoration(
-        color: AppColors.secondaryBackground,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
-      ),
+      margin: const EdgeInsets.all(10),
+      padding: const EdgeInsets.fromLTRB(18, 10, 18, 18),
+      decoration: premiumSheetDecoration(activeTheme, radius: 26),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Icon(Icons.mic_rounded, color: activeTheme.primaryAccent, size: 20),
-              const SizedBox(width: 8),
-              const Expanded(
-                child: Text(
-                  'Voice control',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-              IconButton(
-                onPressed: () => Navigator.of(context).pop(),
-                icon: const Icon(
-                  Icons.close_rounded,
-                  color: AppColors.textMuted,
-                  size: 20,
-                ),
-              ),
-            ],
-          ),
-          Text(
-            song == null
-                ? 'आवाजाने गाणं लावा, थांबवा, पुढे करा किंवा आवाज वाढवा-कमी करा.'
+          PremiumSheetHandle(theme: activeTheme),
+          PremiumSheetHeader(
+            theme: activeTheme,
+            icon: Icons.mic_rounded,
+            title: 'Voice control',
+            subtitle: song == null
+                ? 'आवाजाने गाणं लावा, थांबवा किंवा पुढे करा'
                 : 'सध्या: ${song.title}',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: AppColors.textSecondary,
-              fontSize: 12.5,
+            trailing: IconButton(
+              onPressed: () => Navigator.of(context).pop(),
+              icon: const Icon(
+                Icons.close_rounded,
+                color: AppColors.textMuted,
+                size: 20,
+              ),
             ),
           ),
           const SizedBox(height: 18),

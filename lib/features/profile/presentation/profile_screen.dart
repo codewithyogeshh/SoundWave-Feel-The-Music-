@@ -7,6 +7,8 @@ import 'package:soundwave/app/theme/text_styles.dart';
 import 'package:soundwave/app/theme/theme_model.dart';
 import 'package:soundwave/core/widgets/developer_spotlight_card.dart';
 import 'package:soundwave/core/widgets/glass_card.dart';
+import 'package:soundwave/core/widgets/premium_dialog.dart';
+import 'package:soundwave/core/widgets/premium_sheet.dart';
 import 'package:soundwave/core/widgets/song_track_tile.dart';
 import 'package:soundwave/features/library/services/library_storage_service.dart';
 import 'package:soundwave/features/online/services/download_service.dart';
@@ -1021,29 +1023,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         return Consumer(
           builder: (context, ref, _) {
             return Container(
-              height: MediaQuery.of(context).size.height * 0.75,
-              decoration: BoxDecoration(
-                color: theme.secondaryBackground,
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-                border: Border.all(
-                  color: theme.primaryAccent.withValues(alpha: 0.3),
-                  width: 1,
-                ),
-              ),
+              height: MediaQuery.of(context).size.height * 0.78,
+              margin: const EdgeInsets.all(10),
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+              decoration: premiumSheetDecoration(theme, radius: 28),
               child: Column(
                 children: [
-                  const SizedBox(height: 12),
-                  Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: Colors.white24,
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                  const SizedBox(height: 14),
+                  PremiumSheetHandle(theme: theme),
                   Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
@@ -1098,8 +1086,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 10),
-                  const Divider(color: Colors.white10),
+                  premiumSheetDivider(theme),
                   Expanded(
                     child: songs.isEmpty
                         ? Center(
@@ -1147,29 +1134,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       backgroundColor: Colors.transparent,
       builder: (ctx) {
         return Container(
-          height: MediaQuery.of(context).size.height * 0.7,
-          decoration: BoxDecoration(
-            color: theme.secondaryBackground,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
-            border: Border.all(
-              color: theme.primaryAccent.withValues(alpha: 0.3),
-              width: 1,
-            ),
-          ),
+          height: MediaQuery.of(context).size.height * 0.75,
+          margin: const EdgeInsets.all(10),
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+          decoration: premiumSheetDecoration(theme, radius: 28),
           child: Column(
             children: [
-              const SizedBox(height: 12),
-              Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: Colors.white24,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-              const SizedBox(height: 14),
+              PremiumSheetHandle(theme: theme),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
+                padding: const EdgeInsets.symmetric(horizontal: 6),
                 child: Row(
                   children: [
                     Container(
@@ -1194,8 +1167,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   ],
                 ),
               ),
-              const SizedBox(height: 10),
-              const Divider(color: Colors.white10),
+              premiumSheetDivider(theme),
               Expanded(
                 child: libState.playlists.isEmpty
                     ? Center(
@@ -1308,34 +1280,18 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         child: SingleChildScrollView(
           child: Container(
             margin: const EdgeInsets.all(10),
-            padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
-            decoration: BoxDecoration(
-              color: activeTheme.secondaryBackground,
-              borderRadius: BorderRadius.circular(26),
-              border: Border.all(
-                color: activeTheme.highlightColor.withValues(alpha: 0.35),
-              ),
-            ),
+            padding: const EdgeInsets.fromLTRB(18, 12, 18, 18),
+            decoration: premiumSheetDecoration(activeTheme, radius: 26),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Icon(
-                      Icons.folder_special_rounded,
-                      color: activeTheme.highlightColor,
-                      size: 20,
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      'Download Location',
-                      style: AppTextStyles.songTitle.copyWith(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ],
+                PremiumSheetHandle(theme: activeTheme),
+                PremiumSheetHeader(
+                  theme: activeTheme,
+                  icon: Icons.folder_special_rounded,
+                  title: 'Download Location',
+                  subtitle: 'Pick once, then it just works',
                 ),
                 const SizedBox(height: 6),
                 Text(
@@ -1453,34 +1409,18 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         child: SingleChildScrollView(
           child: Container(
             margin: const EdgeInsets.all(10),
-            padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
-            decoration: BoxDecoration(
-              color: activeTheme.secondaryBackground,
-              borderRadius: BorderRadius.circular(26),
-              border: Border.all(
-                color: activeTheme.highlightColor.withValues(alpha: 0.35),
-              ),
-            ),
+            padding: const EdgeInsets.fromLTRB(18, 12, 18, 18),
+            decoration: premiumSheetDecoration(activeTheme, radius: 26),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Icon(
-                      Icons.volume_up_rounded,
-                      color: activeTheme.highlightColor,
-                      size: 20,
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      'Volume Fade In / Out',
-                      style: AppTextStyles.songTitle.copyWith(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ],
+                PremiumSheetHandle(theme: activeTheme),
+                PremiumSheetHeader(
+                  theme: activeTheme,
+                  icon: Icons.volume_up_rounded,
+                  title: 'Fade In / Out',
+                  subtitle: 'How gently the volume rises and drops',
                 ),
                 const SizedBox(height: 6),
                 Text(
@@ -1747,30 +1687,29 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final activeTheme = ref.read(themeProvider);
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: activeTheme.secondaryBackground,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(22),
-        ),
-        title: const Text('Clear offline lyrics?'),
-        content: Text(
+      builder: (ctx) => PremiumDialog(
+        theme: activeTheme,
+        icon: Icons.cleaning_services_rounded,
+        title: 'Clear offline lyrics?',
+        subtitle: '$count saved ${count == 1 ? 'song' : 'songs'}',
+        actions: [
+          premiumDialogGhostButton(
+            label: 'Cancel',
+            onPressed: () => Navigator.pop(ctx, false),
+          ),
+          premiumDialogPrimaryButton(
+            theme: activeTheme,
+            label: 'Clear',
+            icon: Icons.delete_sweep_rounded,
+            onPressed: () => Navigator.pop(ctx, true),
+          ),
+        ],
+        child: Text(
           'This removes $count saved '
           '${count == 1 ? 'song' : 'songs'} of lyrics from this device. '
           'They download again the next time you open a song online.',
+          style: AppTextStyles.subtitle.copyWith(height: 1.45),
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(
-              'Clear',
-              style: TextStyle(color: activeTheme.highlightColor),
-            ),
-          ),
-        ],
       ),
     );
     if (confirmed != true) return;
@@ -1808,40 +1747,23 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final activeTheme = ref.read(themeProvider);
     showDialog(
       context: context,
-      builder: (ctx) {
-        return AlertDialog(
-          backgroundColor: activeTheme.secondaryBackground,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-          title: Row(
-            children: [
-              Icon(Icons.graphic_eq_rounded, color: activeTheme.primaryAccent),
-              const SizedBox(width: 8),
-              Text('SoundWave', style: AppTextStyles.cardTitle),
-            ],
+      builder: (ctx) => PremiumDialog(
+        theme: activeTheme,
+        icon: Icons.graphic_eq_rounded,
+        title: 'SoundWave',
+        subtitle: 'Feel the music, live the moment',
+        actions: [
+          premiumDialogGhostButton(
+            label: 'Close',
+            onPressed: () => Navigator.pop(ctx),
           ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Feel the music, live the moment.',
-                style: AppTextStyles.subtitle.copyWith(color: activeTheme.primaryAccent),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                'SoundWave$_versionLabel is an offline-first music player crafted with Flutter. Built by Yogesh Chavan (@codewithyogeshh).',
-                style: AppTextStyles.subtitle,
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: const Text('Close', style: TextStyle(color: Colors.white)),
-            ),
-          ],
-        );
-      },
+        ],
+        child: Text(
+          'SoundWave$_versionLabel is an offline-first music player crafted with '
+          'Flutter. Built by Yogesh Chavan (@codewithyogeshh).',
+          style: AppTextStyles.subtitle.copyWith(height: 1.45),
+        ),
+      ),
     );
   }
 
@@ -1849,23 +1771,24 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final activeTheme = ref.read(themeProvider);
     showDialog(
       context: context,
-      builder: (ctx) {
-        return AlertDialog(
-          backgroundColor: activeTheme.secondaryBackground,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-          title: const Text('Privacy & Media Access', style: TextStyle(color: Colors.white)),
-          content: Text(
-            'SoundWave respects your privacy. Media permissions are requested only to read audio tracks on your device. Your local songs and personal playlists remain on your device and are never uploaded or tracked.',
-            style: AppTextStyles.subtitle,
+      builder: (ctx) => PremiumDialog(
+        theme: activeTheme,
+        icon: Icons.lock_outline_rounded,
+        title: 'Privacy & Media Access',
+        subtitle: 'Your library never leaves your phone',
+        actions: [
+          premiumDialogGhostButton(
+            label: 'Understood',
+            onPressed: () => Navigator.pop(ctx),
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx),
-              child: Text('Understood', style: TextStyle(color: activeTheme.primaryAccent)),
-            ),
-          ],
-        );
-      },
+        ],
+        child: Text(
+          'SoundWave respects your privacy. Media permissions are requested only '
+          'to read audio tracks on your device. Your local songs and personal '
+          'playlists remain on your device and are never uploaded or tracked.',
+          style: AppTextStyles.subtitle.copyWith(height: 1.45),
+        ),
+      ),
     );
   }
 
@@ -1882,56 +1805,20 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     showDialog<void>(
       context: context,
       builder: (ctx) {
-        return AlertDialog(
-          backgroundColor: activeTheme.secondaryBackground,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-          title: const Text('Edit Profile', style: TextStyle(color: Colors.white)),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(
-                controller: nameController,
-                style: const TextStyle(color: Colors.white),
-                textCapitalization: TextCapitalization.words,
-                decoration: InputDecoration(
-                  labelText: 'Your name',
-                  labelStyle: const TextStyle(color: Colors.white54),
-                  hintText: 'Enter your name',
-                  hintStyle: const TextStyle(color: Colors.white38),
-                  enabledBorder: UnderlineInputBorder(
-                    borderSide: BorderSide(color: activeTheme.primaryAccent),
-                  ),
-                  focusedBorder: UnderlineInputBorder(
-                    borderSide: BorderSide(color: activeTheme.highlightColor, width: 2),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              TextField(
-                controller: taglineController,
-                style: const TextStyle(color: Colors.white),
-                textCapitalization: TextCapitalization.sentences,
-                decoration: InputDecoration(
-                  labelText: 'Status line',
-                  labelStyle: const TextStyle(color: Colors.white54),
-                  hintText: 'e.g. Bass lover, night listener',
-                  hintStyle: const TextStyle(color: Colors.white38),
-                  enabledBorder: UnderlineInputBorder(
-                    borderSide: BorderSide(color: activeTheme.primaryAccent),
-                  ),
-                  focusedBorder: UnderlineInputBorder(
-                    borderSide: BorderSide(color: activeTheme.highlightColor, width: 2),
-                  ),
-                ),
-              ),
-            ],
-          ),
+        return PremiumDialog(
+          theme: activeTheme,
+          icon: Icons.person_outline_rounded,
+          title: 'Edit Profile',
+          subtitle: 'Your name and one line about you',
           actions: [
-            TextButton(
+            premiumDialogGhostButton(
+              label: 'Cancel',
               onPressed: () => Navigator.pop(ctx),
-              child: const Text('Cancel', style: TextStyle(color: AppColors.textMuted)),
             ),
-            TextButton(
+            premiumDialogPrimaryButton(
+              theme: activeTheme,
+              label: 'Save',
+              icon: Icons.check_rounded,
               onPressed: () {
                 final trimmedName = nameController.text.trim();
                 final trimmedTagline = taglineController.text.trim();
@@ -1949,15 +1836,34 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 }
                 Navigator.pop(ctx);
               },
-              child: Text(
-                'Save',
-                style: TextStyle(
-                  color: activeTheme.primaryAccent,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
             ),
           ],
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(
+                controller: nameController,
+                style: const TextStyle(color: Colors.white),
+                textCapitalization: TextCapitalization.words,
+                decoration: premiumFieldDecoration(
+                  theme: activeTheme,
+                  label: 'Your name',
+                  hint: 'Enter your name',
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: taglineController,
+                style: const TextStyle(color: Colors.white),
+                textCapitalization: TextCapitalization.sentences,
+                decoration: premiumFieldDecoration(
+                  theme: activeTheme,
+                  label: 'Status line',
+                  hint: 'e.g. Bass lover, night listener',
+                ),
+              ),
+            ],
+          ),
         );
       },
     ).whenComplete(() {
@@ -1965,9 +1871,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       taglineController.dispose();
     });
   }
-}
 
-/// Soft accent glow behind the profile header, matching the home and library
+}/// Soft accent glow behind the profile header, matching the home and library
 /// screens so all three tabs share the same premium lighting.
 class _ProfileAmbientGlow extends StatelessWidget {
   const _ProfileAmbientGlow({required this.theme});

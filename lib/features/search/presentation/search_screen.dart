@@ -10,6 +10,7 @@ import 'package:soundwave/core/widgets/album_artwork.dart';
 import 'package:soundwave/core/widgets/empty_state_widget.dart';
 import 'package:soundwave/core/widgets/glass_card.dart';
 import 'package:soundwave/core/widgets/gradient_button.dart';
+import 'package:soundwave/core/widgets/premium_sheet.dart';
 import 'package:soundwave/features/online/widgets/download_options_sheet.dart';
 import 'package:soundwave/features/player/models/song_model.dart';
 import 'package:soundwave/features/search/utils/voice_query_cleaner.dart';
@@ -214,58 +215,47 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   /// Lets the user pick which language the phone should listen in. Tapping and
   /// holding the mic opens this too.
   Future<void> _showVoiceLanguageSheet() async {
+    final activeTheme = ref.read(themeProvider);
     final chosen = await showModalBottomSheet<String>(
       context: context,
-      backgroundColor: const Color(0xFF16161C),
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(22)),
-      ),
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
       builder: (sheetContext) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Padding(
-              padding: EdgeInsets.fromLTRB(20, 18, 20, 4),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  'आवाजाची भाषा',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
+        child: Container(
+          margin: const EdgeInsets.all(10),
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
+          decoration: premiumSheetDecoration(activeTheme, radius: 26),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              PremiumSheetHandle(theme: activeTheme),
+              PremiumSheetHeader(
+                theme: activeTheme,
+                icon: Icons.record_voice_over_rounded,
+                title: 'आवाजाची भाषा',
+                subtitle: 'ज्या भाषेत गाणं बोलाल ती भाषा निवडा',
               ),
-            ),
-            const Padding(
-              padding: EdgeInsets.fromLTRB(20, 0, 20, 10),
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  'ज्या भाषेत गाणं बोलाल ती भाषा निवडा — ओळख जास्त बरोबर होते.',
-                  style: TextStyle(color: AppColors.textMuted, fontSize: 12.5),
+              premiumSheetDivider(activeTheme),
+              for (final entry in _voiceLanguageNames.entries)
+                PremiumSheetRow(
+                  theme: activeTheme,
+                  icon: Icons.translate_rounded,
+                  title: entry.value,
+                  selected: _voiceLang == entry.key,
+                  showChevron: false,
+                  trailing: _voiceLang == entry.key
+                      ? PremiumSheetPill(
+                          label: 'निवडलं',
+                          icon: Icons.check_rounded,
+                          color: activeTheme.primaryAccent,
+                        )
+                      : null,
+                  onTap: () => Navigator.of(sheetContext).pop(entry.key),
                 ),
-              ),
-            ),
-            for (final entry in _voiceLanguageNames.entries)
-              ListTile(
-                dense: true,
-                title: Text(
-                  entry.value,
-                  style: const TextStyle(color: Colors.white, fontSize: 14),
-                ),
-                trailing: _voiceLang == entry.key
-                    ? const Icon(
-                        Icons.check_rounded,
-                        size: 18,
-                        color: Colors.white70,
-                      )
-                    : null,
-                onTap: () => Navigator.of(sheetContext).pop(entry.key),
-              ),
-            const SizedBox(height: 8),
-          ],
+              const SizedBox(height: 4),
+            ],
+          ),
         ),
       ),
     );

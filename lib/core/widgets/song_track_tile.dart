@@ -7,6 +7,8 @@ import 'package:soundwave/core/utils/duration_formatter.dart';
 import 'package:soundwave/core/widgets/album_artwork.dart';
 import 'package:soundwave/core/widgets/animated_equalizer.dart';
 import 'package:soundwave/core/widgets/glass_card.dart';
+import 'package:soundwave/core/widgets/premium_dialog.dart';
+import 'package:soundwave/core/widgets/premium_sheet.dart';
 import 'package:soundwave/features/player/models/song_model.dart';
 import 'package:soundwave/shared/providers/library_provider.dart';
 import 'package:soundwave/shared/providers/player_provider.dart';
@@ -309,51 +311,57 @@ class SongTrackTile extends ConsumerWidget {
 
   void _showAddToPlaylistDialog(BuildContext context, WidgetRef ref, SongModel song) {
     final playlists = ref.read(libraryProvider).playlists;
+    final activeTheme = ref.read(themeProvider);
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.secondaryBackground,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-        title: Text('Add to Playlist', style: AppTextStyles.cardTitle.copyWith(fontSize: 18)),
-        content: SizedBox(
-          width: double.maxFinite,
-          child: playlists.isEmpty
-              ? const Text('No custom playlists yet. Create one in Library.',
-                  style: TextStyle(color: AppColors.textSecondary))
-              : ListView.builder(
-                  shrinkWrap: true,
-                  itemCount: playlists.length,
-                  itemBuilder: (context, idx) {
-                    final pl = playlists[idx];
-                    return ListTile(
-                      contentPadding: EdgeInsets.zero,
-                      leading: AlbumArtwork(size: 38, borderRadius: 8, artworkUrl: pl.coverImage),
-                      title: Text(pl.name, style: const TextStyle(color: Colors.white, fontSize: 14)),
-                      subtitle: Text('${pl.songCount} songs',
-                          style: const TextStyle(color: AppColors.textMuted, fontSize: 11)),
-                      trailing: const Icon(Icons.add_circle_outline_rounded,
-                          color: AppColors.neonBlue, size: 22),
+      builder: (ctx) => PremiumDialog(
+        theme: activeTheme,
+        icon: Icons.playlist_add_rounded,
+        title: 'Add to Playlist',
+        subtitle: song.title,
+        actions: [
+          premiumDialogGhostButton(
+            label: 'Cancel',
+            onPressed: () => Navigator.pop(ctx),
+          ),
+        ],
+        child: playlists.isEmpty
+            ? const Text(
+                'No custom playlists yet. Create one in Library.',
+                style: TextStyle(color: AppColors.textSecondary),
+              )
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final pl in playlists)
+                    PremiumSheetRow(
+                      theme: activeTheme,
+                      icon: Icons.queue_music_rounded,
+                      title: pl.name,
+                      subtitle: '${pl.songCount} songs',
+                      showChevron: false,
+                      trailing: Icon(
+                        Icons.add_circle_outline_rounded,
+                        color: activeTheme.primaryAccent,
+                        size: 22,
+                      ),
                       onTap: () {
-                        ref.read(libraryProvider.notifier).addSongToPlaylist(pl.id, song);
+                        ref
+                            .read(libraryProvider.notifier)
+                            .addSongToPlaylist(pl.id, song);
                         Navigator.pop(ctx);
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                            content: Text('Added "${song.title}" to "${pl.name}"'),
+                            content:
+                                Text('Added "${song.title}" to "${pl.name}"'),
                             backgroundColor: AppColors.secondaryBackground,
                             behavior: SnackBarBehavior.floating,
                           ),
                         );
                       },
-                    );
-                  },
-                ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancel', style: TextStyle(color: AppColors.textMuted)),
-          ),
-        ],
+                    ),
+                ],
+              ),
       ),
     );
   }
@@ -361,56 +369,53 @@ class SongTrackTile extends ConsumerWidget {
   void _showSongDetailsDialog(BuildContext context, SongModel song) {
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.secondaryBackground,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-        title: Row(
-          children: [
-            AlbumArtwork(
+      builder: (ctx) => Consumer(
+        builder: (context, ref, _) {
+          final activeTheme = ref.watch(themeProvider);
+          return PremiumDialog(
+            theme: activeTheme,
+            icon: Icons.info_outline_rounded,
+            title: song.title,
+            subtitle: song.artist,
+            leading: AlbumArtwork(
               size: 42,
-              borderRadius: 10,
+              borderRadius: 12,
               artworkUrl: song.artworkPath,
               songId: song.rawId,
               albumId: song.albumId,
               songTitle: song.title,
               songArtist: song.artist,
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                song.title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.cardTitle.copyWith(fontSize: 16),
+            actions: [
+              premiumDialogGhostButton(
+                label: 'Close',
+                onPressed: () => Navigator.pop(ctx),
               ),
+            ],
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildDetailRow('Artist', song.artist),
+                _buildDetailRow('Album', song.album),
+                _buildDetailRow(
+                    'Duration', DurationFormatter.format(song.duration)),
+                _buildDetailRow('Genre', song.genre),
+                _buildDetailRow(
+                    'Format', song.audioPath.split('.').last.toUpperCase()),
+                if (song.fileSizeFormatted.isNotEmpty)
+                  _buildDetailRow('File Size', song.fileSizeFormatted),
+                _buildDetailRow(
+                    'Type', song.isLocal ? 'Offline Storage' : 'Streamed'),
+                if (song.dateAdded != null)
+                  _buildDetailRow(
+                    'Added Date',
+                    '${song.dateAdded!.day}/${song.dateAdded!.month}/${song.dateAdded!.year}',
+                  ),
+              ],
             ),
-          ],
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildDetailRow('Artist', song.artist),
-            _buildDetailRow('Album', song.album),
-            _buildDetailRow('Duration', DurationFormatter.format(song.duration)),
-            _buildDetailRow('Genre', song.genre),
-            _buildDetailRow('Format', song.audioPath.split('.').last.toUpperCase()),
-            if (song.fileSizeFormatted.isNotEmpty)
-              _buildDetailRow('File Size', song.fileSizeFormatted),
-            _buildDetailRow('Type', song.isLocal ? 'Offline Storage' : 'Streamed'),
-            if (song.dateAdded != null)
-              _buildDetailRow(
-                'Added Date',
-                '${song.dateAdded!.day}/${song.dateAdded!.month}/${song.dateAdded!.year}',
-              ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Close', style: TextStyle(color: AppColors.neonBlue)),
-          ),
-        ],
+          );
+        },
       ),
     );
   }

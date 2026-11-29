@@ -9,6 +9,7 @@ import 'package:soundwave/core/widgets/album_artwork.dart';
 import 'package:soundwave/core/widgets/app_background.dart';
 import 'package:soundwave/core/widgets/glass_card.dart';
 import 'package:soundwave/core/widgets/gradient_button.dart';
+import 'package:soundwave/core/widgets/premium_dialog.dart';
 import 'package:soundwave/features/online/services/download_service.dart';
 import 'package:soundwave/features/player/models/song_model.dart';
 import 'package:soundwave/shared/providers/download_provider.dart';
@@ -180,24 +181,25 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
     final activeTheme = ref.read(themeProvider);
     return showDialog<bool>(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: activeTheme.secondaryBackground,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-        title: Text(title),
-        content: Text(message),
+      builder: (ctx) => PremiumDialog(
+        theme: activeTheme,
+        icon: Icons.delete_outline_rounded,
+        title: title,
         actions: [
-          TextButton(
+          premiumDialogGhostButton(
+            label: 'Cancel',
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
           ),
-          TextButton(
+          premiumDialogDangerButton(
+            label: confirmLabel,
+            icon: Icons.delete_rounded,
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(
-              confirmLabel,
-              style: TextStyle(color: activeTheme.highlightColor),
-            ),
           ),
         ],
+        child: Text(
+          message,
+          style: AppTextStyles.subtitle.copyWith(height: 1.45),
+        ),
       ),
     );
   }

@@ -13,6 +13,7 @@ import 'package:soundwave/core/widgets/album_artwork.dart';
 import 'package:soundwave/core/widgets/animated_equalizer.dart';
 import 'package:soundwave/core/widgets/app_background.dart';
 import 'package:soundwave/core/widgets/glass_card.dart';
+import 'package:soundwave/core/widgets/premium_dialog.dart';
 import 'package:soundwave/core/widgets/premium_sheet.dart';
 import 'package:soundwave/core/widgets/reveal.dart';
 import 'package:soundwave/features/online/widgets/download_options_sheet.dart';
@@ -2478,143 +2479,144 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
         'Vibrant Bass Boost';
     final sleepTimer = ref.read(sleepTimerProvider);
     final currentSpeed = ref.read(playerProvider).playbackSpeed;
+    final speedLabel =
+        '${currentSpeed.toStringAsFixed(currentSpeed % 1 == 0 ? 0 : 2)}x speed';
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: activeTheme.secondaryBackground,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (ctx) {
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 40,
-                  height: 4,
-                  margin: const EdgeInsets.only(bottom: 8),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.28),
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-                ListTile(
-                  leading: Icon(Icons.tune_rounded, color: activeTheme.primaryAccent),
-                  title: Text('Audio Equalizer Studio', style: AppTextStyles.songTitle.copyWith(fontSize: 15)),
-                  subtitle: Text('Profile: $eqPreset • 5-band EQ, curve & boost', style: AppTextStyles.subtitle.copyWith(fontSize: 12)),
-                  trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
-                  onTap: () {
-                    Navigator.pop(ctx);
-                    context.push('/equalizer');
-                  },
-                ),
-                ListTile(
-                  leading: Icon(Icons.speed_rounded, color: activeTheme.secondaryAccent),
-                  title: Text('Playback Speed', style: AppTextStyles.songTitle.copyWith(fontSize: 15)),
-                  subtitle: Text('${currentSpeed.toStringAsFixed(currentSpeed % 1 == 0 ? 0 : 2)}x speed', style: AppTextStyles.subtitle.copyWith(fontSize: 12)),
-                  trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
-                  onTap: () {
-                    Navigator.pop(ctx);
-                    _showPlaybackSpeedSheet(context, activeTheme);
-                  },
-                ),
-                ListTile(
-                  leading: Icon(Icons.timer_outlined, color: activeTheme.primaryAccent),
-                  title: Text('Sleep Timer & Fade-Out', style: AppTextStyles.songTitle.copyWith(fontSize: 15)),
-                  subtitle: Text(
-                    sleepTimer.isActive
-                        ? (sleepTimer.mode == SleepTimerMode.endOfTrack
-                            ? 'Pausing after the current song'
-                            : 'Pausing in ${DurationFormatter.format(sleepTimer.remaining)}')
-                        : 'Gradually duck volume before pausing',
-                    style: AppTextStyles.subtitle.copyWith(fontSize: 12),
-                  ),
-                  trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
-                  onTap: () {
-                    Navigator.pop(ctx);
-                    _showSleepTimerSheet(context, activeTheme);
-                  },
-                ),
-                ListTile(
-                  leading: const Icon(Icons.info_outline_rounded, color: AppColors.textSecondary),
-                  title: Text('Track Details & Audio Specs', style: AppTextStyles.songTitle.copyWith(fontSize: 15)),
-                  subtitle: Text(
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (ctx) => SafeArea(
+        child: Container(
+          margin: const EdgeInsets.all(10),
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
+          decoration: premiumSheetDecoration(activeTheme, radius: 26),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              PremiumSheetHandle(theme: activeTheme),
+              PremiumSheetHeader(
+                theme: activeTheme,
+                icon: Icons.tune_rounded,
+                title: 'Track Options',
+                subtitle: song.title,
+              ),
+              premiumSheetDivider(activeTheme),
+              PremiumSheetRow(
+                theme: activeTheme,
+                icon: Icons.graphic_eq_rounded,
+                title: 'Audio Equalizer Studio',
+                subtitle: 'Profile: $eqPreset • 5-band EQ, curve & boost',
+                onTap: () {
+                  Navigator.pop(ctx);
+                  context.push('/equalizer');
+                },
+              ),
+              PremiumSheetRow(
+                theme: activeTheme,
+                icon: Icons.speed_rounded,
+                accent: activeTheme.secondaryAccent,
+                title: 'Playback Speed',
+                subtitle: speedLabel,
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _showPlaybackSpeedSheet(context, activeTheme);
+                },
+              ),
+              PremiumSheetRow(
+                theme: activeTheme,
+                icon: Icons.timer_outlined,
+                title: 'Sleep Timer & Fade-Out',
+                subtitle: sleepTimer.isActive
+                    ? (sleepTimer.mode == SleepTimerMode.endOfTrack
+                        ? 'Pausing after the current song'
+                        : 'Pausing in ${DurationFormatter.format(sleepTimer.remaining)}')
+                    : 'Gradually duck volume before pausing',
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _showSleepTimerSheet(context, activeTheme);
+                },
+              ),
+              PremiumSheetRow(
+                theme: activeTheme,
+                icon: Icons.info_outline_rounded,
+                accent: activeTheme.highlightColor,
+                title: 'Track Details & Audio Specs',
+                subtitle:
                     song.isLocal ? 'Offline file' : '320 kbps online stream',
-                    style: AppTextStyles.subtitle.copyWith(fontSize: 12),
-                  ),
-                  trailing: const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
-                  onTap: () {
-                    Navigator.pop(ctx);
-                    _showTrackDetailsDialog(context, song, activeTheme);
-                  },
-                ),
-              ],
-            ),
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _showTrackDetailsDialog(context, song, activeTheme);
+                },
+              ),
+            ],
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 
   void _showPlaybackSpeedSheet(BuildContext context, AppThemeType activeTheme) {
     const speeds = [0.75, 1.0, 1.25, 1.5, 2.0];
     final currentSpeed = ref.read(playerProvider).playbackSpeed;
+    final currentLabel =
+        '${currentSpeed.toStringAsFixed(currentSpeed % 1 == 0 ? 0 : 2)}x';
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: activeTheme.secondaryBackground,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (ctx) {
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text('Playback Speed', style: AppTextStyles.cardTitle.copyWith(fontSize: 18)),
-                    Text(
-                      '${currentSpeed.toStringAsFixed(currentSpeed % 1 == 0 ? 0 : 2)}x',
-                      style: TextStyle(color: activeTheme.primaryAccent, fontWeight: FontWeight.bold),
-                    ),
-                  ],
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (ctx) => SafeArea(
+        child: Container(
+          margin: const EdgeInsets.all(10),
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 18),
+          decoration: premiumSheetDecoration(activeTheme, radius: 26),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              PremiumSheetHandle(theme: activeTheme),
+              PremiumSheetHeader(
+                theme: activeTheme,
+                icon: Icons.speed_rounded,
+                title: 'Playback Speed',
+                subtitle: 'Same pitch, different pace',
+                trailing: PremiumSheetPill(
+                  label: currentLabel,
+                  color: activeTheme.primaryAccent,
                 ),
-                const SizedBox(height: 14),
-                Wrap(
-                  spacing: 10,
-                  runSpacing: 10,
-                  children: speeds.map((speed) {
-                    final isSelected = (speed - currentSpeed).abs() < 0.05;
-                    return ChoiceChip(
-                      selected: isSelected,
-                      label: Text('${speed}x'),
-                      selectedColor: activeTheme.primaryAccent,
-                      backgroundColor: Colors.white.withValues(alpha: 0.06),
-                      labelStyle: TextStyle(
-                        color: isSelected ? Colors.white : AppColors.textSecondary,
-                        fontWeight: FontWeight.w700,
-                      ),
-                      onSelected: (_) {
-                        HapticFeedback.selectionClick();
-                        ref.read(playerProvider.notifier).setPlaybackSpeed(speed);
-                        Navigator.pop(ctx);
-                      },
-                    );
-                  }).toList(),
+              ),
+              premiumSheetDivider(activeTheme),
+              Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                children: speeds.map((speed) {
+                  final isSelected = (speed - currentSpeed).abs() < 0.05;
+                  return premiumChoiceChip(
+                    theme: activeTheme,
+                    label: '${speed}x',
+                    selected: isSelected,
+                    onTap: () {
+                      HapticFeedback.selectionClick();
+                      ref.read(playerProvider.notifier).setPlaybackSpeed(speed);
+                      Navigator.pop(ctx);
+                    },
+                  );
+                }).toList(),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                'Slow numbers suit bhajans and ballads, faster ones suit podcasts.',
+                style: TextStyle(
+                  color: AppColors.textMuted,
+                  fontSize: 11.5,
+                  height: 1.35,
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 
@@ -2630,69 +2632,57 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
     }
     showModalBottomSheet(
       context: context,
-      backgroundColor: activeTheme.secondaryBackground,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
       builder: (ctx) {
         final timerState = ref.watch(sleepTimerProvider);
         return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.all(20),
+          child: Container(
+            margin: const EdgeInsets.all(10),
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
+            decoration: premiumSheetDecoration(activeTheme, radius: 26),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text('Smart Sleep Timer', style: AppTextStyles.cardTitle.copyWith(fontSize: 18)),
-                    if (timerState.isActive)
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: activeTheme.primaryAccent.withValues(alpha: 0.2),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Text(
-                          timerState.mode == SleepTimerMode.endOfTrack
+                PremiumSheetHandle(theme: activeTheme),
+                PremiumSheetHeader(
+                  theme: activeTheme,
+                  icon: Icons.bedtime_rounded,
+                  title: 'Smart Sleep Timer',
+                  subtitle: 'Fades the volume out, then pauses cleanly',
+                  trailing: timerState.isActive
+                      ? PremiumSheetPill(
+                          label: timerState.mode == SleepTimerMode.endOfTrack
                               ? 'End of song'
                               : DurationFormatter.format(timerState.remaining),
-                          style: TextStyle(
-                            color: activeTheme.primaryAccent,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ),
-                  ],
+                          icon: Icons.timer_outlined,
+                          color: activeTheme.primaryAccent,
+                        )
+                      : null,
                 ),
-                const SizedBox(height: 6),
+                premiumSheetDivider(activeTheme),
                 Text(
-                  'Music will gently duck volume in the final 25s before cleanly pausing. '
-                  'Pick "End of song" to drift off over the last 15s of the track that is '
-                  'playing now. Last used: $lastMinutes min (shown first).',
-                  style: AppTextStyles.subtitle.copyWith(fontSize: 12),
+                  'Music gently ducks in the final 25s before stopping. '
+                  'Last used: $lastMinutes min (shown first).',
+                  style: TextStyle(
+                    color: AppColors.textSecondary,
+                    fontSize: 11.5,
+                    height: 1.4,
+                  ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 14),
                 Wrap(
                   spacing: 10,
                   runSpacing: 10,
                   children: [
-                    ChoiceChip(
-                      selected:
-                          timerState.isActive &&
+                    premiumChoiceChip(
+                      theme: activeTheme,
+                      label: 'End of song',
+                      icon: Icons.music_note_rounded,
+                      selected: timerState.isActive &&
                           timerState.mode == SleepTimerMode.endOfTrack,
-                      label: const Text('End of song'),
-                      selectedColor: activeTheme.primaryAccent,
-                      backgroundColor: Colors.white.withValues(alpha: 0.06),
-                      labelStyle: TextStyle(
-                        color: timerState.mode == SleepTimerMode.endOfTrack
-                            ? Colors.white
-                            : AppColors.textSecondary,
-                        fontWeight: FontWeight.w700,
-                      ),
-                      onSelected: (_) {
+                      onTap: () {
                         HapticFeedback.selectionClick();
                         ref.read(sleepTimerProvider.notifier).startEndOfTrack();
                         Navigator.pop(ctx);
@@ -2706,30 +2696,27 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                       },
                     ),
                     ...presets.map((mins) {
-                    final isSelected =
-                        timerState.isActive && timerState.totalMinutes == mins;
-                    final isLastUsed = mins == lastMinutes;
-                    return ChoiceChip(
-                      selected: isSelected,
-                      label: Text(isLastUsed ? '$mins min ★' : '$mins min'),
-                      selectedColor: activeTheme.primaryAccent,
-                      backgroundColor: Colors.white.withValues(alpha: 0.06),
-                      labelStyle: TextStyle(
-                        color: isSelected ? Colors.white : AppColors.textSecondary,
-                        fontWeight: FontWeight.w700,
-                      ),
-                      onSelected: (_) {
-                        HapticFeedback.selectionClick();
-                        ref.read(sleepTimerProvider.notifier).startTimer(mins);
-                        Navigator.pop(ctx);
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text('Sleep timer set for $mins minutes with volume fade-out'),
-                          ),
-                        );
-                      },
-                    );
-                  }),
+                      final isSelected =
+                          timerState.isActive && timerState.totalMinutes == mins;
+                      final isLastUsed = mins == lastMinutes;
+                      return premiumChoiceChip(
+                        theme: activeTheme,
+                        label: isLastUsed ? '$mins min ★' : '$mins min',
+                        selected: isSelected,
+                        onTap: () {
+                          HapticFeedback.selectionClick();
+                          ref.read(sleepTimerProvider.notifier).startTimer(mins);
+                          Navigator.pop(ctx);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                'Sleep timer set for $mins minutes with volume fade-out',
+                              ),
+                            ),
+                          );
+                        },
+                      );
+                    }),
                   ],
                 ),
                 if (timerState.isActive) ...[
@@ -2740,7 +2727,12 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                         child: OutlinedButton.icon(
                           style: OutlinedButton.styleFrom(
                             foregroundColor: activeTheme.primaryAccent,
-                            side: BorderSide(color: activeTheme.primaryAccent),
+                            side: BorderSide(
+                              color:
+                                  activeTheme.primaryAccent.withValues(alpha: 0.6),
+                            ),
+                            backgroundColor:
+                                activeTheme.primaryAccent.withValues(alpha: 0.08),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(14),
                             ),
@@ -2749,10 +2741,15 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                           label: const Text('+5 Min'),
                           onPressed: () {
                             HapticFeedback.selectionClick();
-                            ref.read(sleepTimerProvider.notifier).addMinutes(5);
+                            ref
+                                .read(sleepTimerProvider.notifier)
+                                .addMinutes(5);
                             Navigator.pop(ctx);
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Added 5 minutes to sleep timer')),
+                              const SnackBar(
+                                content:
+                                    Text('Added 5 minutes to sleep timer'),
+                              ),
                             );
                           },
                         ),
@@ -2762,7 +2759,11 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                         child: OutlinedButton.icon(
                           style: OutlinedButton.styleFrom(
                             foregroundColor: Colors.redAccent,
-                            side: const BorderSide(color: Colors.redAccent),
+                            side: BorderSide(
+                              color: Colors.redAccent.withValues(alpha: 0.55),
+                            ),
+                            backgroundColor:
+                                Colors.redAccent.withValues(alpha: 0.08),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(14),
                             ),
@@ -2770,10 +2771,14 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                           icon: const Icon(Icons.timer_off_rounded, size: 18),
                           label: const Text('Cancel Timer'),
                           onPressed: () {
-                            ref.read(sleepTimerProvider.notifier).cancelTimer();
+                            ref
+                                .read(sleepTimerProvider.notifier)
+                                .cancelTimer();
                             Navigator.pop(ctx);
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('Sleep timer cancelled')),
+                              const SnackBar(
+                                content: Text('Sleep timer cancelled'),
+                              ),
                             );
                           },
                         ),
@@ -2803,39 +2808,35 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
 
     showDialog(
       context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: activeTheme.secondaryBackground,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-        title: Row(
-          children: [
-            AlbumArtwork(
-              size: 42,
-              borderRadius: 10,
-              artworkUrl: song.artworkPath,
-              albumId: song.albumId,
-              songId: song.rawId,
-              songTitle: song.title,
-              songArtist: song.artist,
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                song.title,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTextStyles.cardTitle.copyWith(fontSize: 16),
-              ),
-            ),
-          ],
+      builder: (ctx) => PremiumDialog(
+        theme: activeTheme,
+        icon: Icons.info_outline_rounded,
+        title: song.title,
+        subtitle: song.artist,
+        leading: AlbumArtwork(
+          size: 42,
+          borderRadius: 12,
+          artworkUrl: song.artworkPath,
+          albumId: song.albumId,
+          songId: song.rawId,
+          songTitle: song.title,
+          songArtist: song.artist,
         ),
-        content: Column(
+        actions: [
+          premiumDialogGhostButton(
+            label: 'Close',
+            onPressed: () => Navigator.pop(ctx),
+          ),
+        ],
+        child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _buildDetailRow('Artist', song.artist),
             _buildDetailRow('Album', song.album),
             _buildDetailRow('Duration', DurationFormatter.format(song.duration)),
-            _buildDetailRow('Source', song.isLocal ? 'Offline Storage' : '320 kbps Stream'),
+            _buildDetailRow(
+                'Source', song.isLocal ? 'Offline Storage' : '320 kbps Stream'),
             _buildDetailRow('Banner', bannerLabel),
             if (song.fileSizeFormatted.isNotEmpty)
               _buildDetailRow('File Size', song.fileSizeFormatted),
@@ -2846,12 +2847,6 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
               ),
           ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: Text('Close', style: TextStyle(color: activeTheme.primaryAccent)),
-          ),
-        ],
       ),
     );
   }
