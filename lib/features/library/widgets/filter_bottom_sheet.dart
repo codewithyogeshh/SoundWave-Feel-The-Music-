@@ -4,6 +4,7 @@ import 'package:soundwave/app/theme/app_colors.dart';
 import 'package:soundwave/app/theme/text_styles.dart';
 import 'package:soundwave/app/theme/theme_model.dart';
 import 'package:soundwave/core/widgets/gradient_button.dart';
+import 'package:soundwave/core/widgets/premium_dialog.dart';
 import 'package:soundwave/core/widgets/premium_sheet.dart';
 import 'package:soundwave/features/library/models/song_filter_state.dart';
 import 'package:soundwave/features/player/models/song_model.dart';
@@ -306,26 +307,18 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
               child: Row(
                 children: [
                   Expanded(
-                    child: OutlinedButton(
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: Colors.white,
-                        backgroundColor: AppColors.glassWhite.withValues(
-                          alpha: 0.05,
-                        ),
-                        side: BorderSide(
-                          color: activeTheme.highlightColor.withValues(
-                            alpha: 0.28,
-                          ),
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        padding: const EdgeInsets.symmetric(vertical: 14),
-                      ),
+                    child: premiumDialogGhostButton(
+                      label: 'Reset',
                       onPressed: () {
                         Navigator.pop(context, const SongFilterState());
                       },
-                      child: const Text('Reset', style: TextStyle(fontWeight: FontWeight.w600)),
+                      color: Colors.white,
+                      borderColor: activeTheme.highlightColor.withValues(
+                        alpha: 0.38,
+                      ),
+                      backgroundColor: AppColors.glassWhite.withValues(
+                        alpha: 0.05,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 14),

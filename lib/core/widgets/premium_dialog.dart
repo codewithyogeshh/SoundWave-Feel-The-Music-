@@ -291,12 +291,17 @@ Widget premiumDialogGhostButton({
   required String label,
   required VoidCallback? onPressed,
   Color? color,
+  Color? borderColor,
+  Color? backgroundColor,
 }) {
   return OutlinedButton(
     style: OutlinedButton.styleFrom(
       foregroundColor: color ?? Colors.white,
+      backgroundColor: backgroundColor,
       padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 12),
-      side: BorderSide(color: Colors.white.withValues(alpha: 0.18)),
+      side: BorderSide(
+        color: borderColor ?? Colors.white.withValues(alpha: 0.18),
+      ),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
     ),
     onPressed: onPressed,

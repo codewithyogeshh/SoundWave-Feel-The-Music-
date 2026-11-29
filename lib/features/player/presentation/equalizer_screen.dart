@@ -60,13 +60,10 @@ class EqualizerScreen extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(width: 6),
-                Switch.adaptive(
+                _PremiumToggle(
                   value: eq.isEnabled,
-                  activeThumbColor: activeTheme.primaryAccent,
-                  activeTrackColor: activeTheme.primaryAccent.withValues(alpha: 0.35),
-                  inactiveThumbColor: AppColors.textMuted,
-                  inactiveTrackColor: Colors.white.withValues(alpha: 0.1),
-                  onChanged: (_) => eqNotifier.toggleEnabled(),
+                  theme: activeTheme,
+                  onChanged: eqNotifier.toggleEnabled,
                 ),
               ],
             ),
@@ -475,7 +472,11 @@ class EqualizerScreen extends ConsumerWidget {
                           activeTrackColor: activeTheme.primaryAccent,
                           inactiveTrackColor: Colors.white.withValues(alpha: 0.12),
                           thumbColor: Colors.white,
-                          thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7),
+                          thumbShape: const RoundSliderThumbShape(
+                            enabledThumbRadius: 7,
+                            elevation: 6,
+                            pressedElevation: 10,
+                          ),
                           overlayColor: activeTheme.primaryAccent.withValues(alpha: 0.2),
                           overlayShape: const RoundSliderOverlayShape(overlayRadius: 14),
                         ),
@@ -600,7 +601,11 @@ class EqualizerScreen extends ConsumerWidget {
                   activeTrackColor: activeTheme.primaryAccent,
                   inactiveTrackColor: Colors.white.withValues(alpha: 0.1),
                   thumbColor: Colors.white,
-                  thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
+                  thumbShape: const RoundSliderThumbShape(
+                    enabledThumbRadius: 6,
+                    elevation: 5,
+                    pressedElevation: 9,
+                  ),
                   overlayShape: const RoundSliderOverlayShape(overlayRadius: 12),
                 ),
                 child: Slider(
@@ -690,7 +695,11 @@ class EqualizerScreen extends ConsumerWidget {
                   activeTrackColor: activeTheme.secondaryAccent,
                   inactiveTrackColor: Colors.white.withValues(alpha: 0.1),
                   thumbColor: Colors.white,
-                  thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
+                  thumbShape: const RoundSliderThumbShape(
+                    enabledThumbRadius: 6,
+                    elevation: 5,
+                    pressedElevation: 9,
+                  ),
                   overlayShape: const RoundSliderOverlayShape(overlayRadius: 12),
                 ),
                 child: Slider(
@@ -709,6 +718,88 @@ class EqualizerScreen extends ConsumerWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Compact gradient power switch used in the equalizer app bar.
+class _PremiumToggle extends StatelessWidget {
+  const _PremiumToggle({
+    required this.value,
+    required this.theme,
+    required this.onChanged,
+  });
+
+  final bool value;
+  final AppThemeType theme;
+  final VoidCallback onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      toggled: value,
+      label: 'Equalizer power',
+      child: GestureDetector(
+        onTap: onChanged,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOutCubic,
+          width: 52,
+          height: 28,
+          padding: const EdgeInsets.all(3),
+          decoration: BoxDecoration(
+            gradient: value ? theme.accentGradient : null,
+            color: value ? null : Colors.white.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: value
+                  ? Colors.white.withValues(alpha: 0.45)
+                  : Colors.white.withValues(alpha: 0.14),
+            ),
+            boxShadow: value
+                ? [
+                    BoxShadow(
+                      color: theme.highlightColor.withValues(alpha: 0.45),
+                      blurRadius: 14,
+                      spreadRadius: 1,
+                    ),
+                  ]
+                : null,
+          ),
+          child: AnimatedAlign(
+            duration: const Duration(milliseconds: 220),
+            curve: Curves.easeOutCubic,
+            alignment: value ? Alignment.centerRight : Alignment.centerLeft,
+            child: Container(
+              width: 22,
+              height: 22,
+              decoration: BoxDecoration(
+                color: value ? Colors.white : AppColors.textMuted,
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.28),
+                    blurRadius: 4,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: Center(
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 220),
+                  width: value ? 8 : 0,
+                  height: value ? 8 : 0,
+                  decoration: BoxDecoration(
+                    color: theme.primaryAccent,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

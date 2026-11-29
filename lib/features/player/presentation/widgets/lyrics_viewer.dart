@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:soundwave/core/widgets/premium_loading_indicator.dart';
+import 'package:soundwave/core/widgets/premium_pill_button.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:soundwave/app/theme/app_colors.dart';
@@ -514,38 +515,29 @@ class LyricsUnavailable extends ConsumerWidget {
               ),
             ),
             SizedBox(height: fullScreen ? 18 : 9),
-            OutlinedButton.icon(
+            PremiumPillButton(
+              label: isLoading ? 'Searching…' : 'Retry',
+              accent: activeTheme.primaryAccent,
+              leading: isLoading
+                  ? const PremiumLoadingIndicator(
+                      size: 14,
+                      strokeWidth: 2,
+                    )
+                  : null,
+              icon: isLoading ? null : Icons.refresh_rounded,
+              iconSize: fullScreen ? 17 : 14,
+              fontSize: fullScreen ? 13 : 11,
+              radius: 10,
+              padding: EdgeInsets.symmetric(
+                horizontal: fullScreen ? 18 : 12,
+                vertical: fullScreen ? 9 : 5,
+              ),
               onPressed: isLoading
                   ? null
                   : () {
                       HapticFeedback.selectionClick();
                       ref.invalidate(currentSongLyricsProvider);
                     },
-              style: OutlinedButton.styleFrom(
-                foregroundColor: activeTheme.primaryAccent,
-                side: BorderSide(
-                  color: activeTheme.primaryAccent.withValues(alpha: 0.5),
-                ),
-                padding: EdgeInsets.symmetric(
-                  horizontal: fullScreen ? 18 : 12,
-                  vertical: fullScreen ? 10 : 4,
-                ),
-                minimumSize: Size(0, fullScreen ? 40 : 30),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
-              ),
-              icon: isLoading
-                  ? const SizedBox(
-                      width: 13,
-                      height: 13,
-                      child: PremiumLoadingIndicator(size: 16, strokeWidth: 2),
-                    )
-                  : Icon(Icons.refresh_rounded, size: fullScreen ? 17 : 14),
-              label: Text(
-                isLoading ? 'Searching…' : 'Retry',
-                style: TextStyle(fontSize: fullScreen ? 13 : 11),
-              ),
             ),
           ],
         ),

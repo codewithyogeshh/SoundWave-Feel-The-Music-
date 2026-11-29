@@ -3,6 +3,7 @@ import 'dart:ui' show FontFeature;
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
 import 'package:soundwave/core/widgets/premium_loading_indicator.dart';
+import 'package:soundwave/core/widgets/premium_pill_button.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -315,7 +316,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                         const SizedBox(height: 10),
 
                         // Quick jump back 10s / forward 30s
-                        _buildSeekRow(playerState),
+                        _buildSeekRow(playerState, activeTheme),
 
                         const SizedBox(height: 4),
 
@@ -1134,7 +1135,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
     );
   }
 
-  Widget _buildSeekRow(PlayerState playerState) {
+  Widget _buildSeekRow(PlayerState playerState, AppThemeType activeTheme) {
     final position = playerState.position;
     final duration = playerState.duration;
     final canSeek = duration > Duration.zero;
@@ -1154,27 +1155,17 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
 
       return Tooltip(
         message: tooltip,
-        child: OutlinedButton(
-          style: OutlinedButton.styleFrom(
-            foregroundColor: enabled ? Colors.white : AppColors.textMuted,
-            side: BorderSide(
-              color: Colors.white.withValues(alpha: enabled ? 0.22 : 0.08),
-            ),
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
-            minimumSize: const Size(0, 34),
-            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            shape: const StadiumBorder(),
-          ),
+        child: PremiumPillButton(
+          label: label,
+          accent: activeTheme.primaryAccent,
+          fontSize: 13.5,
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
           onPressed: enabled
               ? () {
                   HapticFeedback.selectionClick();
                   ref.read(playerProvider.notifier).seek(target);
                 }
               : null,
-          child: Text(
-            label,
-            style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700),
-          ),
         ),
       );
     }
@@ -2726,21 +2717,16 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                   Row(
                     children: [
                       Expanded(
-                        child: OutlinedButton.icon(
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: activeTheme.primaryAccent,
-                            side: BorderSide(
-                              color:
-                                  activeTheme.primaryAccent.withValues(alpha: 0.6),
-                            ),
-                            backgroundColor:
-                                activeTheme.primaryAccent.withValues(alpha: 0.08),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
-                            ),
+                        child: PremiumPillButton(
+                          label: '+5 Min',
+                          icon: Icons.add_rounded,
+                          accent: activeTheme.primaryAccent,
+                          expand: true,
+                          radius: 14,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 11,
                           ),
-                          icon: const Icon(Icons.add_rounded, size: 18),
-                          label: const Text('+5 Min'),
                           onPressed: () {
                             HapticFeedback.selectionClick();
                             ref
@@ -2758,21 +2744,18 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: OutlinedButton.icon(
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: Colors.redAccent,
-                            side: BorderSide(
-                              color: Colors.redAccent.withValues(alpha: 0.55),
-                            ),
-                            backgroundColor:
-                                Colors.redAccent.withValues(alpha: 0.08),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
-                            ),
+                        child: PremiumPillButton(
+                          label: 'Cancel Timer',
+                          icon: Icons.timer_off_rounded,
+                          accent: Colors.redAccent,
+                          expand: true,
+                          radius: 14,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 11,
                           ),
-                          icon: const Icon(Icons.timer_off_rounded, size: 18),
-                          label: const Text('Cancel Timer'),
                           onPressed: () {
+                            HapticFeedback.selectionClick();
                             ref
                                 .read(sleepTimerProvider.notifier)
                                 .cancelTimer();
