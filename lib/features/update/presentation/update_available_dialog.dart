@@ -165,18 +165,9 @@ class _UpdateAvailableDialogState extends ConsumerState<UpdateAvailableDialog> {
               ),
             ],
             const SizedBox(height: 6),
-            TextButton.icon(
-              style: TextButton.styleFrom(
-                foregroundColor: activeTheme.primaryAccent,
-                padding: EdgeInsets.zero,
-                visualDensity: VisualDensity.compact,
-              ),
+            premiumDialogGhostButton(
+              label: 'Open in browser',
               onPressed: _openInBrowser,
-              icon: const Icon(Icons.open_in_new_rounded, size: 15),
-              label: const Text(
-                'Open in browser',
-                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
-              ),
             ),
           ],
         ],

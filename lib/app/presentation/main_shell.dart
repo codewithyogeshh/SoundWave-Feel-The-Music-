@@ -203,19 +203,13 @@ class _MainShellState extends ConsumerState<MainShell>
                 const SizedBox(height: 10),
 
                 // Secondary Action Button
-                TextButton(
+                premiumDialogGhostButton(
+                  label: 'Maybe Later',
                   onPressed: () async {
                     Navigator.pop(ctx);
                     final storage = ref.read(storageServiceProvider);
                     await storage.setPromptedAudioPermission(true);
                   },
-                  child: Text(
-                    'Maybe Later',
-                    style: AppTextStyles.subtitle.copyWith(
-                      color: AppColors.textMuted,
-                      fontSize: 13,
-                    ),
-                  ),
                 ),
               ],
             ),
