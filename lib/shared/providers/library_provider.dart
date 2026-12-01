@@ -3,7 +3,9 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:soundwave/features/library/models/playlist_model.dart';
 import 'package:soundwave/features/library/services/library_storage_service.dart';
+import 'package:soundwave/features/library/models/video_item.dart';
 import 'package:soundwave/features/library/services/local_audio_scanner.dart';
+import 'package:soundwave/features/library/services/local_video_scanner.dart';
 import 'package:soundwave/features/online/services/download_service.dart';
 import 'package:soundwave/features/player/models/song_model.dart';
 
@@ -24,6 +26,8 @@ class LibraryState {
   final Map<String, int> recentlyPlayedTimes;
   final bool isScanning;
   final String? scanError;
+  final List<VideoItem> localVideos;
+  final bool isScanningVideos;
 
   const LibraryState({
     required this.allSongs,
@@ -36,6 +40,8 @@ class LibraryState {
     this.recentlyPlayedTimes = const {},
     this.isScanning = false,
     this.scanError,
+    this.localVideos = const [],
+    this.isScanningVideos = false,
   });
 
   List<SongModel> get favoriteSongs =>
@@ -56,6 +62,8 @@ class LibraryState {
     Map<String, int>? recentlyPlayedTimes,
     bool? isScanning,
     String? scanError,
+    List<VideoItem>? localVideos,
+    bool? isScanningVideos,
   }) {
     return LibraryState(
       allSongs: allSongs ?? this.allSongs,
@@ -68,6 +76,8 @@ class LibraryState {
       recentlyPlayedTimes: recentlyPlayedTimes ?? this.recentlyPlayedTimes,
       isScanning: isScanning ?? this.isScanning,
       scanError: scanError,
+      localVideos: localVideos ?? this.localVideos,
+      isScanningVideos: isScanningVideos ?? this.isScanningVideos,
     );
   }
 }
@@ -75,6 +85,7 @@ class LibraryState {
 class LibraryNotifier extends Notifier<LibraryState> {
   LibraryStorageService get _storage => ref.read(storageServiceProvider);
   final LocalAudioScanner _scanner = LocalAudioScanner();
+  final LocalVideoScanner _videoScanner = LocalVideoScanner();
   bool _isDisposed = false;
 
   List<SongModel> _mergeAllSongs(
@@ -236,6 +247,19 @@ class LibraryNotifier extends Notifier<LibraryState> {
 
   bool isDownloaded(String songId) {
     return state.downloadedSongs.any((s) => s.id == songId);
+  }
+
+  Future<void> scanLocalVideos() async {
+    if (_isDisposed) return;
+    state = state.copyWith(isScanningVideos: true);
+    try {
+      final scanned = await _videoScanner.scanLocalVideos();
+      if (_isDisposed) return;
+      state = state.copyWith(localVideos: scanned, isScanningVideos: false);
+    } catch (e) {
+      if (_isDisposed) return;
+      state = state.copyWith(isScanningVideos: false);
+    }
   }
 
   Future<void> scanLocalMusic({bool silent = false}) async {
