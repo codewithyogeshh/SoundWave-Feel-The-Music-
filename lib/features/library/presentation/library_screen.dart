@@ -20,6 +20,7 @@ import 'package:soundwave/features/library/utils/history_grouping.dart';
 import 'package:soundwave/features/library/widgets/song_filter_bar.dart';
 import 'package:soundwave/features/online/presentation/downloads_screen.dart';
 import 'package:soundwave/features/player/models/song_model.dart';
+import 'package:soundwave/features/player/presentation/video_player_screen.dart';
 import 'package:soundwave/shared/providers/library_provider.dart';
 import 'package:soundwave/shared/providers/player_provider.dart';
 import 'package:soundwave/shared/providers/theme_provider.dart';
@@ -42,7 +43,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 5, vsync: this);
+    _tabController = TabController(length: 6, vsync: this);
   }
 
   @override
@@ -80,6 +81,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
                       _buildFavoritesTab(libState.favoriteSongs, libState.favoriteIds, libState.recentlyPlayedIds),
                       _buildRecentlyPlayedTab(libState.recentlyPlayedSongs, libState.favoriteIds, libState.recentlyPlayedIds, activeTheme, libState.recentlyPlayedTimes),
                       _buildDeviceAudioTab(libState),
+                      _buildVideosTab(libState),
                     ],
                   ),
                 ),
@@ -348,6 +350,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
           Tab(height: 36, text: 'Favorites ${libState.favoriteIds.length}'),
           Tab(height: 36, text: 'Recent ${libState.recentlyPlayedSongs.length}'),
           Tab(height: 36, text: 'Device ${libState.localSongs.length}'),
+          Tab(height: 36, text: 'Videos ${libState.localVideos.length}'),
         ],
       ),
     );
@@ -1125,6 +1128,122 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
             ),
         ],
 
+        const SliverToBoxAdapter(child: SizedBox(height: 175)),
+      ],
+    );
+  }
+
+  Widget _buildVideosTab(LibraryState state) {
+    if (state.isScanningVideos) {
+      return const LoadingWidget(message: 'Scanning your device for video files...');
+    }
+
+    final videos = state.localVideos;
+
+    return CustomScrollView(
+      physics: const BouncingScrollPhysics(),
+      slivers: [
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+            child: GlassCard(
+              borderRadius: 18,
+              blur: 14,
+              padding: const EdgeInsets.all(14),
+              color: AppColors.secondaryBackground.withValues(alpha: 0.8),
+              child: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: AppColors.neonBlue.withValues(alpha: 0.2),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(Icons.video_library_rounded, color: AppColors.neonBlue, size: 24),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Local Video Scanner', style: AppTextStyles.songTitle),
+                        const SizedBox(height: 2),
+                        Text(
+                          '${videos.length} video files discovered',
+                          style: AppTextStyles.subtitle.copyWith(fontSize: 11),
+                        ),
+                      ],
+                    ),
+                  ),
+                  GradientButton.pill(
+                    height: 34,
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+                    onPressed: () {
+                      ref.read(libraryProvider.notifier).scanLocalVideos();
+                    },
+                    text: 'Scan Now',
+                    icon: Icons.refresh_rounded,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        if (videos.isEmpty)
+          SliverToBoxAdapter(
+            child: EmptyStateWidget(
+              icon: Icons.video_file_outlined,
+              title: 'No local videos scanned',
+              message: 'Scan your device to list video files and play them in SoundWave.',
+              buttonText: 'Scan Device Videos',
+              onButtonPressed: () {
+                ref.read(libraryProvider.notifier).scanLocalVideos();
+              },
+            ),
+          )
+        else
+          SliverList(
+            delegate: SliverChildBuilderDelegate(
+              (context, index) {
+                final video = videos[index];
+                return GlassCard(
+                  margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
+                  padding: const EdgeInsets.all(12),
+                  borderRadius: 16,
+                  child: ListTile(
+                    leading: Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: AppColors.glassWhite,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: const Icon(Icons.play_circle_fill_rounded,
+                          color: AppColors.neonBlue),
+                    ),
+                    title: Text(
+                      video.title,
+                      style: AppTextStyles.songTitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    subtitle: Text(
+                      video.fileSizeFormatted,
+                      style: AppTextStyles.subtitle.copyWith(fontSize: 11),
+                    ),
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => VideoPlayerScreen(video: video),
+                        ),
+                      );
+                    },
+                  ),
+                );
+              },
+              childCount: videos.length,
+            ),
+          ),
         const SliverToBoxAdapter(child: SizedBox(height: 175)),
       ],
     );

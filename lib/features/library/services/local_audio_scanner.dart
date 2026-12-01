@@ -56,6 +56,9 @@ class LocalAudioScanner {
         for (final s in songs) {
           final path = s.data.trim();
           if (path.isEmpty || seenPaths.contains(path)) continue;
+          // Never treat a video file as audio, even if MediaStore indexed it.
+          final lowerPath = path.toLowerCase();
+          if (lowerPath.endsWith('.mp4') || lowerPath.endsWith('.mkv') || lowerPath.endsWith('.mov') || lowerPath.endsWith('.avi') || lowerPath.endsWith('.webm') || lowerPath.endsWith('.m4v') || lowerPath.endsWith('.3gp')) continue;
           // Songs SoundWave downloaded to phone storage already appear in the
           // Downloads tab; listing them as device music too would duplicate.
           if (path.contains('/Music/SoundWave/')) continue;
@@ -128,6 +131,7 @@ class LocalAudioScanner {
                   final lower = filePath.toLowerCase();
                   final isAudio = supportedExts.any((ext) => lower.endsWith(ext));
                   if (!isAudio) continue;
+                  if (lower.endsWith('.mp4') || lower.endsWith('.mkv') || lower.endsWith('.mov') || lower.endsWith('.avi') || lower.endsWith('.webm') || lower.endsWith('.m4v') || lower.endsWith('.3gp')) continue;
 
                   if (seenPaths.contains(filePath)) continue;
 
