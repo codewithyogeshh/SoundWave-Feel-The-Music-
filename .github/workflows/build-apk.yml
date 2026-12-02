@@ -137,18 +137,27 @@ jobs:
           set -euo pipefail
           cache="${PUB_CACHE:-$HOME/.pub-cache}"
           echo "pub cache: $cache"
-          files=$(find "$cache/hosted/pub.dev" -maxdepth 6 -name 'build.gradle*' -path '*flutter_inappwebview_android-*' 2>/dev/null || true)
-          if [ -z "$files" ]; then
-            echo "candidate cache folders:"
-            ls -d "$cache" /opt/hostedtoolcache/flutter/*/.pub-cache 2>/dev/null || true
+          found=0
+          patched=0
+          for dir in "$cache"/hosted/pub.dev/flutter_inappwebview_android-*; do
+            [ -d "$dir" ] || continue
+            for file in "$dir"/android/build.gradle "$dir"/android/build.gradle.kts; do
+              [ -f "$file" ] || continue
+              found=$((found + 1))
+              if grep -q "proguard-android\.txt" "$file"; then
+                sed -i "s/proguard-android\.txt/proguard-android-optimize.txt/g" "$file"
+                patched=$((patched + 1))
+                echo "patched $file"
+                grep -n "proguard-android" "$file"
+              fi
+            done
+          done
+          echo "inspected $found file(s), patched $patched"
+          if [ "$found" -eq 0 ]; then
+            ls -d "$cache"/hosted/pub.dev/flutter_inappwebview_android-* 2>/dev/null || true
             echo "::error::flutter_inappwebview_android build.gradle not found in $cache"
             exit 1
           fi
-          for file in $files; do
-            sed -i "s/proguard-android\.txt/proguard-android-optimize.txt/g" "$file"
-            echo "patched $file"
-            grep -n "proguard-android" "$file"
-          done
 
       # Every APK must be signed with the SAME key, otherwise Android refuses
       # to install an update over the installed app ("App not installed").
