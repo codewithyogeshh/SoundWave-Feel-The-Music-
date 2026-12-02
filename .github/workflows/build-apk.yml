@@ -127,6 +127,26 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      # flutter_inappwebview_android (pulled in by youtube_player_flutter) still
+      # hands `proguard-android.txt` to R8, and AGP 9 rejects that file because
+      # it disables optimisations. Switching to the optimised default keeps the
+      # plugin buildable without touching its code.
+      - name: Patch plugins for AGP 9
+        shell: bash
+        run: |
+          set -euo pipefail
+          cache="${PUB_CACHE:-$HOME/.pub-cache}"
+          files=$(find "$cache/hosted/pub.dev" -maxdepth 4 -path '*flutter_inappwebview_android-*/android/build.gradle*' 2>/dev/null || true)
+          if [ -z "$files" ]; then
+            echo "::error::flutter_inappwebview_android build.gradle not found in $cache"
+            exit 1
+          fi
+          for file in $files; do
+            sed -i "s/proguard-android\.txt/proguard-android-optimize.txt/g" "$file"
+            echo "patched $file"
+            grep -n "proguard-android" "$file"
+          done
+
       # Every APK must be signed with the SAME key, otherwise Android refuses
       # to install an update over the installed app ("App not installed").
       - name: Configure release signing
