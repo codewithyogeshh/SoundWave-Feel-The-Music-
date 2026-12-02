@@ -188,6 +188,33 @@ final highQualityStreamProvider =
       HighQualityStreamNotifier.new,
     );
 
+/// When on, the app never touches the network: only local and downloaded
+/// audio is used, and online search/trending are disabled.
+final offlineModeProvider =
+    NotifierProvider<OfflineModeNotifier, bool>(OfflineModeNotifier.new);
+
+class OfflineModeNotifier extends Notifier<bool> {
+  @override
+  bool build() {
+    bool saved = false;
+    try {
+      saved = ref.read(storageServiceProvider).getOfflineMode();
+      OnlineMusicService.offlineMode = saved;
+    } catch (_) {
+      // Storage unavailable (isolated tests) — stay online by default.
+    }
+    return saved;
+  }
+
+  Future<void> setEnabled(bool value) async {
+    state = value;
+    OnlineMusicService.offlineMode = value;
+    try {
+      await ref.read(storageServiceProvider).setOfflineMode(value);
+    } catch (_) {}
+  }
+}
+
 class HighQualityStreamNotifier extends Notifier<bool> {
   @override
   bool build() {

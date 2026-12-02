@@ -56,6 +56,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final pauseOnLowBattery = ref.watch(pauseOnLowBatteryProvider);
     final stopWhenClosed = ref.watch(stopWhenAppClosedProvider);
     final highQualityStreams = ref.watch(highQualityStreamProvider);
+    final offlineMode = ref.watch(offlineModeProvider);
     final audioFade = ref.watch(audioFadeProvider);
     final downloadDestination = ref.watch(downloadDestinationProvider);
     final lyricsCacheCount = storage.getCachedLyricsCount();
@@ -537,6 +538,30 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                         val
                             ? 'Streaming in 320 kbps'
                             : 'Data saver on — streaming in 160 kbps',
+                      ),
+                      duration: const Duration(seconds: 1),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: 10),
+
+              _buildSwitchTile(
+                icon: Icons.cloud_off_rounded,
+                title: 'Offline Mode',
+                subtitle: offlineMode
+                    ? 'No network used — only downloaded & local audio'
+                    : 'Online streaming & search enabled',
+                iconColor: currentTheme.secondaryAccent,
+                value: offlineMode,
+                onChanged: (val) {
+                  ref.read(offlineModeProvider.notifier).setEnabled(val);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    PremiumSnackBar(
+                      content: Text(
+                        val
+                            ? 'Offline mode on — using local & downloaded audio only'
+                            : 'Offline mode off — online streaming enabled',
                       ),
                       duration: const Duration(seconds: 1),
                     ),

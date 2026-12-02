@@ -40,6 +40,7 @@ class LibraryStorageService {
   static const String _keyPauseOnUnplug = 'sw_pause_on_headphone_unplug';
   static const String _keyBatterySaver = 'sw_battery_saver';
   static const String _keyHighQualityStreams = 'sw_high_quality_streams';
+  static const String _keyOfflineMode = 'sw_offline_mode';
   static const String _keyPauseOnLowBattery = 'sw_pause_on_low_battery';
   static const String _keyStopWhenSwipedAway = 'sw_stop_on_task_removed';
   static const String _keySleepTimerMinutes = 'sw_sleep_timer_minutes';
@@ -386,6 +387,16 @@ class LibraryStorageService {
 
   Future<void> setHighQualityStreams(bool value) async {
     await _prefs.setBool(_keyHighQualityStreams, value);
+  }
+
+  /// When true, the app never touches the network: only local and downloaded
+  /// audio is used, and online search/trending are disabled.
+  bool getOfflineMode() {
+    return _prefs.getBool(_keyOfflineMode) ?? false;
+  }
+
+  Future<void> setOfflineMode(bool value) async {
+    await _prefs.setBool(_keyOfflineMode, value);
   }
 
   /// Defaults to true: stop at 15% so the last percent is not spent on music.
