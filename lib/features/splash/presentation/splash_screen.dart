@@ -86,6 +86,7 @@ class _SplashScreenState extends State<SplashScreen>
       body: DecoratedBox(
         decoration: BoxDecoration(gradient: theme.backgroundGradient),
         child: Stack(
+          fit: StackFit.expand,
           children: [
             Positioned.fill(child: _buildGlow(theme)),
             Positioned.fill(
