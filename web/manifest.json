@@ -1,11 +1,11 @@
 {
-    "name": "soundwave",
-    "short_name": "soundwave",
+    "name": "SoundWave",
+    "short_name": "SoundWave",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#050508",
+    "theme_color": "#050508",
+    "description": "SoundWave — offline-first music player with 320 kbps streaming, synced lyrics and premium themes.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
