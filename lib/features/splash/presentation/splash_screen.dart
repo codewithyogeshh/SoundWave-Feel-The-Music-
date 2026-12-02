@@ -87,6 +87,7 @@ class _SplashScreenState extends State<SplashScreen>
         decoration: BoxDecoration(gradient: theme.backgroundGradient),
         child: Stack(
           fit: StackFit.expand,
+          alignment: Alignment.center,
           children: [
             Positioned.fill(child: _buildGlow(theme)),
             Positioned.fill(
@@ -110,8 +111,9 @@ class _SplashScreenState extends State<SplashScreen>
                   final contentOut = _leg(0.90, 1.0);
 
                   return Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      const Spacer(flex: 5),
                       Transform.translate(
                         offset: Offset(0, -14 * contentOut),
                         child: Opacity(
@@ -142,7 +144,8 @@ class _SplashScreenState extends State<SplashScreen>
                           ),
                         ),
                       ),
-                      const Spacer(flex: 6),
+                                            const SizedBox(height: 40),
+
                       _buildProgress(theme, barIn, contentOut),
                       const SizedBox(height: 34),
                     ],
