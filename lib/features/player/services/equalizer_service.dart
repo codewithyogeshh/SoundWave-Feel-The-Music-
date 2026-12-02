@@ -1,9 +1,16 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:soundwave/features/player/models/equalizer_model.dart';
 import 'package:soundwave/shared/providers/library_provider.dart';
 import 'package:soundwave/shared/providers/player_provider.dart';
+
+/// The 5-band equalizer, bass boost and virtualizer are ExoPlayer audio
+/// effects, so they only exist on Android. Web and iOS have no such platform
+/// effects — their controls would change nothing, so the UI is hidden there.
+bool get equalizerSupported =>
+    !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
 class EqualizerNotifier extends Notifier<EqualizerModel> {
   static const String _storageKey = 'soundwave_equalizer_v1';

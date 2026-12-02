@@ -15,6 +15,7 @@ import 'package:soundwave/features/library/services/library_storage_service.dart
 import 'package:soundwave/features/online/services/download_service.dart';
 import 'package:soundwave/features/profile/services/app_share_service.dart';
 import 'package:soundwave/features/player/models/song_model.dart';
+import 'package:soundwave/features/player/services/equalizer_service.dart';
 import 'package:soundwave/features/update/services/update_service.dart';
 import 'package:soundwave/shared/providers/library_provider.dart';
 import 'package:soundwave/shared/providers/playback_prefs_provider.dart';
@@ -555,14 +556,17 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ),
               const SizedBox(height: 10),
 
-              _buildSettingsTile(
-                icon: Icons.equalizer_rounded,
-                title: 'Audio Equalizer Studio',
-                subtitle: '5-band frequency console, curve & bass boost',
-                iconColor: currentTheme.secondaryAccent,
-                onTap: () => context.push('/equalizer'),
-              ),
-              const SizedBox(height: 10),
+              // Android-only: the platform audio effects don't exist on web/iOS.
+              if (equalizerSupported) ...[
+                _buildSettingsTile(
+                  icon: Icons.equalizer_rounded,
+                  title: 'Audio Equalizer Studio',
+                  subtitle: '5-band frequency console, curve & bass boost',
+                  iconColor: currentTheme.secondaryAccent,
+                  onTap: () => context.push('/equalizer'),
+                ),
+                const SizedBox(height: 10),
+              ],
 
               _buildSettingsTile(
                 icon: Icons.lyrics_rounded,

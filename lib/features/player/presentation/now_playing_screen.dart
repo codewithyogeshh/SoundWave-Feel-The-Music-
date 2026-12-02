@@ -23,6 +23,7 @@ import 'package:soundwave/features/online/widgets/download_options_sheet.dart';
 import 'package:soundwave/features/player/models/song_model.dart';
 import 'package:soundwave/features/player/presentation/widgets/lyrics_viewer.dart';
 import 'package:soundwave/features/player/presentation/widgets/voice_control_sheet.dart';
+import 'package:soundwave/features/player/services/equalizer_service.dart';
 import 'package:soundwave/features/player/services/queue_variety.dart';
 import 'package:soundwave/features/player/services/sleep_timer_service.dart';
 import 'package:soundwave/shared/providers/download_provider.dart';
@@ -1242,15 +1243,17 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
           showDownloadOptionsSheet(context, song);
         },
       ),
-      _actionButton(
-        label: 'Equalizer',
-        color: activeTheme.primaryAccent,
-        icon: Icons.equalizer_rounded,
-        onTap: () {
-          HapticFeedback.lightImpact();
-          context.push('/equalizer');
-        },
-      ),
+      // Android-only: the platform audio effects don't exist on web/iOS.
+      if (equalizerSupported)
+        _actionButton(
+          label: 'Equalizer',
+          color: activeTheme.primaryAccent,
+          icon: Icons.equalizer_rounded,
+          onTap: () {
+            HapticFeedback.lightImpact();
+            context.push('/equalizer');
+          },
+        ),
       _actionButton(
         label: 'Playlist',
         color: activeTheme.secondaryAccent,
@@ -2495,16 +2498,18 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                 subtitle: song.title,
               ),
               premiumSheetDivider(activeTheme),
-              PremiumSheetRow(
-                theme: activeTheme,
-                icon: Icons.graphic_eq_rounded,
-                title: 'Audio Equalizer Studio',
-                subtitle: 'Profile: $eqPreset • 5-band EQ, curve & boost',
-                onTap: () {
-                  Navigator.pop(ctx);
-                  context.push('/equalizer');
-                },
-              ),
+              // Android-only: the platform audio effects don't exist on web/iOS.
+              if (equalizerSupported)
+                PremiumSheetRow(
+                  theme: activeTheme,
+                  icon: Icons.graphic_eq_rounded,
+                  title: 'Audio Equalizer Studio',
+                  subtitle: 'Profile: $eqPreset • 5-band EQ, curve & boost',
+                  onTap: () {
+                    Navigator.pop(ctx);
+                    context.push('/equalizer');
+                  },
+                ),
               PremiumSheetRow(
                 theme: activeTheme,
                 icon: Icons.speed_rounded,
