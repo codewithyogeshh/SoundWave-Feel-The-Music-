@@ -240,11 +240,13 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      # Keeps the repo's pubspec.yaml on the version that was just released, so
-      # the next push bumps from the right number. Pushed with GITHUB_TOKEN and
-      # [skip ci], so this never starts another build.
+      # pubspec.yaml is the single source of the app version: keep it on the
+      # released version after EVERY run (push and manual dispatch), so the next
+      # run bumps from the right number and the in-app update check compares
+      # against the right version. Pushed with GITHUB_TOKEN and [skip ci], so
+      # this never starts another build.
       - name: Keep pubspec.yaml on the released version
-        if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/')
+        if: startsWith(github.ref, 'refs/heads/')
         continue-on-error: true
         shell: bash
         env:
