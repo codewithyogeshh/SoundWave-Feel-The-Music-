@@ -136,8 +136,11 @@ jobs:
         run: |
           set -euo pipefail
           cache="${PUB_CACHE:-$HOME/.pub-cache}"
-          files=$(find "$cache/hosted/pub.dev" -maxdepth 4 -path '*flutter_inappwebview_android-*/android/build.gradle*' 2>/dev/null || true)
+          echo "pub cache: $cache"
+          files=$(find "$cache/hosted/pub.dev" -maxdepth 6 -name 'build.gradle*' -path '*flutter_inappwebview_android-*' 2>/dev/null || true)
           if [ -z "$files" ]; then
+            echo "candidate cache folders:"
+            ls -d "$cache" /opt/hostedtoolcache/flutter/*/.pub-cache 2>/dev/null || true
             echo "::error::flutter_inappwebview_android build.gradle not found in $cache"
             exit 1
           fi
