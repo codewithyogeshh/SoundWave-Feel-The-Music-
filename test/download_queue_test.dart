@@ -75,7 +75,7 @@ void main() {
       expect(container.read(downloadProvider).activeDownloads, isEmpty);
     });
 
-    test('failed downloads refresh storage usage automatically', () async {
+    test('failed downloads keep storage totals accurate', () async {
       SharedPreferences.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();
       final storage = LibraryStorageService(prefs);
@@ -98,7 +98,8 @@ void main() {
       await container
           .read(libraryProvider.notifier)
           .addDownloadedSong(existingSong);
-      expect(container.read(downloadProvider).storageUsageBytes, 0);
+      await container.read(downloadProvider.notifier).refreshStorageUsage();
+      expect(container.read(downloadProvider).storageUsageBytes, 2048);
 
       final result = await container
           .read(downloadProvider.notifier)

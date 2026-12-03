@@ -77,6 +77,19 @@ class DownloadNotifier extends Notifier<DownloadState> {
   }) async {
     final songId = song.id;
 
+    // Remember what this track already occupies so a retry/overwrite only
+    // applies the difference instead of rescanning the whole library later.
+    SongModel? previousDownload;
+    for (final existing in ref.read(libraryProvider).downloadedSongs) {
+      if (existing.id == songId) {
+        previousDownload = existing;
+        break;
+      }
+    }
+    final previousBytes = previousDownload == null
+        ? 0
+        : await DownloadService.downloadedBytes(previousDownload);
+
     // Mark as downloading and clear any previous failure for this track.
     final queued = state.queuedSongs.where((s) => s.id != songId).toList();
     final active = Set<String>.from(state.activeDownloads)..add(songId);
@@ -119,6 +132,7 @@ class DownloadNotifier extends Notifier<DownloadState> {
     Map<String, SongModel> updatedFailedSongs =
         Map<String, SongModel>.from(state.failedSongs);
 
+    var currentBytes = 0;
     if (result.success) {
       finalProgress[songId] = 1.0;
       if (result.downloadedSong != null) {
@@ -126,19 +140,29 @@ class DownloadNotifier extends Notifier<DownloadState> {
         await ref
             .read(libraryProvider.notifier)
             .addDownloadedSong(result.downloadedSong!);
+        currentBytes = await DownloadService.downloadedBytes(
+          result.downloadedSong!,
+        );
       }
     } else if (result.error == 'Download cancelled') {
       finalProgress.remove(songId);
+      // A cancelled overwrite may have removed the old file; only count what
+      // is still on disk for this track.
+      if (previousDownload != null) {
+        currentBytes = await DownloadService.downloadedBytes(previousDownload);
+      }
     } else {
       finalProgress.remove(songId);
       updatedFailed[songId] = result.error ?? 'Download failed';
       updatedFailedSongs[songId] = song;
+      if (previousDownload != null) {
+        currentBytes = await DownloadService.downloadedBytes(previousDownload);
+      }
     }
 
-    // Successful downloads add a file, while failures and cancellations may
-    // remove a partial one. Refresh the storage figures either way so the
-    // Downloads screen never shows stale usage.
-    await refreshStorageUsage();
+    // Apply only this track's difference rather than rescanning every
+    // downloaded song after each attempt.
+    await _applyStorageDelta(currentBytes - previousBytes);
 
     state = state.copyWith(
       activeDownloads: updatedActive,
@@ -221,6 +245,20 @@ class DownloadNotifier extends Notifier<DownloadState> {
 
   Future<int> downloadQueue({DownloadDestination? destination}) =>
       processQueue(destination: destination);
+
+  /// Adjust the cached storage totals by [delta] bytes without touching the
+  /// rest of the downloaded library.
+  Future<void> _applyStorageDelta(int delta) async {
+    final usage = (state.storageUsageBytes + delta).clamp(0, 1 << 62).toInt();
+    final free = state.freeStorageBytes;
+    final updatedFree = free == null
+        ? null
+        : (free - delta).clamp(0, 1 << 62).toInt();
+    state = state.copyWith(
+      storageUsageBytes: usage,
+      freeStorageBytes: updatedFree,
+    );
+  }
 
   /// Refresh the storage usage numbers from the current downloaded library.
   Future<void> refreshStorageUsage() async {
