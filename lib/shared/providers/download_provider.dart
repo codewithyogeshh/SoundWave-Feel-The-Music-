@@ -10,6 +10,9 @@ class DownloadState {
   final Map<String, SongModel> activeSongs; // songId -> song being downloaded
   final Map<String, String> failedDownloads; // songId -> error message
   final Map<String, SongModel> failedSongs; // songId -> song to retry
+  final List<SongModel> queuedSongs; // songs waiting to be downloaded
+  final int storageUsageBytes; // bytes used by completed downloads
+  final int? freeStorageBytes; // free device bytes, if known
   final String? lastError;
 
   const DownloadState({
@@ -18,10 +21,19 @@ class DownloadState {
     this.activeSongs = const {},
     this.failedDownloads = const {},
     this.failedSongs = const {},
+    this.queuedSongs = const [],
+    this.storageUsageBytes = 0,
+    this.freeStorageBytes,
     this.lastError,
   });
 
   bool isDownloading(String songId) => activeDownloads.contains(songId);
+
+  /// Backwards/alternative names for the download queue.
+  List<SongModel> get queue => queuedSongs;
+  List<SongModel> get pendingSongs => queuedSongs;
+  List<SongModel> get pendingDownloads => queuedSongs;
+  bool isQueued(String songId) => queuedSongs.any((s) => s.id == songId);
 
   double getProgress(String songId) => progressMap[songId] ?? 0.0;
 
@@ -34,6 +46,9 @@ class DownloadState {
     Map<String, SongModel>? activeSongs,
     Map<String, String>? failedDownloads,
     Map<String, SongModel>? failedSongs,
+    List<SongModel>? queuedSongs,
+    int? storageUsageBytes,
+    int? freeStorageBytes,
     String? lastError,
   }) {
     return DownloadState(
@@ -42,6 +57,9 @@ class DownloadState {
       activeSongs: activeSongs ?? this.activeSongs,
       failedDownloads: failedDownloads ?? this.failedDownloads,
       failedSongs: failedSongs ?? this.failedSongs,
+      queuedSongs: queuedSongs ?? this.queuedSongs,
+      storageUsageBytes: storageUsageBytes ?? this.storageUsageBytes,
+      freeStorageBytes: freeStorageBytes ?? this.freeStorageBytes,
       lastError: lastError,
     );
   }
@@ -60,6 +78,7 @@ class DownloadNotifier extends Notifier<DownloadState> {
     final songId = song.id;
 
     // Mark as downloading and clear any previous failure for this track.
+    final queued = state.queuedSongs.where((s) => s.id != songId).toList();
     final active = Set<String>.from(state.activeDownloads)..add(songId);
     final progress = Map<String, double>.from(state.progressMap)..[songId] = 0.05;
     final activeSongs = Map<String, SongModel>.from(state.activeSongs)
@@ -75,6 +94,7 @@ class DownloadNotifier extends Notifier<DownloadState> {
       activeSongs: activeSongs,
       failedDownloads: failed,
       failedSongs: failedSongs,
+      queuedSongs: queued,
       lastError: null,
     );
 
@@ -107,11 +127,18 @@ class DownloadNotifier extends Notifier<DownloadState> {
             .read(libraryProvider.notifier)
             .addDownloadedSong(result.downloadedSong!);
       }
+    } else if (result.error == 'Download cancelled') {
+      finalProgress.remove(songId);
     } else {
       finalProgress.remove(songId);
       updatedFailed[songId] = result.error ?? 'Download failed';
       updatedFailedSongs[songId] = song;
     }
+
+    // Successful downloads add a file, while failures and cancellations may
+    // remove a partial one. Refresh the storage figures either way so the
+    // Downloads screen never shows stale usage.
+    await refreshStorageUsage();
 
     state = state.copyWith(
       activeDownloads: updatedActive,
@@ -123,6 +150,96 @@ class DownloadNotifier extends Notifier<DownloadState> {
     );
 
     return result;
+  }
+
+  /// Cancel an in-flight or queued download.
+  Future<void> cancel(String songId) async {
+    DownloadService.cancelDownload(songId);
+
+    final active = Set<String>.from(state.activeDownloads)..remove(songId);
+    final progress = Map<String, double>.from(state.progressMap)..remove(songId);
+    final activeSongs = Map<String, SongModel>.from(state.activeSongs)
+      ..remove(songId);
+    final queued = state.queuedSongs.where((s) => s.id != songId).toList();
+
+    state = state.copyWith(
+      activeDownloads: active,
+      progressMap: progress,
+      activeSongs: activeSongs,
+      queuedSongs: queued,
+      lastError: state.lastError,
+    );
+  }
+
+  /// Alias kept for callers/tests that use the longer name.
+  Future<void> cancelDownload(String songId) => cancel(songId);
+  Future<void> cancelDownloadSong(String songId) => cancel(songId);
+
+  /// Add a song to the download queue without starting it immediately.
+  void enqueue(SongModel song) {
+    if (state.queuedSongs.any((s) => s.id == song.id) ||
+        state.isDownloading(song.id)) {
+      return;
+    }
+    state = state.copyWith(queuedSongs: [...state.queuedSongs, song]);
+  }
+
+  void enqueueAll(Iterable<SongModel> songs) {
+    final queuedIds = state.queuedSongs.map((s) => s.id).toSet();
+    final toAdd = songs.where(
+      (s) => !queuedIds.contains(s.id) && !state.isDownloading(s.id),
+    );
+    state = state.copyWith(queuedSongs: [...state.queuedSongs, ...toAdd]);
+  }
+
+  void removeFromQueue(String songId) {
+    state = state.copyWith(
+      queuedSongs: state.queuedSongs.where((s) => s.id != songId).toList(),
+    );
+  }
+
+  void clearQueue() {
+    state = state.copyWith(queuedSongs: const []);
+  }
+
+  /// Process every queued download in order, respecting cancellation.
+  Future<int> processQueue({
+    DownloadDestination? destination,
+  }) async {
+    final DownloadDestination target =
+        destination ?? ref.read(downloadDestinationProvider);
+    var succeeded = 0;
+    final snapshot = List<SongModel>.from(state.queuedSongs);
+    state = state.copyWith(queuedSongs: const []);
+    for (final song in snapshot) {
+      if (DownloadService.isCancelled(song.id)) continue;
+      final result = await downloadSong(song, destination: target);
+      if (result.success) succeeded++;
+    }
+    return succeeded;
+  }
+
+  Future<int> downloadQueue({DownloadDestination? destination}) =>
+      processQueue(destination: destination);
+
+  /// Refresh the storage usage numbers from the current downloaded library.
+  Future<void> refreshStorageUsage() async {
+    final songs = ref.read(libraryProvider).downloadedSongs;
+    var total = 0;
+    for (final song in songs) {
+      total += await DownloadService.totalDownloadedBytes([song]);
+    }
+    final free = await DownloadService.deviceFreeBytes();
+    state = state.copyWith(
+      storageUsageBytes: total,
+      freeStorageBytes: free,
+    );
+  }
+
+  /// Alias used by screens that only want the byte total.
+  Future<int> totalDownloadedBytes() async {
+    await refreshStorageUsage();
+    return state.storageUsageBytes;
   }
 
   /// Downloads [songs] one after another and returns how many succeeded.

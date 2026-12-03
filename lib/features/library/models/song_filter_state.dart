@@ -156,6 +156,7 @@ class SongFilterState {
   final SongSizeFilter size;
   final SongSortOption sortBy;
   final String searchQuery;
+  final bool downloadedOnly;
 
   const SongFilterState({
     this.category = SongCategoryFilter.all,
@@ -166,6 +167,7 @@ class SongFilterState {
     this.size = SongSizeFilter.all,
     this.sortBy = SongSortOption.nameAsc,
     this.searchQuery = '',
+    this.downloadedOnly = false,
   });
 
   bool get hasActiveFilters =>
@@ -175,7 +177,8 @@ class SongFilterState {
       selectedGenre != null ||
       duration != DurationFilter.all ||
       size != SongSizeFilter.all ||
-      searchQuery.trim().isNotEmpty;
+      searchQuery.trim().isNotEmpty ||
+      downloadedOnly;
 
   int get activeFilterCount {
     int count = 0;
@@ -186,6 +189,7 @@ class SongFilterState {
     if (duration != DurationFilter.all) count++;
     if (size != SongSizeFilter.all) count++;
     if (searchQuery.trim().isNotEmpty) count++;
+    if (downloadedOnly) count++;
     return count;
   }
 
@@ -198,6 +202,7 @@ class SongFilterState {
     SongSizeFilter? size,
     SongSortOption? sortBy,
     String? searchQuery,
+    bool? downloadedOnly,
     bool clearArtist = false,
     bool clearAlbum = false,
     bool clearGenre = false,
@@ -211,6 +216,7 @@ class SongFilterState {
       size: size ?? this.size,
       sortBy: sortBy ?? this.sortBy,
       searchQuery: searchQuery ?? this.searchQuery,
+      downloadedOnly: downloadedOnly ?? this.downloadedOnly,
     );
   }
 
@@ -225,6 +231,7 @@ class SongFilterHelper {
     required SongFilterState filterState,
     required Set<String> favoriteIds,
     required List<String> recentlyPlayedIds,
+    Set<String> downloadedIds = const <String>{},
   }) {
     var list = List<SongModel>.from(songs);
 
@@ -241,7 +248,11 @@ class SongFilterHelper {
       case SongCategoryFilter.recentlyAdded:
         break;
       case SongCategoryFilter.downloads:
-        list = list.where((s) => s.isLocal).toList();
+        if (downloadedIds.isNotEmpty) {
+          list = list.where((s) => downloadedIds.contains(s.id)).toList();
+        } else {
+          list = list.where((s) => s.isLocal).toList();
+        }
         break;
       case SongCategoryFilter.unknownSongs:
         list = list.where((s) => s.isUnknownArtist).toList();
@@ -305,6 +316,15 @@ class SongFilterHelper {
           return g.contains('study') || g.contains('focus') || g.contains('ambient');
         }).toList();
         break;
+    }
+
+    // 1b. Downloaded-only toggle
+    if (filterState.downloadedOnly) {
+      if (downloadedIds.isNotEmpty) {
+        list = list.where((s) => downloadedIds.contains(s.id)).toList();
+      } else {
+        list = list.where((s) => s.isLocal).toList();
+      }
     }
 
     // 2. Specific Artist Filter

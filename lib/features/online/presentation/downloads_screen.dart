@@ -243,6 +243,21 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
                         (song) => _buildActiveTile(activeTheme, song, downloadState),
                       ),
                     ],
+                    if (downloadState.queuedSongs.isNotEmpty) ...[
+                      _buildSectionHeader(
+                        'Queued',
+                        trailing: '${downloadState.queuedSongs.length} waiting',
+                        onTrailingTap: () =>
+                            ref.read(downloadProvider.notifier).processQueue(),
+                      ),
+                      ...downloadState.queuedSongs.map(
+                        (song) => _buildQueuedTile(
+                          activeTheme,
+                          song,
+                          downloadState,
+                        ),
+                      ),
+                    ],
                     if (failed.isNotEmpty) ...[
                       _buildSectionHeader(
                         'Needs attention',
@@ -533,6 +548,88 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
               ),
+            ),
+            const SizedBox(width: 4),
+            IconButton(
+              tooltip: 'Cancel download',
+              icon: const Icon(
+                Icons.close_rounded,
+                color: AppColors.textMuted,
+                size: 18,
+              ),
+              onPressed: () =>
+                  ref.read(downloadProvider.notifier).cancel(song.id),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildQueuedTile(
+    AppThemeType activeTheme,
+    SongModel song,
+    DownloadState downloadState,
+  ) {
+    final progress = downloadState.getProgress(song.id).clamp(0.0, 1.0);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
+      child: GlassCard(
+        borderRadius: 18,
+        blur: 0,
+        color: AppColors.glassWhiteMedium,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+        child: Row(
+          children: [
+            AlbumArtwork(
+              size: 44,
+              borderRadius: 12,
+              artworkUrl: song.artworkPath,
+              songId: song.rawId,
+              songTitle: song.title,
+              songArtist: song.artist,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    song.title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.songTitle.copyWith(fontSize: 13.5),
+                  ),
+                  const SizedBox(height: 6),
+                  PremiumProgressBar(
+                    value: progress > 0 ? progress : null,
+                    minHeight: 4,
+                    backgroundColor: Colors.white.withValues(alpha: 0.12),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
+            IconButton(
+              tooltip: 'Retry',
+              icon: Icon(
+                Icons.refresh_rounded,
+                color: activeTheme.primaryAccent,
+                size: 20,
+              ),
+              onPressed: () => ref
+                  .read(downloadProvider.notifier)
+                  .retry(song),
+            ),
+            IconButton(
+              tooltip: 'Cancel',
+              icon: const Icon(
+                Icons.close_rounded,
+                color: AppColors.textMuted,
+                size: 18,
+              ),
+              onPressed: () =>
+                  ref.read(downloadProvider.notifier).cancel(song.id),
             ),
           ],
         ),
