@@ -69,6 +69,14 @@ class SoundWaveAudioHandler extends BaseAudioHandler with SeekHandler {
     return null;
   }
 
+  /// The Android equalizer / loudness enhancer only exist on Android. When
+  /// just_audio activates the player it asks the platform for the equalizer
+  /// parameters, and on a platform without that method (web, iOS) it throws
+  /// UnimplementedError from setAudioSource — which left every track silently
+  /// unloaded and unplayable. So the effects are only attached on Android.
+  static bool get _androidEffectsSupported =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
+
   // Disable just_audio's built-in interruption listeners so only SoundWaveAudioHandler
   // handles audio focus & becoming-noisy events without duplicate/blind resumes.
   // Platform equalizer effects are attached through the AudioPipeline at construction
@@ -178,9 +186,11 @@ class SoundWaveAudioHandler extends BaseAudioHandler with SeekHandler {
     _loudnessEnhancer = AndroidLoudnessEnhancer();
     _player = AudioPlayer(
       handleInterruptions: false,
-      audioPipeline: AudioPipeline(
-        androidAudioEffects: [_androidEqualizer, _loudnessEnhancer],
-      ),
+      audioPipeline: _androidEffectsSupported
+          ? AudioPipeline(
+              androidAudioEffects: [_androidEqualizer, _loudnessEnhancer],
+            )
+          : null,
     );
     _audioSessionReady = _initAudioSession();
     _listenToPlayerStreams();
@@ -838,8 +848,7 @@ class SoundWaveAudioHandler extends BaseAudioHandler with SeekHandler {
   /// Applies the current stored equalizer to the live player. On non-Android
   /// platforms (or when the platform effect is unsupported) it is a no-op.
   Future<void> _restoreEqualizer() async {
-    if (_disposed || kIsWeb) return;
-    if (defaultTargetPlatform != TargetPlatform.android) return;
+    if (_disposed || !_androidEffectsSupported) return;
 
     try {
       // Effects are part of the player's AudioPipeline and default to disabled.

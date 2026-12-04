@@ -1,9 +1,8 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-
-import 'package:soundwave/features/library/models/video_item.dart';
 import 'package:soundwave/features/permissions/services/permission_service.dart';
+import 'package:soundwave/features/player/models/video_item.dart';
 
 class LocalVideoScanner {
   static const Set<String> videoExtensions = {
@@ -13,6 +12,7 @@ class LocalVideoScanner {
     '.avi',
     '.webm',
     '.m4v',
+    '.3gp',
   };
 
   /// Returns true when [path] ends with one of the supported video extensions.
@@ -21,91 +21,93 @@ class LocalVideoScanner {
     return videoExtensions.any((ext) => lower.endsWith(ext));
   }
 
-  /// Directories scanned on Android. Kept as a list so tests can reference it.
-  static const List<String> directoriesToScan = [
-    '/storage/emulated/0/Movies',
-    '/storage/emulated/0/Download',
-    '/storage/emulated/0/DCIM',
-    '/storage/emulated/0/Videos',
-    '/storage/emulated/0/Pictures',
-    '/sdcard/Movies',
-    '/sdcard/Download',
-    '/sdcard/DCIM',
-    '/sdcard/Videos',
-    '/sdcard/Pictures',
-  ];
-
   Future<List<VideoItem>> scanLocalVideos() async {
     final results = <VideoItem>[];
     final seenPaths = <String>{};
 
-    if (kIsWeb) return results;
-
     try {
-      await PermissionService.requestVideoPermission();
-    } catch (e) {
-      debugPrint('Permission request note: $e');
-    }
+      final hasPermission = await PermissionService.requestVideoPermission();
+      if (!hasPermission) {
+        debugPrint('Media permission not granted for video scanning.');
+      }
 
-    for (final dirPath in directoriesToScan) {
-      try {
-        final dir = Directory(dirPath);
-        if (!await dir.exists()) continue;
-        final entities = dir.listSync(recursive: true, followLinks: false);
-        for (final entity in entities) {
-          if (entity is! File) continue;
-          final filePath = entity.path;
-          if (!isVideoPath(filePath)) continue;
-          if (seenPaths.contains(filePath)) continue;
-          // Skip SoundWave's own download folder to avoid duplicates.
-          if (filePath.contains('/SoundWave/')) continue;
+      if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
+        final directoriesToScan = [
+          '/storage/emulated/0/Movies',
+          '/storage/emulated/0/DCIM',
+          '/storage/emulated/0/Pictures',
+          '/storage/emulated/0/Download',
+          '/storage/emulated/0/Videos',
+          '/sdcard/Movies',
+          '/sdcard/DCIM',
+          '/sdcard/Download',
+          '/sdcard/Videos',
+        ];
 
-          final rawName = filePath.split(Platform.pathSeparator).last;
-          final dotIndex = rawName.lastIndexOf('.');
-          final nameWithoutExt = dotIndex > 0
-              ? rawName.substring(0, dotIndex)
-              : rawName;
-          final cleanTitle = nameWithoutExt
-              .replaceAll('_', ' ')
-              .replaceAll('-', ' ')
-              .replaceAll(RegExp(r'\s+'), ' ')
-              .trim();
+        const supportedExts = {
+          '.mp4',
+          '.mkv',
+          '.mov',
+          '.avi',
+          '.webm',
+          '.m4v',
+          '.3gp',
+        };
 
-          DateTime? dateAdded;
-          int? fileSize;
+        for (final dirPath in directoriesToScan) {
           try {
-            dateAdded = entity.lastModifiedSync();
-            fileSize = entity.lengthSync();
-          } catch (_) {}
+            final dir = Directory(dirPath);
+            if (await dir.exists()) {
+              final entities = dir.listSync(recursive: true, followLinks: false);
+              for (final entity in entities) {
+                if (entity is! File) continue;
+                final filePath = entity.path;
+                final lower = filePath.toLowerCase();
+                final isVideo = supportedExts.any((ext) => lower.endsWith(ext));
+                if (!isVideo) continue;
+                if (seenPaths.contains(filePath)) continue;
+                // Skip SoundWave's own download folder to avoid duplicates.
+                if (filePath.contains('/SoundWave/')) continue;
 
-          seenPaths.add(filePath);
-          results.add(
-            VideoItem(
-              id: 'local_video_${filePath.hashCode.abs()}',
-              title: cleanTitle.isNotEmpty ? cleanTitle : 'Video',
-              path: filePath,
-              duration: Duration.zero,
-              fileSize: fileSize,
-              dateAdded: dateAdded,
-            ),
-          );
+                final rawName = filePath.split(Platform.pathSeparator).last;
+                final dotIndex = rawName.lastIndexOf('.');
+                final nameWithoutExt = dotIndex > 0 ? rawName.substring(0, dotIndex) : rawName;
+                final cleanTitle = nameWithoutExt
+                    .replaceAll('_', ' ')
+                    .replaceAll('-', ' ')
+                    .replaceAll(RegExp(r'\s+'), ' ')
+                    .trim();
+
+                DateTime? dateAdded;
+                int? fileSize;
+                try {
+                  dateAdded = entity.lastModifiedSync();
+                  fileSize = entity.lengthSync();
+                } catch (_) {}
+
+                seenPaths.add(filePath);
+                results.add(
+                  VideoItem(
+                    id: 'local_video_${filePath.hashCode.abs()}',
+                    title: cleanTitle.isNotEmpty ? cleanTitle : 'Video',
+                    path: filePath,
+                    dateAdded: dateAdded,
+                    fileSize: fileSize,
+                  ),
+                );
+              }
+            }
+          } catch (e) {
+            debugPrint('Note scanning video dir $dirPath: $e');
+          }
         }
-      } catch (e) {
-        debugPrint('Note scanning dir $dirPath: $e');
       }
+
+      results.sort((a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()));
+      return results;
+    } catch (e) {
+      debugPrint('Error scanning local videos: $e');
+      return results;
     }
-
-    // Sort by date added desc, then title.
-    results.sort((a, b) {
-      final da = a.dateAdded;
-      final db = b.dateAdded;
-      if (da != null && db != null) {
-        final cmp = db.compareTo(da);
-        if (cmp != 0) return cmp;
-      }
-      return a.title.toLowerCase().compareTo(b.title.toLowerCase());
-    });
-
-    return results;
   }
 }

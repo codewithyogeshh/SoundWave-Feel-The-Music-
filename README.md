@@ -2,7 +2,7 @@
 
 A modern, offline-first Flutter music player with 320 kbps online streaming, high-resolution offline cover banner caching, background playback controls, and 5 dynamic OLED & neon themes.
 
-**Latest Android release: v1.7.50** · [Download the APK](https://github.com/codewithyogeshh/SoundWave-Feel-The-Music-/releases/download/v1.7.50/soundwave-v1.7.50.apk)
+**Latest Android release: v1.7.52** · [Download the APK](https://github.com/codewithyogeshh/SoundWave-Feel-The-Music-/releases/download/v1.7.52/soundwave-v1.7.52.apk)
 
 ## Live Demo
 
@@ -68,6 +68,8 @@ Once v1.7.47 is installed you no longer need to look for new APKs: the app check
 ## What's New in 1.3.2
 
 - **In-app update prompt**: the app checks the latest GitHub release a few seconds after launch and shows an **Update available** dialog with a **Download APK** button, so a new build no longer has to be hunted for by hand. The check is silent when offline and only runs in the Android build.
+
+## What's New in 1.3.1
 
 ### Earlier in 1.3.1
 

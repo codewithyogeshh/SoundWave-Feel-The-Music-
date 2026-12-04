@@ -3,11 +3,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:soundwave/features/library/models/playlist_model.dart';
 import 'package:soundwave/features/library/services/library_storage_service.dart';
-import 'package:soundwave/features/library/models/video_item.dart';
 import 'package:soundwave/features/library/services/local_audio_scanner.dart';
 import 'package:soundwave/features/library/services/local_video_scanner.dart';
 import 'package:soundwave/features/online/services/download_service.dart';
 import 'package:soundwave/features/player/models/song_model.dart';
+import 'package:soundwave/features/player/models/video_item.dart';
 
 final storageServiceProvider = Provider<LibraryStorageService>((ref) {
   throw UnimplementedError('StorageService must be overridden in main');
@@ -16,6 +16,7 @@ final storageServiceProvider = Provider<LibraryStorageService>((ref) {
 class LibraryState {
   final List<SongModel> allSongs;
   final List<SongModel> localSongs;
+  final List<VideoItem> localVideos;
   final List<SongModel> downloadedSongs;
   final List<PlaylistModel> playlists;
   final Set<String> favoriteIds;
@@ -25,13 +26,13 @@ class LibraryState {
   /// When each song was last played (epoch millis), used for day sections.
   final Map<String, int> recentlyPlayedTimes;
   final bool isScanning;
-  final String? scanError;
-  final List<VideoItem> localVideos;
   final bool isScanningVideos;
+  final String? scanError;
 
   const LibraryState({
     required this.allSongs,
     this.localSongs = const [],
+    this.localVideos = const [],
     this.downloadedSongs = const [],
     this.playlists = const [],
     this.favoriteIds = const {},
@@ -39,9 +40,8 @@ class LibraryState {
     this.recentlyPlayedSongs = const [],
     this.recentlyPlayedTimes = const {},
     this.isScanning = false,
-    this.scanError,
-    this.localVideos = const [],
     this.isScanningVideos = false,
+    this.scanError,
   });
 
   List<SongModel> get favoriteSongs =>
@@ -54,6 +54,7 @@ class LibraryState {
   LibraryState copyWith({
     List<SongModel>? allSongs,
     List<SongModel>? localSongs,
+    List<VideoItem>? localVideos,
     List<SongModel>? downloadedSongs,
     List<PlaylistModel>? playlists,
     Set<String>? favoriteIds,
@@ -61,13 +62,13 @@ class LibraryState {
     List<SongModel>? recentlyPlayedSongs,
     Map<String, int>? recentlyPlayedTimes,
     bool? isScanning,
-    String? scanError,
-    List<VideoItem>? localVideos,
     bool? isScanningVideos,
+    String? scanError,
   }) {
     return LibraryState(
       allSongs: allSongs ?? this.allSongs,
       localSongs: localSongs ?? this.localSongs,
+      localVideos: localVideos ?? this.localVideos,
       downloadedSongs: downloadedSongs ?? this.downloadedSongs,
       playlists: playlists ?? this.playlists,
       favoriteIds: favoriteIds ?? this.favoriteIds,
@@ -75,9 +76,8 @@ class LibraryState {
       recentlyPlayedSongs: recentlyPlayedSongs ?? this.recentlyPlayedSongs,
       recentlyPlayedTimes: recentlyPlayedTimes ?? this.recentlyPlayedTimes,
       isScanning: isScanning ?? this.isScanning,
-      scanError: scanError,
-      localVideos: localVideos ?? this.localVideos,
       isScanningVideos: isScanningVideos ?? this.isScanningVideos,
+      scanError: scanError,
     );
   }
 }
@@ -249,19 +249,6 @@ class LibraryNotifier extends Notifier<LibraryState> {
     return state.downloadedSongs.any((s) => s.id == songId);
   }
 
-  Future<void> scanLocalVideos() async {
-    if (_isDisposed) return;
-    state = state.copyWith(isScanningVideos: true);
-    try {
-      final scanned = await _videoScanner.scanLocalVideos();
-      if (_isDisposed) return;
-      state = state.copyWith(localVideos: scanned, isScanningVideos: false);
-    } catch (e) {
-      if (_isDisposed) return;
-      state = state.copyWith(isScanningVideos: false);
-    }
-  }
-
   Future<void> scanLocalMusic({bool silent = false}) async {
     if (_isDisposed) return;
     if (!silent) {
@@ -285,6 +272,25 @@ class LibraryNotifier extends Notifier<LibraryState> {
       state = state.copyWith(
         isScanning: false,
         scanError: 'Failed to scan device music: $e',
+      );
+    }
+  }
+
+  Future<void> scanLocalVideos() async {
+    if (_isDisposed) return;
+    state = state.copyWith(isScanningVideos: true, scanError: null);
+    try {
+      final scanned = await _videoScanner.scanLocalVideos();
+      if (_isDisposed) return;
+      state = state.copyWith(
+        localVideos: scanned,
+        isScanningVideos: false,
+      );
+    } catch (e) {
+      if (_isDisposed) return;
+      state = state.copyWith(
+        isScanningVideos: false,
+        scanError: 'Failed to scan device videos: $e',
       );
     }
   }

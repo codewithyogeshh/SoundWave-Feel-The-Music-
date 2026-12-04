@@ -127,6 +127,38 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
+      # flutter_inappwebview_android (pulled in by youtube_player_flutter) still
+      # hands `proguard-android.txt` to R8, and AGP 9 rejects that file because
+      # it disables optimisations. Switching to the optimised default keeps the
+      # plugin buildable without touching its code.
+      - name: Patch plugins for AGP 9
+        shell: bash
+        run: |
+          set -euo pipefail
+          cache="${PUB_CACHE:-$HOME/.pub-cache}"
+          echo "pub cache: $cache"
+          found=0
+          patched=0
+          for dir in "$cache"/hosted/pub.dev/flutter_inappwebview_android-*; do
+            [ -d "$dir" ] || continue
+            for file in "$dir"/android/build.gradle "$dir"/android/build.gradle.kts; do
+              [ -f "$file" ] || continue
+              found=$((found + 1))
+              if grep -q "proguard-android\.txt" "$file"; then
+                sed -i "s/proguard-android\.txt/proguard-android-optimize.txt/g" "$file"
+                patched=$((patched + 1))
+                echo "patched $file"
+                grep -n "proguard-android" "$file"
+              fi
+            done
+          done
+          echo "inspected $found file(s), patched $patched"
+          if [ "$found" -eq 0 ]; then
+            ls -d "$cache"/hosted/pub.dev/flutter_inappwebview_android-* 2>/dev/null || true
+            echo "::error::flutter_inappwebview_android build.gradle not found in $cache"
+            exit 1
+          fi
+
       # Every APK must be signed with the SAME key, otherwise Android refuses
       # to install an update over the installed app ("App not installed").
       - name: Configure release signing
@@ -208,11 +240,13 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      # Keeps the repo's pubspec.yaml on the version that was just released, so
-      # the next push bumps from the right number. Pushed with GITHUB_TOKEN and
-      # [skip ci], so this never starts another build.
+      # pubspec.yaml is the single source of the app version: keep it on the
+      # released version after EVERY run (push and manual dispatch), so the next
+      # run bumps from the right number and the in-app update check compares
+      # against the right version. Pushed with GITHUB_TOKEN and [skip ci], so
+      # this never starts another build.
       - name: Keep pubspec.yaml on the released version
-        if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/')
+        if: startsWith(github.ref, 'refs/heads/')
         continue-on-error: true
         shell: bash
         env:

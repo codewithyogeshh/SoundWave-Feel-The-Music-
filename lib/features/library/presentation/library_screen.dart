@@ -16,11 +16,14 @@ import 'package:soundwave/core/widgets/song_track_tile.dart';
 import 'package:soundwave/features/library/models/playlist_model.dart';
 import 'package:soundwave/features/library/models/song_filter_state.dart';
 import 'package:soundwave/features/library/presentation/playlist_detail_screen.dart';
-import 'package:soundwave/features/player/presentation/video_player_screen.dart';
 import 'package:soundwave/features/library/utils/history_grouping.dart';
 import 'package:soundwave/features/library/widgets/song_filter_bar.dart';
 import 'package:soundwave/features/online/presentation/downloads_screen.dart';
 import 'package:soundwave/features/player/models/song_model.dart';
+import 'package:soundwave/features/player/presentation/youtube_player_screen.dart';
+import 'package:soundwave/features/player/presentation/video_player_screen.dart';
+import 'package:soundwave/features/player/models/video_item.dart';
+import 'package:soundwave/features/online/services/youtube_search_service.dart';
 import 'package:soundwave/shared/providers/library_provider.dart';
 import 'package:soundwave/shared/providers/player_provider.dart';
 import 'package:soundwave/shared/providers/theme_provider.dart';
@@ -39,16 +42,32 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
   SongFilterState _favsFilter = const SongFilterState();
   SongFilterState _recentFilter = const SongFilterState();
   SongFilterState _deviceFilter = const SongFilterState();
+  final TextEditingController _youtubeSearchController = TextEditingController();
+  List<YouTubeVideo> _youtubeResults = const [];
+  bool _isSearchingYouTube = false;
+
+  /// Last tab the chrome painted, so the stat strip and pill tabs only rebuild
+  /// when the selection really changes (swipes included) and not on every
+  /// animation tick.
+  int _lastTabIndex = 0;
 
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 6, vsync: this);
+    _tabController = TabController(length: 7, vsync: this);
+    _tabController.addListener(_syncSelectedTab);
+  }
+
+  void _syncSelectedTab() {
+    if (_tabController.index == _lastTabIndex) return;
+    _lastTabIndex = _tabController.index;
+    if (mounted) setState(() {});
   }
 
   @override
   void dispose() {
     _tabController.dispose();
+    _youtubeSearchController.dispose();
     super.dispose();
   }
 
@@ -82,6 +101,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
                       _buildRecentlyPlayedTab(libState.recentlyPlayedSongs, libState.favoriteIds, libState.recentlyPlayedIds, activeTheme, libState.recentlyPlayedTimes),
                       _buildDeviceAudioTab(libState),
                       _buildVideosTab(libState),
+                      _buildYouTubeTab(),
                     ],
                   ),
                 ),
@@ -101,87 +121,180 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
     final totalSongs = libState.allSongs.length;
     final playlistCount = libState.playlists.length;
     final downloadCount = libState.downloadedSongs.length;
+    final favoriteCount = libState.favoriteIds.length;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 14, 16, 12),
-      child: Row(
-        children: [
-          Container(
-            width: 46,
-            height: 46,
-            decoration: BoxDecoration(
-              gradient: activeTheme.primaryGradient,
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: [
-                BoxShadow(
-                  color: activeTheme.primaryAccent.withValues(alpha: 0.55),
-                  blurRadius: 22,
-                  spreadRadius: 1,
-                ),
-              ],
-            ),
-            child: Icon(
-              Icons.library_music_rounded,
-              color: activeTheme.onPrimaryGradient,
-              size: 24,
-            ),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(16, 16, 14, 15),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(28),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              activeTheme.primaryAccent.withValues(alpha: 0.30),
+              activeTheme.highlightColor.withValues(alpha: 0.10),
+              AppColors.glassWhite.withValues(alpha: 0.03),
+            ],
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          border: Border.all(color: Colors.white.withValues(alpha: 0.12)),
+          boxShadow: [
+            BoxShadow(
+              color: activeTheme.primaryAccent.withValues(alpha: 0.22),
+              blurRadius: 30,
+              offset: const Offset(0, 14),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
               children: [
-                ShaderMask(
-                  shaderCallback: (rect) =>
-                      activeTheme.primaryGradient.createShader(rect),
-                  blendMode: BlendMode.srcIn,
-                  child: Text(
-                    'Your Library',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppTextStyles.screenTitle.copyWith(
-                      fontSize: 27,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: -0.6,
-                      color: Colors.white,
+                Container(
+                  width: 52,
+                  height: 52,
+                  decoration: BoxDecoration(
+                    gradient: activeTheme.primaryGradient,
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.22),
                     ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: activeTheme.primaryAccent.withValues(alpha: 0.5),
+                        blurRadius: 22,
+                        spreadRadius: 1,
+                      ),
+                    ],
+                  ),
+                  child: Icon(
+                    Icons.library_music_rounded,
+                    color: activeTheme.onPrimaryGradient,
+                    size: 26,
                   ),
                 ),
-                const SizedBox(height: 1),
-                Text(
-                  '$totalSongs songs • $playlistCount playlists • $downloadCount downloaded',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.subtitle.copyWith(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.textSecondary.withValues(alpha: 0.88),
+                const SizedBox(width: 13),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'YOUR COLLECTION',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 9,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 2.0,
+                          color: activeTheme.highlightColor.withValues(
+                            alpha: 0.85,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      ShaderMask(
+                        shaderCallback: (rect) =>
+                            activeTheme.primaryGradient.createShader(rect),
+                        blendMode: BlendMode.srcIn,
+                        child: Text(
+                          'Your Library',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTextStyles.screenTitle.copyWith(
+                            fontSize: 26,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: -0.7,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                _buildHeaderAction(
+                  icon: Icons.download_for_offline_outlined,
+                  tooltip: 'Downloads & storage',
+                  activeTheme: activeTheme,
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const DownloadsScreen(),
+                      ),
+                    );
+                  },
+                ),
+                const SizedBox(width: 8),
+                GradientButton.circle(
+                  size: 42,
+                  gradient: activeTheme.accentGradient,
+                  glowColor: activeTheme.primaryAccent,
+                  onPressed: () => _showCreatePlaylistDialog(context),
+                  child: Icon(
+                    Icons.add_rounded,
+                    color: activeTheme.onAccentGradient,
+                    size: 24,
                   ),
                 ),
               ],
             ),
-          ),
-          const SizedBox(width: 8),
-          _buildHeaderAction(
-            icon: Icons.download_for_offline_outlined,
-            tooltip: 'Downloads & storage',
-            activeTheme: activeTheme,
-            onTap: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const DownloadsScreen()),
-              );
-            },
-          ),
-          const SizedBox(width: 8),
-          GradientButton.circle(
-            size: 40,
-            gradient: activeTheme.accentGradient,
-            glowColor: activeTheme.primaryAccent,
-            onPressed: () => _showCreatePlaylistDialog(context),
-            child: Icon(
-              Icons.add_rounded,
-              color: activeTheme.onAccentGradient,
-              size: 23,
+            const SizedBox(height: 14),
+            Wrap(
+              spacing: 7,
+              runSpacing: 7,
+              children: [
+                _buildMetaChip(
+                  activeTheme,
+                  Icons.music_note_rounded,
+                  '$totalSongs tracks',
+                ),
+                _buildMetaChip(
+                  activeTheme,
+                  Icons.queue_music_rounded,
+                  '$playlistCount playlists',
+                ),
+                _buildMetaChip(
+                  activeTheme,
+                  Icons.favorite_rounded,
+                  '$favoriteCount favourites',
+                ),
+                if (downloadCount > 0)
+                  _buildMetaChip(
+                    activeTheme,
+                    Icons.offline_pin_rounded,
+                    '$downloadCount offline',
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Small translucent label used inside the library hero card.
+  Widget _buildMetaChip(AppThemeType activeTheme, IconData icon, String label) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+      decoration: BoxDecoration(
+        color: Colors.black.withValues(alpha: 0.18),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.10)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 11, color: activeTheme.highlightColor),
+          const SizedBox(width: 5),
+          Text(
+            label,
+            style: const TextStyle(
+              color: AppColors.textSecondary,
+              fontSize: 10.5,
+              fontWeight: FontWeight.w700,
+              letterSpacing: 0.1,
             ),
           ),
         ],
@@ -200,11 +313,11 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
       child: GestureDetector(
         onTap: onTap,
         child: Container(
-          width: 40,
-          height: 40,
+          width: 42,
+          height: 42,
           decoration: BoxDecoration(
             color: AppColors.glassWhite,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(15),
             border: Border.all(
               color: activeTheme.highlightColor.withValues(alpha: 0.22),
             ),
@@ -224,133 +337,310 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
     ];
 
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 20),
-      padding: const EdgeInsets.symmetric(vertical: 9),
+      margin: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.all(5),
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            activeTheme.primaryAccent.withValues(alpha: 0.22),
-            AppColors.glassWhite.withValues(alpha: 0.04),
-          ],
-        ),
-        border: Border.all(
-          color: activeTheme.highlightColor.withValues(alpha: 0.26),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: activeTheme.primaryAccent.withValues(alpha: 0.18),
-            blurRadius: 20,
-            offset: const Offset(0, 10),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(22),
+        color: AppColors.glassWhite.withValues(alpha: 0.05),
+        border: Border.all(color: AppColors.glassBorderSubtle),
       ),
       child: Row(
         children: [
-          for (var i = 0; i < stats.length; i++) ...[
-            if (i > 0)
-              Container(
-                width: 1,
-                height: 28,
-                color: AppColors.glassBorderSubtle,
-              ),
-            Expanded(
-              child: InkWell(
-                borderRadius: BorderRadius.circular(14),
-                onTap: () => _tabController.animateTo(stats[i].tab),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 3),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        stats[i].icon,
-                        size: 16,
-                        color: activeTheme.highlightColor,
-                      ),
-                      const SizedBox(height: 5),
-                      Text(
-                        '${stats[i].value}',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 17,
-                          fontWeight: FontWeight.w800,
-                          height: 1,
-                          letterSpacing: -0.3,
-                        ),
-                      ),
-                      const SizedBox(height: 3),
-                      Text(
-                        stats[i].label,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: AppColors.textMuted,
-                          fontSize: 9.5,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.3,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+          for (var i = 0; i < stats.length; i++)
+            _buildStatTile(
+              stat: stats[i],
+              activeTheme: activeTheme,
+              selected: _tabController.index == stats[i].tab,
             ),
-          ],
         ],
       ),
     );
   }
 
-  Widget _buildTabBar(AppThemeType activeTheme, LibraryState libState) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16),
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: AppColors.glassWhite,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: AppColors.glassBorderSubtle),
-      ),
-      child: TabBar(
-        controller: _tabController,
-        isScrollable: true,
-        tabAlignment: TabAlignment.start,
-        indicator: BoxDecoration(
-          gradient: activeTheme.accentGradient,
-          borderRadius: BorderRadius.circular(20),
-          boxShadow: [
-            BoxShadow(
-              color: activeTheme.primaryAccent.withValues(alpha: 0.45),
-              blurRadius: 16,
-              offset: const Offset(0, 4),
+  /// One quick-stat tile. The tile that matches the open tab stays lit with a
+  /// gradient wash, so the strip doubles as a tab shortcut and a live counter.
+  Widget _buildStatTile({
+    required _LibStat stat,
+    required AppThemeType activeTheme,
+    required bool selected,
+  }) {
+    return Expanded(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => _tabController.animateTo(stat.tab),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 260),
+          curve: Curves.easeOutCubic,
+          margin: const EdgeInsets.symmetric(horizontal: 2),
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(17),
+            gradient: selected
+                ? LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      activeTheme.primaryAccent.withValues(alpha: 0.32),
+                      activeTheme.highlightColor.withValues(alpha: 0.12),
+                    ],
+                  )
+                : null,
+            border: Border.all(
+              color: selected
+                  ? activeTheme.highlightColor.withValues(alpha: 0.45)
+                  : Colors.transparent,
             ),
+            boxShadow: selected
+                ? [
+                    BoxShadow(
+                      color: activeTheme.primaryAccent.withValues(alpha: 0.28),
+                      blurRadius: 16,
+                      offset: const Offset(0, 6),
+                    ),
+                  ]
+                : null,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                stat.icon,
+                size: 15,
+                color: selected
+                    ? activeTheme.highlightColor
+                    : AppColors.textMuted,
+              ),
+              const SizedBox(height: 4),
+              Text(
+                '${stat.value}',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 17,
+                  fontWeight: FontWeight.w800,
+                  height: 1,
+                  letterSpacing: -0.3,
+                ),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                stat.label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: selected
+                      ? AppColors.textSecondary
+                      : AppColors.textMuted,
+                  fontSize: 9.5,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.3,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTabBar(AppThemeType activeTheme, LibraryState libState) {
+    final tabs = [
+      ('Playlists', Icons.queue_music_rounded, libState.playlists.length),
+      ('Songs', Icons.music_note_rounded, libState.allSongs.length),
+      ('Favorites', Icons.favorite_rounded, libState.favoriteIds.length),
+      ('Recent', Icons.history_rounded, libState.recentlyPlayedSongs.length),
+      ('Device', Icons.smartphone_rounded, libState.localSongs.length),
+      ('Videos', Icons.videocam_rounded, libState.localVideos.length),
+      ('YouTube', Icons.play_circle_fill_rounded, 0),
+    ];
+
+    return SizedBox(
+      height: 46,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        physics: const BouncingScrollPhysics(),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 3),
+        itemCount: tabs.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 8),
+        itemBuilder: (context, index) {
+          final (label, icon, count) = tabs[index];
+          return _buildTabPill(
+            activeTheme: activeTheme,
+            label: label,
+            icon: icon,
+            count: count,
+            selected: _tabController.index == index,
+            onTap: () => _tabController.animateTo(index),
+          );
+        },
+      ),
+    );
+  }
+
+  /// Custom scrollable tab pill: gradient fill, glow and a count badge replace
+  /// the stock underline indicator.
+  Widget _buildTabPill({
+    required AppThemeType activeTheme,
+    required String label,
+    required IconData icon,
+    required int count,
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
+    final foreground =
+        selected ? activeTheme.onAccentGradient : AppColors.textSecondary;
+
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 240),
+        curve: Curves.easeOutCubic,
+        padding: const EdgeInsets.symmetric(horizontal: 13),
+        decoration: BoxDecoration(
+          gradient: selected ? activeTheme.accentGradient : null,
+          color: selected ? null : AppColors.glassWhite.withValues(alpha: 0.05),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: selected
+                ? Colors.white.withValues(alpha: 0.28)
+                : AppColors.glassBorderSubtle,
+          ),
+          boxShadow: selected
+              ? [
+                  BoxShadow(
+                    color: activeTheme.primaryAccent.withValues(alpha: 0.45),
+                    blurRadius: 18,
+                    offset: const Offset(0, 6),
+                  ),
+                ]
+              : null,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              icon,
+              size: 15,
+              color: selected ? foreground : AppColors.textMuted,
+            ),
+            const SizedBox(width: 6),
+            Text(
+              label,
+              style: TextStyle(
+                color: foreground,
+                fontSize: 12.5,
+                fontWeight: FontWeight.w800,
+                letterSpacing: -0.1,
+              ),
+            ),
+            if (count > 0) ...[
+              const SizedBox(width: 6),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 6,
+                  vertical: 1.5,
+                ),
+                decoration: BoxDecoration(
+                  color: selected
+                      ? Colors.black.withValues(alpha: 0.22)
+                      : Colors.white.withValues(alpha: 0.10),
+                  borderRadius: BorderRadius.circular(9),
+                ),
+                child: Text(
+                  '$count',
+                  style: TextStyle(
+                    color: foreground,
+                    fontSize: 10,
+                    fontWeight: FontWeight.w800,
+                    height: 1.35,
+                  ),
+                ),
+              ),
+            ],
           ],
         ),
-        indicatorSize: TabBarIndicatorSize.tab,
-        indicatorPadding: EdgeInsets.zero,
-        labelColor: Colors.white,
-        unselectedLabelColor: AppColors.textMuted,
-        labelPadding: const EdgeInsets.symmetric(horizontal: 13),
-        labelStyle: const TextStyle(
-          fontWeight: FontWeight.w800,
-          fontSize: 12.5,
-          letterSpacing: -0.2,
-        ),
-        unselectedLabelStyle: const TextStyle(
-          fontWeight: FontWeight.w600,
-          fontSize: 12.5,
-        ),
-        dividerColor: Colors.transparent,
-        splashFactory: NoSplash.splashFactory,
-        tabs: [
-          Tab(height: 36, text: 'Playlists ${libState.playlists.length}'),
-          Tab(height: 36, text: 'Songs ${libState.allSongs.length}'),
-          Tab(height: 36, text: 'Favorites ${libState.favoriteIds.length}'),
-          Tab(height: 36, text: 'Recent ${libState.recentlyPlayedSongs.length}'),
-          Tab(height: 36, text: 'Device ${libState.localSongs.length}'),
-          Tab(height: 36, text: 'Videos ${libState.localVideos.length}'),
+      ),
+    );
+  }
+
+  /// Title + play/shuffle actions shown above a collection list.
+  Widget _buildCollectionIntro({
+    required AppThemeType activeTheme,
+    required String title,
+    required String subtitle,
+    required List<SongModel> songs,
+    bool showPlay = true,
+    bool showShuffle = true,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 2),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 3.5,
+                height: 28,
+                decoration: BoxDecoration(
+                  gradient: activeTheme.accentGradient,
+                  borderRadius: BorderRadius.circular(3),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.sectionTitle.copyWith(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.3,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.artistName.copyWith(
+                        fontSize: 11.5,
+                        color: AppColors.textMuted,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          if (songs.isNotEmpty && (showPlay || showShuffle)) ...[
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                if (showPlay)
+                  _buildRecentActionPill(
+                    'Play all',
+                    Icons.play_arrow_rounded,
+                    activeTheme,
+                    filled: true,
+                    onTap: () => _playHistory(songs),
+                  ),
+                if (showPlay && showShuffle) const SizedBox(width: 8),
+                if (showShuffle)
+                  _buildRecentActionPill(
+                    'Shuffle',
+                    Icons.shuffle_rounded,
+                    activeTheme,
+                    onTap: () => _playHistory(songs, shuffle: true),
+                  ),
+              ],
+            ),
+          ],
         ],
       ),
     );
@@ -443,7 +733,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
           ),
           Positioned(
             left: 12,
-            right: 12,
+            right: 56,
             bottom: 11,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -469,6 +759,44 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
                   ),
                 ),
               ],
+            ),
+          ),
+          // One-tap play, so opening a playlist is a choice rather than a
+          // requirement.
+          Positioned(
+            right: 10,
+            bottom: 12,
+            child: GestureDetector(
+              onTap: () {
+                if (pl.songs.isEmpty) return;
+                ref.read(playerProvider.notifier).playTrack(
+                      pl.songs.first,
+                      queue: pl.songs,
+                    );
+              },
+              child: Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: activeTheme.accentGradient,
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.30),
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: activeTheme.primaryAccent.withValues(alpha: 0.5),
+                      blurRadius: 16,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
+                ),
+                child: Icon(
+                  Icons.play_arrow_rounded,
+                  color: activeTheme.onAccentGradient,
+                  size: 24,
+                ),
+              ),
             ),
           ),
           Positioned(
@@ -580,6 +908,14 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
       physics: const BouncingScrollPhysics(),
       slivers: [
         SliverToBoxAdapter(
+          child: _buildCollectionIntro(
+            activeTheme: ref.watch(themeProvider),
+            title: 'All Tracks',
+            subtitle: '${filteredSongs.length} of ${songs.length} songs in view',
+            songs: filteredSongs,
+          ),
+        ),
+        SliverToBoxAdapter(
           child: FeaturedMusicBanner(
             song: songs.firstOrNull,
             queue: songs,
@@ -653,6 +989,14 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
     return CustomScrollView(
       physics: const BouncingScrollPhysics(),
       slivers: [
+        SliverToBoxAdapter(
+          child: _buildCollectionIntro(
+            activeTheme: ref.watch(themeProvider),
+            title: 'Loved Tracks',
+            subtitle: '${filteredFavs.length} of ${favs.length} favourites',
+            songs: filteredFavs,
+          ),
+        ),
         SliverToBoxAdapter(
           child: FeaturedMusicBanner(
             song: favs.firstOrNull,
@@ -1219,8 +1563,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
                     Navigator.of(context).push(
                       MaterialPageRoute(
                         builder: (_) => VideoPlayerScreen(
-                          filePath: video.path,
-                          title: video.title,
+                          video: video,
                         ),
                       ),
                     );
@@ -1233,6 +1576,130 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen>
         const SliverToBoxAdapter(child: SizedBox(height: 175)),
       ],
     );
+  }
+
+  Widget _buildYouTubeTab() {
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 10, 20, 6),
+          child: Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _youtubeSearchController,
+                  textInputAction: TextInputAction.search,
+                  style: const TextStyle(color: Colors.white),
+                  decoration: InputDecoration(
+                    hintText: 'Search YouTube video songs...',
+                    hintStyle: const TextStyle(color: Colors.white54),
+                    prefixIcon: const Icon(Icons.search_rounded, color: Colors.white70),
+                    filled: true,
+                    fillColor: Colors.white.withValues(alpha: 0.08),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16),
+                      borderSide: BorderSide.none,
+                    ),
+                  ),
+                  onSubmitted: (_) => _searchYouTube(),
+                ),
+              ),
+              const SizedBox(width: 8),
+              IconButton(
+                onPressed: _isSearchingYouTube ? null : _searchYouTube,
+                icon: _isSearchingYouTube
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                      )
+                    : const Icon(Icons.play_circle_fill_rounded, color: Colors.white),
+              ),
+            ],
+          ),
+        ),
+        Expanded(
+          child: _youtubeResults.isEmpty
+              ? const Center(
+                  child: Text(
+                    'Search for a video song to play (streaming only).',
+                    style: TextStyle(color: Colors.white70),
+                    textAlign: TextAlign.center,
+                  ),
+                )
+              : ListView.builder(
+                  physics: const BouncingScrollPhysics(),
+                  padding: const EdgeInsets.only(bottom: 175),
+                  itemCount: _youtubeResults.length,
+                  itemBuilder: (context, index) {
+                    final video = _youtubeResults[index];
+                    return GlassCard(
+                      margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
+                      padding: const EdgeInsets.all(12),
+                      borderRadius: 16,
+                      child: ListTile(
+                        leading: ClipRRect(
+                          borderRadius: BorderRadius.circular(8),
+                          child: Image.network(
+                            video.thumbnailUrl,
+                            width: 72,
+                            height: 48,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) => Container(
+                              width: 72,
+                              height: 48,
+                              color: Colors.white12,
+                              child: const Icon(Icons.video_library_rounded, color: Colors.white54),
+                            ),
+                          ),
+                        ),
+                        title: Text(
+                          video.title,
+                          style: AppTextStyles.songTitle,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        subtitle: Text(
+                          '${video.author} • ${_formatDuration(video.duration)}',
+                          style: AppTextStyles.subtitle.copyWith(fontSize: 11),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        onTap: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => YouTubePlayerScreen(
+                                videoId: video.id,
+                                title: video.title,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+                    );
+                  },
+                ),
+        ),
+      ],
+    );
+  }
+
+  Future<void> _searchYouTube() async {
+    final query = _youtubeSearchController.text.trim();
+    if (query.isEmpty) return;
+    setState(() => _isSearchingYouTube = true);
+    final results = await YouTubeSearchService.search(query);
+    if (!mounted) return;
+    setState(() {
+      _youtubeResults = results;
+      _isSearchingYouTube = false;
+    });
+  }
+
+  String _formatDuration(Duration d) {
+    final m = d.inMinutes.remainder(60).toString().padLeft(2, '0');
+    final s = d.inSeconds.remainder(60).toString().padLeft(2, '0');
+    return '$m:$s';
   }
 
   void _showRenamePlaylistDialog(BuildContext context, PlaylistModel playlist) {

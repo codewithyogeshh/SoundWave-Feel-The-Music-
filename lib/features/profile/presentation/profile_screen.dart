@@ -15,6 +15,7 @@ import 'package:soundwave/features/library/services/library_storage_service.dart
 import 'package:soundwave/features/online/services/download_service.dart';
 import 'package:soundwave/features/profile/services/app_share_service.dart';
 import 'package:soundwave/features/player/models/song_model.dart';
+import 'package:soundwave/features/player/services/equalizer_service.dart';
 import 'package:soundwave/features/update/services/update_service.dart';
 import 'package:soundwave/shared/providers/library_provider.dart';
 import 'package:soundwave/shared/providers/playback_prefs_provider.dart';
@@ -55,6 +56,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final pauseOnLowBattery = ref.watch(pauseOnLowBatteryProvider);
     final stopWhenClosed = ref.watch(stopWhenAppClosedProvider);
     final highQualityStreams = ref.watch(highQualityStreamProvider);
+    final offlineMode = ref.watch(offlineModeProvider);
     final audioFade = ref.watch(audioFadeProvider);
     final downloadDestination = ref.watch(downloadDestinationProvider);
     final lyricsCacheCount = storage.getCachedLyricsCount();
@@ -544,6 +546,30 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ),
               const SizedBox(height: 10),
 
+              _buildSwitchTile(
+                icon: Icons.cloud_off_rounded,
+                title: 'Offline Mode',
+                subtitle: offlineMode
+                    ? 'No network used — only downloaded & local audio'
+                    : 'Online streaming & search enabled',
+                iconColor: currentTheme.secondaryAccent,
+                value: offlineMode,
+                onChanged: (val) {
+                  ref.read(offlineModeProvider.notifier).setEnabled(val);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    PremiumSnackBar(
+                      content: Text(
+                        val
+                            ? 'Offline mode on — using local & downloaded audio only'
+                            : 'Offline mode off — online streaming enabled',
+                      ),
+                      duration: const Duration(seconds: 1),
+                    ),
+                  );
+                },
+              ),
+              const SizedBox(height: 10),
+
               _buildSettingsTile(
                 icon: Icons.volume_up_rounded,
                 title: 'Volume Fade In / Out',
@@ -555,14 +581,17 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               ),
               const SizedBox(height: 10),
 
-              _buildSettingsTile(
-                icon: Icons.equalizer_rounded,
-                title: 'Audio Equalizer Studio',
-                subtitle: '5-band frequency console, curve & bass boost',
-                iconColor: currentTheme.secondaryAccent,
-                onTap: () => context.push('/equalizer'),
-              ),
-              const SizedBox(height: 10),
+              // Android-only: the platform audio effects don't exist on web/iOS.
+              if (equalizerSupported) ...[
+                _buildSettingsTile(
+                  icon: Icons.equalizer_rounded,
+                  title: 'Audio Equalizer Studio',
+                  subtitle: '5-band frequency console, curve & bass boost',
+                  iconColor: currentTheme.secondaryAccent,
+                  onTap: () => context.push('/equalizer'),
+                ),
+                const SizedBox(height: 10),
+              ],
 
               _buildSettingsTile(
                 icon: Icons.lyrics_rounded,

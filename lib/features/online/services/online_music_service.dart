@@ -38,6 +38,10 @@ class OnlineMusicService {
   /// so already-loaded lists keep the URL they were parsed with.
   static bool highQualityStreams = true;
 
+  /// When true, the app never touches the network. Online search and trending
+  /// return empty so the UI falls back to local/downloaded audio only.
+  static bool offlineMode = false;
+
   /// CDN suffix for one track, honouring [highQualityStreams] and whether
   /// JioSaavn publishes a 320 kbps master for it.
   static String _streamQualityFor(bool has320) =>
@@ -87,6 +91,7 @@ class OnlineMusicService {
     String query, {
     int page = 1,
   }) async {
+    if (offlineMode) return const OnlineSearchPage.empty();
     final trimmed = query.trim();
     if (trimmed.isEmpty) return const OnlineSearchPage.empty();
 
@@ -302,6 +307,7 @@ class OnlineMusicService {
   /// are mixed together, so the first rows are the songs people are posting
   /// on Instagram right now instead of one stale search result.
   static Future<List<SongModel>> getTrendingSongs({int limit = 60}) async {
+    if (offlineMode) return const <SongModel>[];
     final lists = await Future.wait(
       trendingPlaylistIds.map((id) async {
         final songs = await getPlaylistSongs(id);

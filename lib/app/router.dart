@@ -6,6 +6,7 @@ import 'package:soundwave/features/library/presentation/playlist_detail_screen.d
 import 'package:soundwave/features/online/presentation/downloads_screen.dart';
 import 'package:soundwave/features/online/presentation/storage_manager_screen.dart';
 import 'package:soundwave/features/player/presentation/equalizer_screen.dart';
+import 'package:soundwave/features/player/services/equalizer_service.dart';
 import 'package:soundwave/features/player/presentation/now_playing_screen.dart';
 
 /// Root navigator key, so app-level flows such as the "Update available"
@@ -52,6 +53,9 @@ final appRouter = GoRouter(
     ),
     GoRoute(
       path: '/equalizer',
+      // The equalizer only has platform effects on Android, so a direct URL
+      // (web deep link) never lands on controls that do nothing.
+      redirect: (context, state) => equalizerSupported ? null : '/',
       pageBuilder: (context, state) =>
           _premiumPage(state, const EqualizerScreen()),
     ),

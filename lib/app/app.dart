@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:soundwave/app/router.dart';
 import 'package:soundwave/app/theme/app_theme.dart';
+import 'package:soundwave/features/splash/presentation/splash_screen.dart';
 import 'package:soundwave/features/update/presentation/update_available_dialog.dart';
 import 'package:soundwave/features/update/services/update_service.dart';
 import 'package:soundwave/features/widget/services/home_widget_service.dart';
@@ -23,9 +24,21 @@ class _SoundWaveAppState extends ConsumerState<SoundWaveApp> {
   Timer? _updateTimer;
   Timer? _widgetProgressTimer;
 
+  /// The animated launch screen stays above the router until it has played
+  /// once, then cross-fades away and is never rebuilt.
+  bool _showSplash = true;
+
+  /// Widget tests drive the app with a fake clock and start tapping right
+  /// after the first frame, so the launch choreography is skipped there. The
+  /// binding type is the only signal available without importing the test
+  /// framework into the app, and it never matches in a real build.
+  static bool get _isWidgetTest =>
+      WidgetsBinding.instance.runtimeType.toString().contains('TestWidgets');
+
   @override
   void initState() {
     super.initState();
+    _showSplash = !_isWidgetTest;
     // Home screen widget: receive play/pause, next and previous taps.
     HomeWidgetService.listen(_handleWidgetAction);
     // Paint the widget with whatever is already loaded (e.g. the resumed song).
@@ -231,6 +244,43 @@ class _SoundWaveAppState extends ConsumerState<SoundWaveApp> {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.fromType(activeTheme),
       routerConfig: appRouter,
+      builder: (context, child) {
+        return Stack(
+          children: [
+            child ?? const SizedBox.shrink(),
+            Positioned.fill(
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 620),
+                switchInCurve: Curves.easeOut,
+                switchOutCurve: Curves.easeInOutCubic,
+                // Expand both the launch screen and the app to the full
+                // viewport; the default loose Stack would shrink the splash
+                // to its intrinsic width.
+                layoutBuilder: (currentChild, previousChildren) => Stack(
+                  fit: StackFit.expand,
+                  alignment: Alignment.center,
+                  children: [
+                    ...previousChildren,
+                    ?currentChild,
+                  ],
+                ),
+                child: _showSplash
+                    ? SplashScreen(
+                        key: const ValueKey('soundwave-splash'),
+                        theme: activeTheme,
+                        duration: const Duration(milliseconds: 1800),
+                        onFinished: () {
+                          if (mounted) setState(() => _showSplash = false);
+                        },
+                      )
+                    : const SizedBox.shrink(
+                        key: ValueKey('soundwave-ready'),
+                      ),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }

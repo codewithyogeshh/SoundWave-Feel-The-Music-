@@ -39,6 +39,7 @@ Future<void> main() async {
   );
   OnlineMusicService.highQualityStreams =
       storageService.getHighQualityStreams();
+  OnlineMusicService.offlineMode = storageService.getOfflineMode();
 
   // Pause playback before the battery dies when it drops to 15%.
   BatteryGuard(audioHandler, storageService).start();

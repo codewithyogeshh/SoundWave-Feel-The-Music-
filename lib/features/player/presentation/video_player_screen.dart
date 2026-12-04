@@ -1,163 +1,160 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
+import 'package:soundwave/app/theme/app_colors.dart';
+import 'package:soundwave/app/theme/text_styles.dart';
+import 'package:soundwave/features/player/models/video_item.dart';
 
 class VideoPlayerScreen extends StatefulWidget {
-  final String filePath;
-  final String? title;
+  final VideoItem video;
 
-  const VideoPlayerScreen({super.key, required this.filePath, this.title});
+  const VideoPlayerScreen({super.key, required this.video});
 
   @override
   State<VideoPlayerScreen> createState() => _VideoPlayerScreenState();
 }
 
 class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
-  late final VideoPlayerController _controller;
-  bool _initialized = false;
-  bool _isFullscreen = false;
+  VideoPlayerController? _controller;
+  String? _error;
 
   @override
   void initState() {
     super.initState();
-    _controller = VideoPlayerController.file(File(widget.filePath));
-    _controller.initialize().then((_) {
-      if (!mounted) return;
-      setState(() => _initialized = true);
-      _controller.play();
-    });
-    _controller.addListener(_onControllerUpdate);
+    _init();
   }
 
-  void _onControllerUpdate() {
-    if (mounted) setState(() {});
+  Future<void> _init() async {
+    if (kIsWeb) {
+      setState(() => _error = 'Video playback is available on Android only.');
+      return;
+    }
+
+    try {
+      final controller = VideoPlayerController.file(File(widget.video.path));
+      await controller.initialize();
+      if (!mounted) {
+        await controller.dispose();
+        return;
+      }
+      await controller.play();
+      setState(() => _controller = controller);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _error = 'Could not play this video.\n$e');
+    }
   }
 
   @override
   void dispose() {
-    _controller.removeListener(_onControllerUpdate);
-    _controller.dispose();
-    if (_isFullscreen) {
-      SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
-      SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
-    }
+    _controller?.dispose();
     super.dispose();
-  }
-
-  Future<void> _toggleFullscreen() async {
-    setState(() => _isFullscreen = !_isFullscreen);
-    if (_isFullscreen) {
-      await SystemChrome.setPreferredOrientations([
-        DeviceOrientation.landscapeLeft,
-        DeviceOrientation.landscapeRight,
-      ]);
-      await SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
-    } else {
-      await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
-      await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
-    }
-  }
-
-  String _fmt(Duration d) {
-    final h = d.inHours;
-    final m = d.inMinutes.remainder(60).toString().padLeft(2, '0');
-    final s = d.inSeconds.remainder(60).toString().padLeft(2, '0');
-    if (h > 0) return '$h:$m:$s';
-    return '$m:$s';
-  }
-
-  double _maxMs() {
-    final ms = _controller.value.duration.inMilliseconds;
-    return ms <= 0 ? 1.0 : ms.toDouble();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.black,
-      appBar: _isFullscreen
-          ? null
-          : AppBar(
-              title: Text(
-                widget.title ?? 'Video',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              backgroundColor: Colors.black,
-              foregroundColor: Colors.white,
-            ),
+      backgroundColor: AppColors.deepBackground,
+      appBar: AppBar(
+        backgroundColor: AppColors.deepBackground,
+        foregroundColor: AppColors.textPrimary,
+        title: Text(
+          widget.video.title,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: AppTextStyles.songTitle,
+        ),
+      ),
       body: Center(
-        child: !_initialized
-            ? const CircularProgressIndicator(color: Colors.white)
-            : Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Expanded(
-                    child: Center(
-                      child: AspectRatio(
-                        aspectRatio: _controller.value.aspectRatio == 0
-                            ? 16 / 9
-                            : _controller.value.aspectRatio,
-                        child: VideoPlayer(_controller),
-                      ),
-                    ),
-                  ),
-                  if (!_isFullscreen) ...[
-                    Slider(
-                      value: _controller.value.position.inMilliseconds
-                          .toDouble()
-                          .clamp(0.0, _maxMs())
-                          .toDouble(),
-                      max: _maxMs(),
-                      onChanged: (v) {
-                        _controller.seekTo(Duration(milliseconds: v.toInt()));
-                      },
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: Row(
-                        children: [
-                          Text(
-                            _fmt(_controller.value.position),
-                            style: const TextStyle(color: Colors.white),
-                          ),
-                          const Spacer(),
-                          IconButton(
-                            icon: Icon(
-                              _controller.value.isPlaying
-                                  ? Icons.pause
-                                  : Icons.play_arrow,
-                              color: Colors.white,
-                            ),
-                            onPressed: () {
-                              setState(() {
-                                if (_controller.value.isPlaying) {
-                                  _controller.pause();
-                                } else {
-                                  _controller.play();
-                                }
-                              });
-                            },
-                          ),
-                          const Spacer(),
-                          Text(
-                            _fmt(_controller.value.duration),
-                            style: const TextStyle(color: Colors.white),
-                          ),
-                          IconButton(
-                            icon: const Icon(Icons.fullscreen, color: Colors.white),
-                            onPressed: _toggleFullscreen,
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                  ],
-                ],
-              ),
+        child: _error != null
+            ? Padding(
+                padding: const EdgeInsets.all(24),
+                child: Text(
+                  _error!,
+                  textAlign: TextAlign.center,
+                  style: AppTextStyles.subtitle,
+                ),
+              )
+            : _controller == null
+                ? const CircularProgressIndicator(color: AppColors.neonBlue)
+                : _buildPlayer(),
       ),
     );
+  }
+
+  Widget _buildPlayer() {
+    final controller = _controller!;
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        AspectRatio(
+          aspectRatio: controller.value.aspectRatio == 0
+              ? 16 / 9
+              : controller.value.aspectRatio,
+          child: VideoPlayer(controller),
+        ),
+        const SizedBox(height: 16),
+        ValueListenableBuilder<VideoPlayerValue>(
+          valueListenable: controller,
+          builder: (context, value, _) {
+            final position = value.position;
+            final duration = value.duration;
+            return Column(
+              children: [
+                Slider(
+                  value: duration.inMilliseconds == 0
+                      ? 0
+                      : position.inMilliseconds
+                          .clamp(0, duration.inMilliseconds)
+                          .toDouble(),
+                  max: duration.inMilliseconds == 0
+                      ? 1
+                      : duration.inMilliseconds.toDouble(),
+                  onChanged: (v) {
+                    controller.seekTo(Duration(milliseconds: v.round()));
+                  },
+                  activeColor: AppColors.neonBlue,
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(_format(position), style: AppTextStyles.subtitle),
+                      Text(_format(duration), style: AppTextStyles.subtitle),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+                IconButton(
+                  iconSize: 56,
+                  color: AppColors.textPrimary,
+                  onPressed: () {
+                    if (value.isPlaying) {
+                      controller.pause();
+                    } else {
+                      controller.play();
+                    }
+                  },
+                  icon: Icon(
+                    value.isPlaying
+                        ? Icons.pause_circle_filled_rounded
+                        : Icons.play_circle_fill_rounded,
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+      ],
+    );
+  }
+
+  String _format(Duration d) {
+    final minutes = d.inMinutes.remainder(60).toString().padLeft(2, '0');
+    final seconds = d.inSeconds.remainder(60).toString().padLeft(2, '0');
+    return '$minutes:$seconds';
   }
 }

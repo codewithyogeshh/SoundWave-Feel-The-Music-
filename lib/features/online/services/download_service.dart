@@ -34,6 +34,14 @@ class DownloadResult {
 }
 
 class DownloadService {
+  /// Tracks downloads the user asked to cancel so the streaming loop can stop
+  /// early and clean up its partial file.
+  static final Set<String> _cancelledIds = <String>{};
+
+  /// Live HTTP clients for in-flight downloads, keyed by song id, so a cancel
+  /// can abort the underlying socket instead of waiting for the next chunk.
+  static final Map<String, http.Client> _activeClients = <String, http.Client>{};
+
   static const String inAppSubdir = 'soundwave_downloads';
   static const Map<String, String> _downloadHeaders = {
     'User-Agent':
@@ -235,6 +243,22 @@ class DownloadService {
     }
   }
 
+  /// Mark [songId] as cancelled and abort its in-flight HTTP client, if any.
+  static void cancelDownload(String songId) {
+    _cancelledIds.add(songId);
+    final client = _activeClients.remove(songId);
+    try {
+      client?.close();
+    } catch (_) {}
+  }
+
+  /// Backwards/alternative spelling kept for callers and tests.
+  static void cancel(String songId) => cancelDownload(songId);
+
+  static bool isCancelled(String songId) => _cancelledIds.contains(songId);
+
+  static void _clearCancelled(String songId) => _cancelledIds.remove(songId);
+
   /// Download an online track (plus its cover banner) to In-App or Public storage
   static Future<DownloadResult> downloadSong(
     SongModel song, {
@@ -242,7 +266,9 @@ class DownloadService {
     void Function(double progress)? onProgress,
   }) async {
     File? targetFile;
+    _clearCancelled(song.id);
     final client = http.Client();
+    _activeClients[song.id] = client;
     try {
       // 1. Resolve full 320kbps CDN stream URL and high-res artwork metadata
       SongModel sourceSong = song;
@@ -328,6 +354,9 @@ class DownloadService {
 
       try {
         await for (final chunk in response.stream) {
+          if (isCancelled(song.id)) {
+            throw StateError('Download cancelled');
+          }
           sink.add(chunk);
           receivedBytes += chunk.length;
           if (contentLength > 0 && onProgress != null) {
@@ -396,6 +425,20 @@ class DownloadService {
         downloadedSong: downloadedSong,
       );
     } catch (e) {
+      if (isCancelled(song.id)) {
+        debugPrint('Download cancelled: ${song.id}');
+        if (targetFile != null && await targetFile.exists()) {
+          try {
+            await targetFile.delete();
+          } catch (_) {}
+        }
+        _clearCancelled(song.id);
+        _activeClients.remove(song.id);
+        return const DownloadResult(
+          success: false,
+          error: 'Download cancelled',
+        );
+      }
       debugPrint('Download error: $e');
       if (targetFile != null && await targetFile.exists()) {
         try {
@@ -407,7 +450,11 @@ class DownloadService {
         error: e.toString(),
       );
     } finally {
-      client.close();
+      _activeClients.remove(song.id);
+      try {
+        client.close();
+      } catch (_) {}
+      _clearCancelled(song.id);
     }
   }
 

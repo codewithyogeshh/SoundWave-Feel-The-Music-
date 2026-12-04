@@ -16,6 +16,7 @@ import 'package:soundwave/features/online/widgets/online_song_tile.dart';
 import 'package:soundwave/features/online/widgets/trending_song_card.dart';
 import 'package:soundwave/features/player/models/song_model.dart';
 import 'package:soundwave/shared/providers/library_provider.dart';
+import 'package:soundwave/shared/providers/playback_prefs_provider.dart';
 import 'package:soundwave/shared/providers/online_music_provider.dart';
 import 'package:soundwave/shared/providers/player_provider.dart';
 import 'package:soundwave/shared/providers/theme_provider.dart';
@@ -80,8 +81,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         : ref.watch(onlineGenreSongsProvider(_selectedGenre));
 
     final activeFeedAsync = _selectedGenre == 'All' ? trendingAsync : genreSongsAsync;
+    final offlineMode = ref.watch(offlineModeProvider);
     final activeSongs = activeFeedAsync.asData?.value ?? const <SongModel>[];
-    final showTrendingSection = activeFeedAsync.isLoading || activeSongs.isNotEmpty;
+    final showTrendingSection =
+        !offlineMode && (activeFeedAsync.isLoading || activeSongs.isNotEmpty);
     final offlineFallbackHero = downloadedSongs.firstOrNull ?? localSongs.firstOrNull;
 
     return Scaffold(
@@ -119,7 +122,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             // 2. Hero Featured Banner (Dynamic for Selected Category or Offline Fallback)
             activeFeedAsync.when(
               data: (songs) {
-                if (songs.isNotEmpty) {
+                if (!offlineMode && songs.isNotEmpty) {
                   return SliverToBoxAdapter(
                     child: _buildHeroBanner(
                       context,
@@ -149,12 +152,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 }
                 return const SliverToBoxAdapter(child: SizedBox.shrink());
               },
-              loading: () => const SliverToBoxAdapter(
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                  child: ShimmerPlaceholder(height: 198, borderRadius: 26),
-                ),
-              ),
+              loading: () => offlineMode
+                  ? const SliverToBoxAdapter(child: SizedBox.shrink())
+                  : const SliverToBoxAdapter(
+                      child: Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                        child: ShimmerPlaceholder(height: 198, borderRadius: 26),
+                      ),
+                    ),
               error: (_, _) {
                 if (offlineFallbackHero != null) {
                   final offlineQueue =
