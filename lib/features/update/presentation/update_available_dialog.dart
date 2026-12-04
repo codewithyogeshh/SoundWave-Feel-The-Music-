@@ -73,11 +73,23 @@ class _UpdateAvailableDialogState extends ConsumerState<UpdateAvailableDialog> {
       if (!mounted) return;
       setState(() {
         _downloading = false;
-        _message =
-            'Could not download the update. Check your internet connection and '
-            'try again.';
+        _message = _updateErrorMessage(error);
       });
     }
+  }
+
+  /// Failures raised by [ApkInstaller] are already written for the user ("Not
+  /// enough free space for this download"), so they are shown as they are and
+  /// only unexpected errors fall back to the generic retry advice.
+  static String _updateErrorMessage(Object error) {
+    const prefix = 'Exception: ';
+    final text = error.toString();
+    if (text.startsWith(prefix)) {
+      final message = text.substring(prefix.length).trim();
+      if (message.isNotEmpty && message.length <= 120) return message;
+    }
+    return 'Could not download the update. Check your internet connection and '
+        'try again.';
   }
 
   Future<void> _openInBrowser() async {

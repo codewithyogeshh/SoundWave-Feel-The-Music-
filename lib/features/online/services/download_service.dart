@@ -348,7 +348,32 @@ class DownloadService {
         );
       }
 
+      final contentType = (response.headers['content-type'] ?? '').toLowerCase();
+      if (contentType.contains('text/html') ||
+          contentType.contains('application/json')) {
+        // JioSaavn answers expired or blocked links with a page, which used to
+        // be saved as the .m4a and only failed later during playback.
+        return const DownloadResult(
+          success: false,
+          error: 'The download server returned a web page instead of audio',
+        );
+      }
+
       final contentLength = response.contentLength ?? 0;
+
+      // Refuse before writing anything when the phone clearly cannot hold the
+      // file, so a download does not die halfway through with a full disk.
+      if (contentLength > 0) {
+        final freeBytes = kIsWeb ? null : await deviceFreeBytes();
+        if (freeBytes != null &&
+            freeBytes < contentLength + (2 * 1024 * 1024)) {
+          return const DownloadResult(
+            success: false,
+            error: 'Not enough free space for this download',
+          );
+        }
+      }
+
       int receivedBytes = 0;
       final sink = targetFile.openWrite();
 

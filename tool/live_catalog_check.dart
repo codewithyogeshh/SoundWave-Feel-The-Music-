@@ -1,3 +1,11 @@
+// Manual check, deliberately outside `test/`: it calls the live JioSaavn API and
+// the CDN, so it needs network access and breaks whenever the upstream catalog
+// changes. It used to live in test/ with a name that did not end in _test.dart,
+// so `flutter test` and CI silently skipped it. Run it by hand after touching
+// the catalog parser:
+//
+//   flutter test tool/live_catalog_check.dart
+
 import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:dart_des/dart_des.dart';

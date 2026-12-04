@@ -143,6 +143,11 @@ class LibraryNotifier extends Notifier<LibraryState> {
       Future.microtask(() => repairOfflineDownloadArtworks());
     }
 
+    // Forget downloads whose audio file no longer exists on the device.
+    if (downloaded.isNotEmpty) {
+      Future.microtask(() => pruneMissingDownloads());
+    }
+
     return LibraryState(
       allSongs: _mergeAllSongs(downloaded, cachedSongs),
       localSongs: cachedSongs,
@@ -194,6 +199,53 @@ class LibraryNotifier extends Notifier<LibraryState> {
       allSongs: _mergeAllSongs(updatedDownloads, state.localSongs),
       playlists: updatedPlaylists,
     );
+  }
+
+  /// Drops downloads whose audio file is gone: app data cleared by a cleaner
+  /// utility, the user deleting /Music/SoundWave from a file manager, or an
+  /// Android backup that restored the settings but not the audio. Without this
+  /// the Downloads tab lists songs that cannot play and Storage Manager counts
+  /// bytes that are not on the disk any more.
+  Future<void> pruneMissingDownloads() async {
+    if (kIsWeb || _isDisposed) return;
+    final snapshot = List<SongModel>.from(state.downloadedSongs);
+    if (snapshot.isEmpty) return;
+
+    final missingIds = <String>[];
+    for (final song in snapshot) {
+      if (_isDisposed) return;
+      if (await _isLocalFileMissing(song.audioPath)) missingIds.add(song.id);
+    }
+    if (missingIds.isEmpty || _isDisposed) return;
+
+    // removeDownloadedSong also cleans the "My downloads" playlist and the
+    // merged library list, so the whole app forgets the dead entry together.
+    for (final id in missingIds) {
+      if (_isDisposed) return;
+      await removeDownloadedSong(id);
+    }
+  }
+
+  /// True only for a SoundWave-managed file path that no longer resolves.
+  /// MediaStore URIs, remote URLs and bundled assets are never pruned.
+  Future<bool> _isLocalFileMissing(String audioPath) async {
+    final path = audioPath.trim();
+    if (path.isEmpty) return true;
+    if (path.startsWith('content://') ||
+        path.startsWith('http://') ||
+        path.startsWith('https://') ||
+        path.startsWith('assets/') ||
+        path.startsWith('asset://')) {
+      return false;
+    }
+    final normalized = path.startsWith('file://')
+        ? (Uri.tryParse(path)?.toFilePath() ?? path.substring(7))
+        : path;
+    try {
+      return !await File(normalized).exists();
+    } catch (_) {
+      return false;
+    }
   }
 
   Future<void> addDownloadedSong(SongModel song) async {
