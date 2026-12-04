@@ -48,6 +48,9 @@ class LibraryStorageService {
   static const String _keyRepeatMode = 'sw_repeat_mode';
   static const String _keyLyricsCache = 'sw_lyrics_cache_v1';
   static const String _keyLyricsOffsets = 'sw_lyrics_offsets_v1';
+  static const String _keySkipCountsSongs = 'sw_skip_counts_songs';
+  static const String _keySkipCountsArtists = 'sw_skip_counts_artists';
+  static const String _keySkipCountsGenres = 'sw_skip_counts_genres';
 
   /// Enough lyrics for a long offline session without bloating preferences.
   static const int _lyricsCacheLimit = 150;
@@ -294,6 +297,54 @@ class LibraryStorageService {
     await _prefs.remove(_keyRecentlyPlayedSongs);
     await _prefs.remove(_keyRecentlyPlayed);
     await _prefs.remove(_keyRecentlyPlayedTimes);
+  }
+
+  // --- SKIP TRACKING (plays shorter than 30 seconds) ---
+  Map<String, int> getSkipCountsSongs() =>
+      _readSkipCounts(_keySkipCountsSongs);
+
+  Map<String, int> getSkipCountsArtists() =>
+      _readSkipCounts(_keySkipCountsArtists);
+
+  Map<String, int> getSkipCountsGenres() =>
+      _readSkipCounts(_keySkipCountsGenres);
+
+  Map<String, int> _readSkipCounts(String key) {
+    final raw = _prefs.getString(key);
+    if (raw == null || raw.isEmpty) return {};
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is Map) {
+        return decoded.map(
+          (k, v) => MapEntry(k.toString(), (v as num).toInt()),
+        );
+      }
+    } catch (_) {}
+    return {};
+  }
+
+  Future<void> incrementSkipCount({
+    required String songId,
+    required String artist,
+    required String genre,
+  }) async {
+    if (songId.isNotEmpty) {
+      await _incrementSkipCount(_keySkipCountsSongs, songId);
+    }
+    final artistKey = artist.split(',').first.split('&').first.trim().toLowerCase();
+    if (artistKey.isNotEmpty) {
+      await _incrementSkipCount(_keySkipCountsArtists, artistKey);
+    }
+    final genreKey = genre.trim().toLowerCase();
+    if (genreKey.isNotEmpty) {
+      await _incrementSkipCount(_keySkipCountsGenres, genreKey);
+    }
+  }
+
+  Future<void> _incrementSkipCount(String key, String id) async {
+    final counts = _readSkipCounts(key);
+    counts[id] = (counts[id] ?? 0) + 1;
+    await _prefs.setString(key, jsonEncode(counts));
   }
 
   // --- RECENT SEARCHES ---

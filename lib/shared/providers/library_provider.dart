@@ -25,6 +25,16 @@ class LibraryState {
 
   /// When each song was last played (epoch millis), used for day sections.
   final Map<String, int> recentlyPlayedTimes;
+
+  /// Skip counts (plays shorter than 30 seconds) keyed by song id.
+  final Map<String, int> skipCountsSongs;
+
+  /// Skip counts keyed by normalized artist.
+  final Map<String, int> skipCountsArtists;
+
+  /// Skip counts keyed by normalized genre.
+  final Map<String, int> skipCountsGenres;
+
   final bool isScanning;
   final bool isScanningVideos;
   final String? scanError;
@@ -39,6 +49,9 @@ class LibraryState {
     this.recentlyPlayedIds = const [],
     this.recentlyPlayedSongs = const [],
     this.recentlyPlayedTimes = const {},
+    this.skipCountsSongs = const {},
+    this.skipCountsArtists = const {},
+    this.skipCountsGenres = const {},
     this.isScanning = false,
     this.isScanningVideos = false,
     this.scanError,
@@ -61,6 +74,9 @@ class LibraryState {
     List<String>? recentlyPlayedIds,
     List<SongModel>? recentlyPlayedSongs,
     Map<String, int>? recentlyPlayedTimes,
+    Map<String, int>? skipCountsSongs,
+    Map<String, int>? skipCountsArtists,
+    Map<String, int>? skipCountsGenres,
     bool? isScanning,
     bool? isScanningVideos,
     String? scanError,
@@ -75,6 +91,9 @@ class LibraryState {
       recentlyPlayedIds: recentlyPlayedIds ?? this.recentlyPlayedIds,
       recentlyPlayedSongs: recentlyPlayedSongs ?? this.recentlyPlayedSongs,
       recentlyPlayedTimes: recentlyPlayedTimes ?? this.recentlyPlayedTimes,
+      skipCountsSongs: skipCountsSongs ?? this.skipCountsSongs,
+      skipCountsArtists: skipCountsArtists ?? this.skipCountsArtists,
+      skipCountsGenres: skipCountsGenres ?? this.skipCountsGenres,
       isScanning: isScanning ?? this.isScanning,
       isScanningVideos: isScanningVideos ?? this.isScanningVideos,
       scanError: scanError,
@@ -152,6 +171,9 @@ class LibraryNotifier extends Notifier<LibraryState> {
       recentlyPlayedIds: _storage.getRecentlyPlayedIds(),
       recentlyPlayedSongs: _storage.getRecentlyPlayedSongs(),
       recentlyPlayedTimes: _storage.getRecentlyPlayedTimes(),
+      skipCountsSongs: _storage.getSkipCountsSongs(),
+      skipCountsArtists: _storage.getSkipCountsArtists(),
+      skipCountsGenres: _storage.getSkipCountsGenres(),
     );
   }
 
@@ -315,6 +337,22 @@ class LibraryNotifier extends Notifier<LibraryState> {
       recentlyPlayedIds: _storage.getRecentlyPlayedIds(),
       recentlyPlayedSongs: _storage.getRecentlyPlayedSongs(),
       recentlyPlayedTimes: _storage.getRecentlyPlayedTimes(),
+    );
+  }
+
+  /// Records a skip for a play that lasted less than 30 seconds, so
+  /// recommendation weights can be tuned from real behaviour.
+  Future<void> recordSkip(SongModel song) async {
+    if (song.id.isEmpty) return;
+    await _storage.incrementSkipCount(
+      songId: song.id,
+      artist: song.artist,
+      genre: song.genre,
+    );
+    state = state.copyWith(
+      skipCountsSongs: _storage.getSkipCountsSongs(),
+      skipCountsArtists: _storage.getSkipCountsArtists(),
+      skipCountsGenres: _storage.getSkipCountsGenres(),
     );
   }
 

@@ -27,6 +27,9 @@ class RecommendationService {
     required List<SongModel> candidates,
     required List<SongModel> history,
     int limit = 12,
+    Map<String, int> skipCountsSongs = const {},
+    Map<String, int> skipCountsArtists = const {},
+    Map<String, int> skipCountsGenres = const {},
   }) {
     final profile = TasteProfile.fromSongs(history);
     final recentIds = history.take(20).map((s) => s.id).toSet();
@@ -68,6 +71,17 @@ class RecommendationService {
 
       // Stronger recency penalty to avoid immediate repeats that drive skips.
       if (recentIds.contains(candidate.id)) score -= 10.0;
+
+      // Penalise tracks/artists/genres the user frequently skips (plays under
+      // 30 seconds). Counts are stored per song/artist/genre.
+      final songSkips = skipCountsSongs[candidate.id] ?? 0;
+      final artistSkips =
+          skipCountsArtists[QueueVariety.artistKey(candidate.artist)] ?? 0;
+      final genreSkips =
+          skipCountsGenres[candidate.genre.toLowerCase()] ?? 0;
+      final skipPenalty = (songSkips * 2.0 + artistSkips * 1.0 + genreSkips * 0.5)
+          .clamp(0.0, 12.0);
+      score -= skipPenalty;
 
       scored.add(_ScoredSong(candidate, score));
     }

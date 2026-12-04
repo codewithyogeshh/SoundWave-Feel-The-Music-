@@ -228,6 +228,8 @@ class PlayerNotifier extends Notifier<PlayerState> {
         _awaitingTrackConfirmation = false;
         _expectedSongDuringPending = null;
       }
+      final previousSong = state.currentSong;
+      final previousPosition = state.position;
       final idx = state.queue.indexWhere((s) => s.id == item.id);
       if (idx >= 0) {
         final handlerSong = _handler.currentSong;
@@ -242,6 +244,7 @@ class PlayerNotifier extends Notifier<PlayerState> {
               : updatedSong.duration,
         );
         _recordHistory(updatedSong);
+        _recordSkipIfNeeded(previousSong, previousPosition, updatedSong.id);
       } else if (state.queue.isNotEmpty &&
           _handler.currentIndex >= 0 &&
           _handler.currentIndex < state.queue.length) {
@@ -255,6 +258,7 @@ class PlayerNotifier extends Notifier<PlayerState> {
               : fallback.duration,
         );
         _recordHistory(fallback);
+        _recordSkipIfNeeded(previousSong, previousPosition, fallback.id);
       }
     });
   }
@@ -285,6 +289,25 @@ class PlayerNotifier extends Notifier<PlayerState> {
         ref
             .read(libraryProvider.notifier)
             .recordPlayed(song)
+            .catchError((Object _) {}),
+      );
+    } catch (_) {
+      // Allows isolated tests without libraryProvider overrides.
+    }
+  }
+
+  void _recordSkipIfNeeded(
+    SongModel? previous,
+    Duration previousPosition,
+    String newId,
+  ) {
+    if (previous == null || previous.id.isEmpty || previous.id == newId) return;
+    if (previousPosition >= const Duration(seconds: 30)) return;
+    try {
+      unawaited(
+        ref
+            .read(libraryProvider.notifier)
+            .recordSkip(previous)
             .catchError((Object _) {}),
       );
     } catch (_) {
@@ -425,11 +448,17 @@ class PlayerNotifier extends Notifier<PlayerState> {
     List<SongModel> localSongs = const [];
     List<SongModel> downloadedSongs = const [];
     List<SongModel> history = const [];
+    Map<String, int> skipSongs = const {};
+    Map<String, int> skipArtists = const {};
+    Map<String, int> skipGenres = const {};
     try {
       final library = ref.read(libraryProvider);
       localSongs = library.localSongs;
       downloadedSongs = library.downloadedSongs;
       history = library.recentlyPlayedSongs;
+      skipSongs = library.skipCountsSongs;
+      skipArtists = library.skipCountsArtists;
+      skipGenres = library.skipCountsGenres;
     } catch (_) {
       // Allows isolated tests without libraryProvider overrides.
     }
@@ -458,6 +487,9 @@ class PlayerNotifier extends Notifier<PlayerState> {
       candidates: unique.values.toList(),
       history: history,
       limit: 24,
+      skipCountsSongs: skipSongs,
+      skipCountsArtists: skipArtists,
+      skipCountsGenres: skipGenres,
     );
 
     final existing = state.queue;
