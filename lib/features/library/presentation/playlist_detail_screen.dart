@@ -33,6 +33,7 @@ class PlaylistDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final libState = ref.watch(libraryProvider);
     final activeTheme = ref.watch(themeProvider);
+    final downloadState = ref.watch(downloadProvider);
     final playlist = libState.playlists.where((p) => p.id == playlistId).firstOrNull;
 
     if (playlist == null) {
@@ -217,6 +218,17 @@ class PlaylistDetailScreen extends ConsumerWidget {
                     const SizedBox(height: 24),
                   ],
                 ),
+              ),
+            ),
+
+            // Per-song download progress for this playlist.
+            SliverToBoxAdapter(
+              child: _buildDownloadProgress(
+                context,
+                ref,
+                playlist,
+                activeTheme,
+                downloadState,
               ),
             ),
 
@@ -676,6 +688,152 @@ class PlaylistDetailScreen extends ConsumerWidget {
                   color: activeTheme.onPrimaryGradient,
                 ),
               ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDownloadProgress(
+    BuildContext context,
+    WidgetRef ref,
+    PlaylistModel playlist,
+    AppThemeType activeTheme,
+    DownloadState downloadState,
+  ) {
+    final relevant = playlist.songs.where((song) {
+      return downloadState.progressMap.containsKey(song.id) ||
+          downloadState.failedDownloads.containsKey(song.id) ||
+          downloadState.isDownloading(song.id);
+    }).toList();
+    if (relevant.isEmpty) return const SizedBox.shrink();
+
+    final destination = ref.read(downloadDestinationProvider);
+    final failedInPlaylist = relevant
+        .where((s) => downloadState.failedDownloads.containsKey(s.id))
+        .toList();
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: AppColors.glassWhite.withValues(alpha: 0.06),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: activeTheme.highlightColor.withValues(alpha: 0.18),
+          ),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Text(
+                  'Download progress',
+                  style: AppTextStyles.songTitle.copyWith(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white,
+                  ),
+                ),
+                const Spacer(),
+                if (failedInPlaylist.isNotEmpty)
+                  TextButton(
+                    onPressed: () {
+                      for (final song in failedInPlaylist) {
+                        unawaited(
+                          ref
+                              .read(downloadProvider.notifier)
+                              .downloadSong(song, destination: destination),
+                        );
+                      }
+                    },
+                    child: const Text('Retry failed'),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            for (final song in relevant) ...[
+              Padding(
+                padding: const EdgeInsets.only(bottom: 10),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            song.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTextStyles.songTitle.copyWith(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        if (downloadState.failedDownloads.containsKey(song.id))
+                          TextButton(
+                            style: TextButton.styleFrom(
+                              padding: EdgeInsets.zero,
+                              minimumSize: const Size(48, 28),
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            ),
+                            onPressed: () {
+                              unawaited(
+                                ref
+                                    .read(downloadProvider.notifier)
+                                    .downloadSong(song, destination: destination),
+                              );
+                            },
+                            child: const Text('Retry'),
+                          )
+                        else if (downloadState.isDownloading(song.id))
+                          Text(
+                            '${(downloadState.getProgress(song.id) * 100).round()}%',
+                            style: AppTextStyles.subtitle.copyWith(
+                              fontSize: 11,
+                              color: activeTheme.primaryAccent,
+                            ),
+                          )
+                        else if (downloadState.getProgress(song.id) >= 1.0)
+                          const Icon(
+                            Icons.check_circle_rounded,
+                            color: Colors.greenAccent,
+                            size: 18,
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    if (downloadState.isDownloading(song.id) ||
+                        downloadState.getProgress(song.id) > 0)
+                      LinearProgressIndicator(
+                        value: downloadState.getProgress(song.id) > 0
+                            ? downloadState.getProgress(song.id)
+                            : null,
+                        minHeight: 4,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                    if (downloadState.failedDownloads.containsKey(song.id))
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: Text(
+                          downloadState.failedDownloads[song.id] ?? 'Download failed',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTextStyles.subtitle.copyWith(
+                            fontSize: 10.5,
+                            color: Colors.redAccent,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ],
           ],
         ),
       ),
