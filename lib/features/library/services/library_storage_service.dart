@@ -56,6 +56,14 @@ class LibraryStorageService {
 
   SharedPreferences get prefs => _prefs;
 
+  /// Decoded song lists, kept in memory because these getters sit on hot paths:
+  /// a library rebuild, a search keystroke and the download queue each asked
+  /// for them, and every call used to re-parse the whole JSON payload on the
+  /// UI isolate. Callers always get a copy, so the cache cannot be mutated from
+  /// outside and a stale list is never handed out after a write.
+  List<SongModel>? _localSongsCache;
+  List<SongModel>? _downloadedSongsCache;
+
   LibraryStorageService(this._prefs);
 
   static Future<LibraryStorageService> create() async {
@@ -65,10 +73,18 @@ class LibraryStorageService {
 
   // --- DOWNLOADED SONGS PERSISTENCE ---
   List<SongModel> getDownloadedSongs() {
+    final cached = _downloadedSongsCache;
+    if (cached != null) return List<SongModel>.from(cached);
+
     final raw = _prefs.getStringList(_keyDownloadedSongs);
-    if (raw == null || raw.isEmpty) return [];
+    if (raw == null || raw.isEmpty) {
+      _downloadedSongsCache = const <SongModel>[];
+      return [];
+    }
     try {
-      return raw.map((str) => SongModel.fromJson(str)).toList();
+      final parsed = raw.map((str) => SongModel.fromJson(str)).toList();
+      _downloadedSongsCache = parsed;
+      return List<SongModel>.from(parsed);
     } catch (_) {
       return [];
     }
@@ -78,6 +94,7 @@ class LibraryStorageService {
     final current = getDownloadedSongs();
     current.removeWhere((s) => s.id == song.id);
     current.insert(0, song);
+    _downloadedSongsCache = current;
     final raw = current.map((s) => s.toJson()).toList();
     await _prefs.setStringList(_keyDownloadedSongs, raw);
   }
@@ -85,6 +102,7 @@ class LibraryStorageService {
   Future<void> removeDownloadedSong(String songId) async {
     final current = getDownloadedSongs();
     current.removeWhere((s) => s.id == songId);
+    _downloadedSongsCache = current;
     final raw = current.map((s) => s.toJson()).toList();
     await _prefs.setStringList(_keyDownloadedSongs, raw);
   }
@@ -96,16 +114,25 @@ class LibraryStorageService {
 
   // --- LOCAL SONGS PERSISTENCE ---
   List<SongModel> getLocalSongs() {
+    final cached = _localSongsCache;
+    if (cached != null) return List<SongModel>.from(cached);
+
     final raw = _prefs.getStringList(_keyLocalSongs);
-    if (raw == null || raw.isEmpty) return [];
+    if (raw == null || raw.isEmpty) {
+      _localSongsCache = const <SongModel>[];
+      return [];
+    }
     try {
-      return raw.map((str) => SongModel.fromJson(str)).toList();
+      final parsed = raw.map((str) => SongModel.fromJson(str)).toList();
+      _localSongsCache = parsed;
+      return List<SongModel>.from(parsed);
     } catch (_) {
       return [];
     }
   }
 
   Future<void> saveLocalSongs(List<SongModel> songs) async {
+    _localSongsCache = List<SongModel>.unmodifiable(songs);
     final raw = songs.map((s) => s.toJson()).toList();
     await _prefs.setStringList(_keyLocalSongs, raw);
   }

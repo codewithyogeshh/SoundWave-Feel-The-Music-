@@ -79,11 +79,33 @@ class SearchState {
   }
 }
 
+/// One library track with the fields search compares already lowercased, so a
+/// keystroke matches strings instead of lowercasing four fields of every track
+/// in the library on the UI isolate.
+class _SearchRow {
+  _SearchRow(this.song)
+      : title = song.title.toLowerCase(),
+        artist = song.artist.toLowerCase(),
+        album = song.album.toLowerCase(),
+        genre = song.genre.toLowerCase();
+
+  final SongModel song;
+  final String title;
+  final String artist;
+  final String album;
+  final String genre;
+}
+
 class SearchNotifier extends Notifier<SearchState> {
   LibraryStorageService get _storage => ref.read(storageServiceProvider);
   List<SongModel> get _allSongs => ref.read(libraryProvider).allSongs;
   Timer? _debounceTimer;
   bool _isDisposed = false;
+
+  /// The list the current index was built from, compared by identity: the
+  /// library provider hands out a new list whenever it really changes.
+  List<SongModel>? _indexedSongs;
+  List<_SearchRow> _index = const [];
 
   @override
   SearchState build() {
@@ -157,6 +179,15 @@ class SearchNotifier extends Notifier<SearchState> {
     }
   }
 
+  List<_SearchRow> get _searchIndex {
+    final songs = _allSongs;
+    if (!identical(songs, _indexedSongs)) {
+      _indexedSongs = songs;
+      _index = [for (final song in songs) _SearchRow(song)];
+    }
+    return _index;
+  }
+
   void _performLocalSearch(String query) {
     final trimmed = query.trim().toLowerCase();
     if (trimmed.isEmpty) {
@@ -168,38 +199,41 @@ class SearchNotifier extends Notifier<SearchState> {
       return;
     }
 
+    final index = _searchIndex;
+
     final suggestions = <String>{};
-    for (final song in _allSongs) {
-      if (song.title.toLowerCase().contains(trimmed)) {
-        suggestions.add(song.title);
-      }
-      if (song.artist.toLowerCase().contains(trimmed)) {
-        suggestions.add(song.artist);
-      }
+    for (final row in index) {
+      if (row.title.contains(trimmed)) suggestions.add(row.song.title);
+      if (row.artist.contains(trimmed)) suggestions.add(row.song.artist);
     }
 
-    final filtered = _allSongs.where((song) {
-      final matchesQuery = song.title.toLowerCase().contains(trimmed) ||
-          song.artist.toLowerCase().contains(trimmed) ||
-          song.album.toLowerCase().contains(trimmed) ||
-          song.genre.toLowerCase().contains(trimmed);
+    final filtered = <SongModel>[];
+    for (final row in index) {
+      final matchesQuery = row.title.contains(trimmed) ||
+          row.artist.contains(trimmed) ||
+          row.album.contains(trimmed) ||
+          row.genre.contains(trimmed);
 
-      if (!matchesQuery) return false;
+      if (!matchesQuery) continue;
 
       switch (state.filter) {
         case SearchFilter.all:
         case SearchFilter.songs:
-          return true;
+          filtered.add(row.song);
+          break;
         case SearchFilter.online:
-          return false; // Online only tab hides local songs
+          break; // Online only tab hides local songs
         case SearchFilter.artists:
-          return song.artist.toLowerCase().contains(trimmed);
+          if (row.artist.contains(trimmed)) filtered.add(row.song);
+          break;
         case SearchFilter.albums:
-          return song.album.toLowerCase().contains(trimmed);
+          if (row.album.contains(trimmed)) filtered.add(row.song);
+          break;
         case SearchFilter.localOnly:
-          return song.isLocal;
+          if (row.song.isLocal) filtered.add(row.song);
+          break;
       }
-    }).toList();
+    }
 
     state = state.copyWith(
       query: query,

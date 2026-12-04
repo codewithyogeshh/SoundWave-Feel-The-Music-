@@ -42,6 +42,21 @@ class OnlineMusicService {
   /// return empty so the UI falls back to local/downloaded audio only.
   static bool offlineMode = false;
 
+  /// Trending is assembled from four playlist requests, and both Home and
+  /// Search ask for it, so the assembled list is kept briefly instead of being
+  /// re-downloaded every time a screen is built.
+  static List<SongModel>? _trendingCache;
+  static DateTime? _trendingCachedAt;
+  static const Duration _trendingCacheTtl = Duration(minutes: 5);
+
+  /// Drops the cached trending list. Tests that stub the network call this so
+  /// a list cached by an earlier case cannot leak into the next one.
+  @visibleForTesting
+  static void clearCaches() {
+    _trendingCache = null;
+    _trendingCachedAt = null;
+  }
+
   /// CDN suffix for one track, honouring [highQualityStreams] and whether
   /// JioSaavn publishes a 320 kbps master for it.
   static String _streamQualityFor(bool has320) =>
@@ -308,6 +323,15 @@ class OnlineMusicService {
   /// on Instagram right now instead of one stale search result.
   static Future<List<SongModel>> getTrendingSongs({int limit = 60}) async {
     if (offlineMode) return const <SongModel>[];
+
+    final cached = _trendingCache;
+    final cachedAt = _trendingCachedAt;
+    if (cached != null &&
+        cachedAt != null &&
+        DateTime.now().difference(cachedAt) < _trendingCacheTtl) {
+      return cached.take(limit).toList();
+    }
+
     final lists = await Future.wait(
       trendingPlaylistIds.map((id) async {
         final songs = await getPlaylistSongs(id);
@@ -336,7 +360,11 @@ class OnlineMusicService {
       round++;
     }
 
-    if (mixed.isNotEmpty) return mixed;
+    if (mixed.isNotEmpty) {
+      _trendingCache = List<SongModel>.unmodifiable(mixed);
+      _trendingCachedAt = DateTime.now();
+      return mixed;
+    }
 
     // Offline or the playlists are unreachable: fall back to search.
     final trendingList = await searchSongs('top hindi hits');
