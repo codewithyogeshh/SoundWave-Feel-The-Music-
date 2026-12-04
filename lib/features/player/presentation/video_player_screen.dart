@@ -108,7 +108,8 @@ class _VideoPlayerScreenState extends State<VideoPlayerScreen> {
                     Slider(
                       value: _controller.value.position.inMilliseconds
                           .toDouble()
-                          .clamp(0.0, _maxMs()),
+                          .clamp(0.0, _maxMs())
+                          .toDouble(),
                       max: _maxMs(),
                       onChanged: (v) {
                         _controller.seekTo(Duration(milliseconds: v.toInt()));
