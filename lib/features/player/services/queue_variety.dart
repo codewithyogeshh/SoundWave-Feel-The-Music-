@@ -191,9 +191,9 @@ class QueueVariety {
       if (sameFamily(candidate, seed)) continue;
       if (picked.any((p) => sameFamily(p, candidate))) continue;
 
-      final artistKey = artistKey(candidate.artist);
-      if (artistKey.isNotEmpty &&
-          picked.where((p) => artistKey(p.artist) == artistKey).length >= 3) {
+      final key = QueueVariety.artistKey(candidate.artist);
+      if (key.isNotEmpty &&
+          picked.where((p) => QueueVariety.artistKey(p.artist) == key).length >= 3) {
         continue;
       }
 

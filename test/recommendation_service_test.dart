@@ -43,5 +43,3 @@ void main() {
     expect(ranked.first.id, 'fresh');
   });
 }
-EOF
-echo done

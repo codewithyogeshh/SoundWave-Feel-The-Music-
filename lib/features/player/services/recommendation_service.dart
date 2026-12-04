@@ -136,5 +136,3 @@ class _ScoredSong {
 
   _ScoredSong(this.song, this.score);
 }
-EOF
-echo done
