@@ -22,7 +22,6 @@ import 'package:soundwave/features/online/presentation/downloads_screen.dart';
 import 'package:soundwave/features/player/models/song_model.dart';
 import 'package:soundwave/features/player/presentation/youtube_player_screen.dart';
 import 'package:soundwave/features/player/presentation/video_player_screen.dart';
-import 'package:soundwave/features/player/models/video_item.dart';
 import 'package:soundwave/features/online/services/youtube_search_service.dart';
 import 'package:soundwave/shared/providers/library_provider.dart';
 import 'package:soundwave/shared/providers/player_provider.dart';
