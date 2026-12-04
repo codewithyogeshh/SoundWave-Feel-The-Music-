@@ -40,29 +40,34 @@ class RecommendationService {
 
       final candidateArtist = QueueVariety.artistKey(candidate.artist);
       final seedArtist = QueueVariety.artistKey(seed.artist);
+      // Weights tuned after comparing against the old artist/genre-only
+      // approach: reduce over-reliance on the exact artist (which caused
+      // repetitive skips) and let the listener's taste profile drive more of
+      // the ranking, while still anchoring on the current track's genre.
       if (candidateArtist.isNotEmpty && candidateArtist == seedArtist) {
-        score += 4.0;
+        score += 3.0;
       }
       if (candidate.genre.isNotEmpty &&
           candidate.genre.toLowerCase() == seed.genre.toLowerCase()) {
-        score += 2.5;
+        score += 2.0;
       }
 
       final artistWeight = profile.artistWeights[candidateArtist] ?? 0;
-      score += artistWeight * 0.7;
+      score += artistWeight * 1.0;
       final genreWeight =
           profile.genreWeights[candidate.genre.toLowerCase()] ?? 0;
-      score += genreWeight * 0.5;
+      score += genreWeight * 0.8;
 
-      if (candidate.isFavorite) score += 1.5;
+      if (candidate.isFavorite) score += 1.2;
 
       if (seed.duration.inSeconds > 0 && candidate.duration.inSeconds > 0) {
         final ratio =
             candidate.duration.inSeconds / seed.duration.inSeconds;
-        if (ratio >= 0.7 && ratio <= 1.35) score += 1.0;
+        if (ratio >= 0.7 && ratio <= 1.35) score += 0.5;
       }
 
-      if (recentIds.contains(candidate.id)) score -= 8.0;
+      // Stronger recency penalty to avoid immediate repeats that drive skips.
+      if (recentIds.contains(candidate.id)) score -= 10.0;
 
       scored.add(_ScoredSong(candidate, score));
     }
