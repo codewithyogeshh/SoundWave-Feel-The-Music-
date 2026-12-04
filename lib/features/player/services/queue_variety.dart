@@ -11,6 +11,9 @@ import 'package:soundwave/features/player/models/song_model.dart';
 class QueueVariety {
   QueueVariety._();
 
+  static final Map<String, _SimilarCacheEntry> _similarCache = {};
+  static const Duration _similarCacheTtl = Duration(minutes: 5);
+
   /// Words that describe a *version* of a song, not the song itself.
   static const Set<String> _noiseWords = {
     'jhankar',
@@ -147,6 +150,13 @@ class QueueVariety {
     SongModel seed, {
     int limit = 12,
   }) async {
+    final cacheKey = '${seed.id}::$limit';
+    final cached = _similarCache[cacheKey];
+    if (cached != null &&
+        DateTime.now().difference(cached.time) < _similarCacheTtl) {
+      return List<SongModel>.from(cached.songs);
+    }
+
     final candidates = <SongModel>[];
 
     if (!seed.isUnknownArtist) {
@@ -181,9 +191,9 @@ class QueueVariety {
       if (sameFamily(candidate, seed)) continue;
       if (picked.any((p) => sameFamily(p, candidate))) continue;
 
-      final artistKey = _artistKey(candidate.artist);
+      final artistKey = artistKey(candidate.artist);
       if (artistKey.isNotEmpty &&
-          picked.where((p) => _artistKey(p.artist) == artistKey).length >= 3) {
+          picked.where((p) => artistKey(p.artist) == artistKey).length >= 3) {
         continue;
       }
 
@@ -191,10 +201,25 @@ class QueueVariety {
       usedIds.add(candidate.id);
     }
 
+    _similarCache[cacheKey] = _SimilarCacheEntry(
+      DateTime.now(),
+      List<SongModel>.from(picked),
+    );
+    if (_similarCache.length > 24) {
+      _similarCache.remove(_similarCache.keys.first);
+    }
     return picked;
   }
 
-  static String _artistKey(String artist) {
+  /// Public accessor so recommendation code can reuse the same artist key.
+  static String artistKey(String artist) {
     return artist.split(',').first.split('&').first.trim().toLowerCase();
   }
+}
+
+class _SimilarCacheEntry {
+  final DateTime time;
+  final List<SongModel> songs;
+
+  _SimilarCacheEntry(this.time, this.songs);
 }

@@ -9,6 +9,7 @@ import 'package:soundwave/features/online/services/online_music_service.dart';
 import 'package:soundwave/features/player/models/song_model.dart';
 import 'package:soundwave/features/player/services/audio_handler.dart';
 import 'package:soundwave/features/player/services/queue_variety.dart';
+import 'package:soundwave/features/player/services/recommendation_service.dart';
 import 'package:soundwave/shared/providers/library_provider.dart';
 
 final audioHandlerProvider = Provider<SoundWaveAudioHandler>((ref) {
@@ -417,16 +418,59 @@ class PlayerNotifier extends Notifier<PlayerState> {
   /// genre or mood) to the end of the queue, skipping anything already queued
   /// or another version of the same song.
   Future<void> _topUpQueueWithSimilar(SongModel seed, int requestId) async {
-    final similar = await QueueVariety.similarVibeSongs(seed);
+    // Build a richer candidate pool than the previous single source: the
+    // user's own library, downloaded tracks and online vibe matches. This
+    // keeps autoplay working offline and makes recommendations reflect the
+    // listener's actual taste, not just the current artist.
+    List<SongModel> localSongs = const [];
+    List<SongModel> downloadedSongs = const [];
+    List<SongModel> history = const [];
+    try {
+      final library = ref.read(libraryProvider);
+      localSongs = library.localSongs;
+      downloadedSongs = library.downloadedSongs;
+      history = library.recentlyPlayedSongs;
+    } catch (_) {
+      // Allows isolated tests without libraryProvider overrides.
+    }
+
+    final librarySongs = <SongModel>[...localSongs, ...downloadedSongs];
+
+    final pool = <SongModel>[];
+    pool.addAll(librarySongs);
+
+    try {
+      pool.addAll(await QueueVariety.similarVibeSongs(seed));
+    } catch (_) {
+      // Offline or network failure: keep going with the local pool.
+    }
+
     if (_isDisposed || requestId != _playRequestId) return;
+
+    final unique = <String, SongModel>{};
+    for (final song in pool) {
+      if (song.id.isEmpty) continue;
+      unique[song.id] = song;
+    }
+
+    final ranked = RecommendationService.recommendNext(
+      seed: seed,
+      candidates: unique.values.toList(),
+      history: history,
+      limit: 24,
+    );
 
     final existing = state.queue;
     final additions = <SongModel>[];
-    for (final candidate in similar) {
+    for (final candidate in ranked) {
       if (additions.length >= 12) break;
       if (existing.any((s) => s.id == candidate.id)) continue;
-      if (existing.any((s) => QueueVariety.sameFamily(s, candidate))) continue;
-      if (additions.any((s) => QueueVariety.sameFamily(s, candidate))) continue;
+      if (existing.any((s) => QueueVariety.sameFamily(s, candidate))) {
+        continue;
+      }
+      if (additions.any((s) => QueueVariety.sameFamily(s, candidate))) {
+        continue;
+      }
       final currentId = state.currentSong?.id;
       if (currentId != null && candidate.id == currentId) continue;
       additions.add(candidate);
