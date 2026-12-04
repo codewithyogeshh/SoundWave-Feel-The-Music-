@@ -9,6 +9,7 @@ import 'package:soundwave/features/online/services/online_music_service.dart';
 import 'package:soundwave/features/player/models/song_model.dart';
 import 'package:soundwave/features/player/services/audio_handler.dart';
 import 'package:soundwave/features/player/services/queue_variety.dart';
+import 'package:soundwave/features/player/services/recommendation_service.dart';
 import 'package:soundwave/shared/providers/library_provider.dart';
 
 final audioHandlerProvider = Provider<SoundWaveAudioHandler>((ref) {
@@ -28,6 +29,10 @@ class PlayerState {
   final double playbackSpeed;
   final double volume;
 
+  /// Why the songs queued after the current one were picked, e.g. "More from
+  /// Arijit Singh". Null until the queue has been topped up automatically.
+  final String? upNextReason;
+
   const PlayerState({
     this.currentSong,
     this.isPlaying = false,
@@ -40,6 +45,7 @@ class PlayerState {
     this.repeatMode = AudioServiceRepeatMode.none,
     this.playbackSpeed = 1.0,
     this.volume = 1.0,
+    this.upNextReason,
   });
 
   PlayerState copyWith({
@@ -54,6 +60,7 @@ class PlayerState {
     AudioServiceRepeatMode? repeatMode,
     double? playbackSpeed,
     double? volume,
+    String? upNextReason,
   }) {
     return PlayerState(
       currentSong: currentSong ?? this.currentSong,
@@ -67,6 +74,7 @@ class PlayerState {
       repeatMode: repeatMode ?? this.repeatMode,
       playbackSpeed: playbackSpeed ?? this.playbackSpeed,
       volume: volume ?? this.volume,
+      upNextReason: upNextReason ?? this.upNextReason,
     );
   }
 }
@@ -99,6 +107,11 @@ class PlayerNotifier extends Notifier<PlayerState> {
   // Queue auto-continue: remembers which song already got more tracks added.
   String? _continuedForSongId;
   bool _continuingQueue = false;
+
+  /// Top the queue up while this many tracks are still waiting, so the next
+  /// song is already in the engine instead of being fetched when the current
+  /// one ends.
+  static const int _prefetchThreshold = 2;
 
   // While a local queue/track mutation is awaiting confirmation from the audio
   // engine, stale playback events (e.g. an older queueIndex still in flight from
@@ -416,20 +429,38 @@ class PlayerNotifier extends Notifier<PlayerState> {
   /// Adds a handful of songs that match the current track's vibe (same artist,
   /// genre or mood) to the end of the queue, skipping anything already queued
   /// or another version of the same song.
+  /// Adds the songs that should play after [seed]. The device is the primary
+  /// source (downloads, scanned library, favourites, history) so this still
+  /// works offline; the online "similar vibe" list is folded in for discovery.
   Future<void> _topUpQueueWithSimilar(SongModel seed, int requestId) async {
-    final similar = await QueueVariety.similarVibeSongs(seed);
+    final online = await QueueVariety.similarVibeSongs(seed, limit: 20);
+    if (_isDisposed || requestId != _playRequestId) return;
+
+    final library = ref.read(libraryProvider);
+    final suggestions = RecommendationService.instance.suggest(
+      seed: seed,
+      candidates: [...library.downloadedSongs, ...library.allSongs],
+      onlineCandidates: online,
+      history: library.recentlyPlayedSongs,
+      favouriteIds: library.favoriteIds,
+      queued: state.queue,
+      limit: 12,
+    );
     if (_isDisposed || requestId != _playRequestId) return;
 
     final existing = state.queue;
     final additions = <SongModel>[];
-    for (final candidate in similar) {
+    String? reason;
+    for (final suggestion in suggestions) {
       if (additions.length >= 12) break;
+      final candidate = suggestion.song;
       if (existing.any((s) => s.id == candidate.id)) continue;
       if (existing.any((s) => QueueVariety.sameFamily(s, candidate))) continue;
       if (additions.any((s) => QueueVariety.sameFamily(s, candidate))) continue;
       final currentId = state.currentSong?.id;
       if (currentId != null && candidate.id == currentId) continue;
       additions.add(candidate);
+      reason ??= suggestion.reason;
     }
     if (additions.isEmpty) return;
 
@@ -440,7 +471,11 @@ class PlayerNotifier extends Notifier<PlayerState> {
         : newQueue.indexWhere((s) => s.id == currentSong.id);
     final safeIndex = newIndex < 0 ? state.currentIndex : newIndex;
 
-    state = state.copyWith(queue: newQueue, currentIndex: safeIndex);
+    state = state.copyWith(
+      queue: newQueue,
+      currentIndex: safeIndex,
+      upNextReason: reason,
+    );
     _beginTrackConfirmation(currentSong);
     await _handler.updateSongQueue(newQueue, newIndex: safeIndex);
   }
@@ -593,13 +628,15 @@ class PlayerNotifier extends Notifier<PlayerState> {
     }
   }
 
-  /// When the last queued song starts, add songs with the same vibe so the
-  /// music does not suddenly stop at the end of a short queue.
+  /// Keeps the queue from running dry: once only a couple of tracks are left,
+  /// more are picked and added, so playback continues without a fetch gap at
+  /// the end of the current song.
   Future<void> _continueQueueIfNeeded() async {
     final current = state.currentSong;
     if (current == null || _isDisposed) return;
     if (state.repeatMode != AudioServiceRepeatMode.none) return;
-    if (state.currentIndex < state.queue.length - 1) return;
+    final remaining = state.queue.length - 1 - state.currentIndex;
+    if (remaining > _prefetchThreshold) return;
     if (_continuedForSongId == current.id || _continuingQueue) return;
 
     _continuingQueue = true;

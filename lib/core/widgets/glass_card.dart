@@ -126,12 +126,16 @@ class _GlassCardState extends State<GlassCard>
     final Widget cardBody = widget.blur > 0
         ? ClipRRect(
             borderRadius: BorderRadius.circular(widget.borderRadius),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(
-                sigmaX: widget.blur,
-                sigmaY: widget.blur,
+            // The blur is a GPU pass; its own layer stops content scrolling
+            // behind the card from forcing a re-blur on every frame.
+            child: RepaintBoundary(
+              child: BackdropFilter(
+                filter: ImageFilter.blur(
+                  sigmaX: widget.blur,
+                  sigmaY: widget.blur,
+                ),
+                child: container,
               ),
-              child: container,
             ),
           )
         : ClipRRect(

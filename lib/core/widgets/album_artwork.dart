@@ -55,7 +55,14 @@ class AlbumArtwork extends StatelessWidget {
   Widget build(BuildContext context) {
     final effectiveGlowColor = glowColor ?? AppColors.purple;
 
-    Widget imageContent = _buildImageSource();
+    // Decode the cover at the size it is actually drawn. Without this a 48 px
+    // row thumbnail kept a full 500x500 bitmap in memory, which is what makes a
+    // long library list stutter on a low-end phone.
+    final decodeWidth = (size * (MediaQuery.maybeDevicePixelRatioOf(context) ?? 1.0))
+        .round()
+        .clamp(64, 720);
+    Widget imageContent =
+        RepaintBoundary(child: _buildImageSource(decodeWidth));
 
     return Container(
       width: size,
@@ -112,7 +119,7 @@ class AlbumArtwork extends StatelessWidget {
     );
   }
 
-  Widget _buildImageSource() {
+  Widget _buildImageSource(int decodeWidth) {
     final placeholder = _buildPlaceholder();
 
     // 1. Offline/downloaded local cover banner file (works completely offline)
@@ -125,18 +132,19 @@ class AlbumArtwork extends StatelessWidget {
           key: ValueKey('file_art_$localFilePath'),
           width: size,
           height: size,
+          cacheWidth: decodeWidth,
           fit: BoxFit.cover,
           gaplessPlayback: true,
           errorBuilder: (context, error, stackTrace) =>
-              _buildSecondarySource(placeholder),
+              _buildSecondarySource(placeholder, decodeWidth),
         );
       }
     }
 
-    return _buildSecondarySource(placeholder);
+    return _buildSecondarySource(placeholder, decodeWidth);
   }
 
-  Widget _buildSecondarySource(Widget placeholder) {
+  Widget _buildSecondarySource(Widget placeholder, int decodeWidth) {
     // 2. Android local MediaStore audio artwork if available
     if (!kIsWeb && defaultTargetPlatform == TargetPlatform.android) {
       if (songId != null || albumId != null) {
@@ -158,6 +166,8 @@ class AlbumArtwork extends StatelessWidget {
       return CachedNetworkImage(
         imageUrl: artworkUrl!,
         fit: BoxFit.cover,
+        memCacheWidth: decodeWidth,
+        memCacheHeight: decodeWidth,
         placeholder: (context, url) => _buildPlaceholder(isLoading: true),
         errorWidget: (context, url, error) => placeholder,
       );
@@ -167,6 +177,7 @@ class AlbumArtwork extends StatelessWidget {
     if (artworkUrl != null && artworkUrl!.startsWith('assets/')) {
       return Image.asset(
         artworkUrl!,
+        cacheWidth: decodeWidth,
         fit: BoxFit.cover,
         errorBuilder: (context, error, stackTrace) => placeholder,
       );
@@ -371,6 +382,19 @@ class _CachedOnAudioQueryArtwork extends StatefulWidget {
 class _CachedOnAudioQueryArtworkState
     extends State<_CachedOnAudioQueryArtwork> {
   static final Map<String, Uint8List?> _memoryCache = {};
+
+  /// Covers are 30–60 KB of JPEG each, so an unbounded cache grows to hundreds
+  /// of megabytes on a large library and gets the app killed on a low-RAM
+  /// phone. Oldest entries are dropped first; the widget keeps showing the
+  /// bytes it already holds, so evicting never blanks a visible cover.
+  static const int _maxCachedArtworks = 80;
+
+  static void _remember(String key, Uint8List? data) {
+    _memoryCache[key] = data;
+    while (_memoryCache.length > _maxCachedArtworks) {
+      _memoryCache.remove(_memoryCache.keys.first);
+    }
+  }
   Uint8List? _bytes;
 
   @override
@@ -419,7 +443,7 @@ class _CachedOnAudioQueryArtworkState
       )
           .then((data) {
         if (data != null && data.isNotEmpty) {
-          _memoryCache[songKey] = data;
+          _remember(songKey, data);
           if (mounted) setState(() => _bytes = data);
         } else if (widget.albumId != null) {
           _queryAlbumArtwork();
@@ -444,9 +468,9 @@ class _CachedOnAudioQueryArtworkState
       quality: 85,
     )
         .then((data) {
-      _memoryCache[albumKey] = data;
+      _remember(albumKey, data);
       if (widget.songId != null) {
-        _memoryCache['song_${widget.songId}'] = data;
+        _remember('song_${widget.songId}', data);
       }
       if (mounted) setState(() => _bytes = data);
     }).catchError((_) {});

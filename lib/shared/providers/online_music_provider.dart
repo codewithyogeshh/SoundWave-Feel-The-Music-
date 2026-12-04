@@ -1,6 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:soundwave/features/online/services/online_music_service.dart';
 import 'package:soundwave/features/player/models/song_model.dart';
+import 'package:soundwave/features/player/services/queue_variety.dart';
+import 'package:soundwave/features/player/services/recommendation_service.dart';
+import 'package:soundwave/shared/providers/library_provider.dart';
 
 /// Provider for trending online tracks (auto-cached)
 final onlineTrendingProvider = FutureProvider<List<SongModel>>((ref) async {
@@ -13,33 +16,26 @@ final onlineGenreSongsProvider =
   return OnlineMusicService.getGenreSongs(genre);
 });
 
-/// Family provider for intelligent song recommendations based on active song
+/// Recommendations for the song that is playing.
+///
+/// The device comes first — downloaded songs, the scanned library, favourites
+/// and listening history — so the shelf still fills with real suggestions when
+/// the phone has no signal. The online "similar vibe" tracks are folded in for
+/// discovery on top of that.
 final recommendedSongsProvider =
     FutureProvider.family<List<SongModel>, SongModel>((ref, currentSong) async {
-  final cleanArtist = currentSong.artist.split(',')[0].split('&')[0].trim();
+  final library = ref.watch(libraryProvider);
 
-  if (cleanArtist.isNotEmpty && cleanArtist != 'Unknown Artist') {
-    try {
-      final byArtist = await OnlineMusicService.searchSongs(cleanArtist);
-      final filtered = byArtist.where((s) => s.id != currentSong.id).take(8).toList();
-      if (filtered.isNotEmpty) return filtered;
-    } catch (_) {}
-  }
+  final online = await QueueVariety.similarVibeSongs(currentSong, limit: 12);
 
-  if (currentSong.genre.isNotEmpty && currentSong.genre != 'ONLINE') {
-    try {
-      final byGenre = await OnlineMusicService.getGenreSongs(currentSong.genre);
-      final filtered = byGenre.where((s) => s.id != currentSong.id).take(8).toList();
-      if (filtered.isNotEmpty) return filtered;
-    } catch (_) {}
-  }
+  final suggestions = RecommendationService.instance.suggest(
+    seed: currentSong,
+    candidates: [...library.downloadedSongs, ...library.allSongs],
+    onlineCandidates: online,
+    history: library.recentlyPlayedSongs,
+    favouriteIds: library.favoriteIds,
+    limit: 8,
+  );
 
-  try {
-    final trending = await OnlineMusicService.getTrendingSongs();
-    final filtered = trending.where((s) => s.id != currentSong.id).take(8).toList();
-    if (filtered.isNotEmpty) return filtered;
-  } catch (_) {}
-
-  return [];
+  return [for (final suggestion in suggestions) suggestion.song];
 });
-

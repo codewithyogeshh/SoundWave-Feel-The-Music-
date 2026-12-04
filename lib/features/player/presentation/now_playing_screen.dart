@@ -1402,7 +1402,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                 ],
               ),
               Text(
-                'Based on Artist',
+                'Based on your listening',
                 style: AppTextStyles.timeLabel.copyWith(
                   color: AppColors.textMuted,
                   fontSize: 10.5,
@@ -1751,6 +1751,23 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
             ),
           ],
         ),
+        // Why these songs were picked ("More from Arijit Singh"), so the queue
+        // after the current track reads as a recommendation, not random noise.
+        if (playerState.upNextReason != null) ...[
+          const SizedBox(height: 6),
+          Padding(
+            padding: const EdgeInsets.only(left: 4),
+            child: Text(
+              playerState.upNextReason!,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: AppTextStyles.timeLabel.copyWith(
+                color: activeTheme.secondaryAccent,
+                fontSize: 11,
+              ),
+            ),
+          ),
+        ],
         const SizedBox(height: 12),
 
         // Horizontal Quick Scroll Cards
