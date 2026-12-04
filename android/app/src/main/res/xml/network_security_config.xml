@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The app talks to everything over HTTPS. Cleartext is permitted only for the
+  catalog/CDN hosts that have historically answered with plain http URLs, so a
+  network attacker cannot downgrade any other request (GitHub update check, APK
+  download, lyrics, artwork).
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false" />
+
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="true">jiosaavn.com</domain>
+        <domain includeSubdomains="true">saavncdn.com</domain>
+        <domain includeSubdomains="true">lrclib.net</domain>
+    </domain-config>
+</network-security-config>
