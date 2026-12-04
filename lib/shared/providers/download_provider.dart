@@ -246,6 +246,17 @@ class DownloadNotifier extends Notifier<DownloadState> {
   Future<int> downloadQueue({DownloadDestination? destination}) =>
       processQueue(destination: destination);
 
+  /// Downloads every song in a playlist (Spotify-like offline playlist).
+  /// Songs already queued/downloading are skipped; returns the number that
+  /// finished successfully.
+  Future<int> downloadPlaylist(
+    List<SongModel> songs, {
+    DownloadDestination? destination,
+  }) async {
+    enqueueAll(songs);
+    return processQueue(destination: destination);
+  }
+
   /// Adjust the cached storage totals by [delta] bytes without touching the
   /// rest of the downloaded library.
   Future<void> _applyStorageDelta(int delta) async {

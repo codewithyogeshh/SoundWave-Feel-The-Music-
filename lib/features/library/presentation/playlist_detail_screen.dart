@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:soundwave/app/theme/app_colors.dart';
@@ -13,7 +15,9 @@ import 'package:soundwave/core/widgets/premium_sheet.dart';
 import 'package:soundwave/core/widgets/song_track_tile.dart';
 import 'package:soundwave/features/library/models/playlist_model.dart';
 import 'package:soundwave/features/player/models/song_model.dart';
+import 'package:soundwave/shared/providers/download_provider.dart';
 import 'package:soundwave/shared/providers/library_provider.dart';
+import 'package:soundwave/shared/providers/playback_prefs_provider.dart';
 import 'package:soundwave/shared/providers/player_provider.dart';
 import 'package:soundwave/shared/providers/theme_provider.dart';
 
@@ -175,6 +179,36 @@ class PlaylistDetailScreen extends ConsumerWidget {
                           },
                           text: 'Shuffle',
                           icon: Icons.shuffle_rounded,
+                        ),
+                        const SizedBox(width: 14),
+                        GradientButton(
+                          gradient: const LinearGradient(
+                            colors: [Color(0x33FFFFFF), Color(0x1AFFFFFF)],
+                          ),
+                          onPressed: () {
+                            if (playlist.songs.isEmpty) return;
+                            final destination = ref.read(downloadDestinationProvider);
+                            unawaited(
+                              ref
+                                  .read(downloadProvider.notifier)
+                                  .downloadPlaylist(
+                                    playlist.songs,
+                                    destination: destination,
+                                  )
+                                  .then((count) {
+                                    if (!context.mounted) return;
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      SnackBar(
+                                        content: Text(
+                                          '$count of ${playlist.songs.length} tracks downloaded',
+                                        ),
+                                      ),
+                                    );
+                                  }),
+                            );
+                          },
+                          text: 'Download',
+                          icon: Icons.download_rounded,
                         ),
                       ],
                     ),
