@@ -2,7 +2,7 @@ name: soundwave
 description: "SoundWave — an offline-first Flutter music player with online streaming, offline downloads and synced karaoke lyrics."
 publish_to: 'none'
 
-version: 1.7.67+10767
+version: 1.7.68+10768
 
 environment:
   sdk: ^3.13.7
