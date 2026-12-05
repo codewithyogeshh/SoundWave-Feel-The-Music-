@@ -92,7 +92,6 @@ class _SplashScreenState extends State<SplashScreen>
                   painter: _SplashFieldPainter(
                     progress: _controller,
                     color: theme.highlightColor,
-                    accent: theme.primaryAccent,
                   ),
                 ),
               ),
@@ -109,10 +108,15 @@ class _SplashScreenState extends State<SplashScreen>
                   final barIn = _leg(0.44, 0.96);
                   final contentOut = _leg(0.90, 1.0, Curves.easeInCubic);
 
-                  return Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
+                  // FittedBox keeps the choreography from overflowing on small
+                  // screens by scaling the whole composition down instead of
+                  // clipping or wrapping, while leaving normal screens untouched.
+                  return FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
                       Transform.translate(
                         offset: Offset(0, -18 * contentOut),
                         child: Opacity(
@@ -147,6 +151,7 @@ class _SplashScreenState extends State<SplashScreen>
                       _buildProgress(theme, barIn, contentOut),
                       const SizedBox(height: 36),
                     ],
+                  ),
                   );
                 },
               ),
@@ -183,15 +188,7 @@ class _SplashScreenState extends State<SplashScreen>
                 opacity: 0.20 + 0.10 * breathe,
               ),
             ),
-            Positioned(
-              top: 100,
-              right: -130,
-              child: _SplashBlob(
-                size: 280,
-                color: theme.highlightColor,
-                opacity: 0.12,
-              ),
-            ),
+
           ],
         );
       },
@@ -397,7 +394,7 @@ class _SplashScreenState extends State<SplashScreen>
                 ),
                 // Glowing head.
                 Positioned(
-                  left: (150 * fill.clamp(0.0, 1.0)) - 6,
+                  left: ((150 * fill.clamp(0.0, 1.0)) - 6).clamp(-6.0, 138.0),
                   top: -3,
                   child: Container(
                     width: 12,
@@ -463,12 +460,6 @@ class _Equalizer extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(3),
               color: color,
-              boxShadow: [
-                BoxShadow(
-                  color: glow.withValues(alpha: 0.55),
-                  blurRadius: 8,
-                ),
-              ],
             ),
           );
         }),
@@ -512,30 +503,22 @@ class _SplashFieldPainter extends CustomPainter {
   _SplashFieldPainter({
     required this.progress,
     required this.color,
-    required this.accent,
   }) : super(repaint: progress);
 
   final Animation<double> progress;
   final Color color;
-  final Color accent;
 
   static const List<(double x, double y, double r, double speed, double phase)> _dots =
       [
-    (0.08, 0.18, 1.4, 0.7, 0.0),
-    (0.18, 0.82, 1.0, 0.5, 1.2),
-    (0.28, 0.42, 1.6, 0.9, 2.4),
-    (0.36, 0.68, 1.2, 0.6, 0.7),
-    (0.44, 0.24, 1.8, 1.0, 3.1),
-    (0.52, 0.90, 1.1, 0.55, 1.9),
-    (0.60, 0.52, 1.5, 0.8, 2.7),
-    (0.68, 0.30, 1.3, 0.75, 0.4),
-    (0.76, 0.74, 1.7, 0.95, 1.5),
-    (0.84, 0.46, 1.0, 0.65, 2.2),
-    (0.92, 0.86, 1.4, 0.85, 0.9),
-    (0.12, 0.56, 0.9, 0.5, 3.6),
-    (0.48, 0.12, 1.2, 0.7, 2.8),
-    (0.72, 0.14, 1.0, 0.6, 1.1),
-    (0.88, 0.20, 1.6, 0.9, 3.3),
+    (0.12, 0.22, 1.4, 0.7, 0.0),
+    (0.30, 0.46, 1.6, 0.9, 2.4),
+    (0.50, 0.20, 1.8, 1.0, 3.1),
+    (0.62, 0.58, 1.5, 0.8, 2.7),
+    (0.78, 0.34, 1.3, 0.75, 0.4),
+    (0.88, 0.78, 1.4, 0.85, 0.9),
+    (0.20, 0.70, 1.0, 0.55, 1.9),
+    (0.42, 0.86, 1.2, 0.6, 0.7),
+    (0.95, 0.52, 1.1, 0.65, 2.2),
   ];
 
   @override
@@ -549,11 +532,7 @@ class _SplashFieldPainter extends CustomPainter {
       paint.color = color.withValues(alpha: 0.12 + 0.30 * twinkle);
       canvas.drawCircle(Offset(dx * size.width, y), radius, paint);
 
-      // occasional bright accent sparkles.
-      if (twinkle > 0.82) {
-        paint.color = accent.withValues(alpha: 0.55 * (twinkle - 0.82) * 5);
-        canvas.drawCircle(Offset(dx * size.width, y), radius * 2.2, paint);
-      }
+
     }
   }
 
