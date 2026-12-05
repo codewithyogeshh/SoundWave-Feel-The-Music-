@@ -175,6 +175,22 @@ class SoundWaveAudioHandler extends BaseAudioHandler with SeekHandler {
   StreamSubscription<AudioInterruptionEvent>? _interruptionSub;
   StreamSubscription<PlaybackEvent>? _playbackEventSub;
   StreamSubscription<ProcessingState>? _processingStateSub;
+  StreamSubscription<Duration>? _recoveryPositionSub;
+
+  /// Last position the engine reported for the loaded track, kept so an
+  /// expired stream can be reloaded and resumed where the listener was.
+  Duration _lastKnownPosition = Duration.zero;
+
+  // Expired-stream recovery bookkeeping. JioSaavn CDN links are signed and
+  // stop working after a while, so a queue restored from an earlier launch can
+  // hold dead URLs. Each track may be resolved again a couple of times before
+  // the app gives up instead of looping on the network.
+  static const int _maxStreamRefreshAttempts = 2;
+  static const Duration _streamRefreshCooldown = Duration(seconds: 8);
+  static const Duration _streamRefreshWindow = Duration(minutes: 5);
+  final Map<String, int> _streamRefreshAttempts = <String, int>{};
+  final Map<String, DateTime> _streamRefreshTimes = <String, DateTime>{};
+  bool _isRefreshingStream = false;
 
   SoundWaveAudioHandler() {
     final previous = _activeInstance;
@@ -243,6 +259,7 @@ class SoundWaveAudioHandler extends BaseAudioHandler with SeekHandler {
     _interruptionSub?.cancel();
     _playbackEventSub?.cancel();
     _processingStateSub?.cancel();
+    _recoveryPositionSub?.cancel();
     unawaited(_player.dispose().catchError((_) {}));
   }
 
@@ -335,6 +352,10 @@ class SoundWaveAudioHandler extends BaseAudioHandler with SeekHandler {
           queueIndex: _currentIndex,
         ),
       );
+    }, onError: (Object error, StackTrace stackTrace) {
+      // An expired CDN URL usually arrives here (not as a throw from
+      // setAudioSource), so this is where the song gets resolved again.
+      unawaited(_recoverExpiredStream(error));
     });
 
     // Auto next on song completion & dynamic equalizer attachment
@@ -355,7 +376,118 @@ class SoundWaveAudioHandler extends BaseAudioHandler with SeekHandler {
           seek(Duration.zero);
         }
       }
+    }, onError: (Object error, StackTrace stackTrace) {
+      unawaited(_recoverExpiredStream(error));
     });
+
+    // Remember how far the current track got, so a stream that dies mid-song
+    // restarts from the same second instead of from the beginning.
+    _recoveryPositionSub = _player.positionStream.listen((position) {
+      if (!_disposed && position > Duration.zero) {
+        _lastKnownPosition = position;
+      }
+    });
+  }
+
+  /// True for tracks whose playable URL is a short-lived remote link that can
+  /// be resolved again from the song id. Downloaded and local files are never
+  /// refreshed this way.
+  static bool _canRefreshStream(SongModel song) =>
+      song.sourceType == AudioSourceType.network &&
+      song.id.startsWith('online_');
+
+  /// Called when playback fails. Only the current online track is retried; a
+  /// paused player and an interrupted load (a fast skip) are left alone.
+  Future<void> _recoverExpiredStream(Object error, {Duration? position}) async {
+    if (_disposed || _isRefreshingStream) return;
+    if (error is PlayerInterruptedException) return;
+    if (_userPausedDuringLoad) return;
+
+    final song = currentSong;
+    if (song == null || !_canRefreshStream(song)) {
+      debugPrint('Playback error: $error');
+      return;
+    }
+
+    final resumeAt = position ??
+        (_lastKnownPosition > Duration.zero
+            ? _lastKnownPosition
+            : _player.position);
+    debugPrint('Stream error for ${song.id}: $error — refreshing at $resumeAt');
+    await _refreshStream(song, resumeAt);
+  }
+
+  /// Resolves [song] again and restarts it at [position].
+  ///
+  /// Returns true when a fresh URL was loaded. Attempts per track are capped
+  /// and spaced out so a broken connection cannot start an endless reload
+  /// loop, and the cap is forgotten after [_streamRefreshWindow] so the same
+  /// song played much later still gets a fresh try.
+  Future<bool> _refreshStream(SongModel song, Duration position) async {
+    if (_disposed || _isRefreshingStream) return false;
+
+    final key = song.id;
+    final lastAttempt = _streamRefreshTimes[key];
+    if (lastAttempt == null ||
+        DateTime.now().difference(lastAttempt) > _streamRefreshWindow) {
+      _streamRefreshAttempts.remove(key);
+    }
+    final attempts = _streamRefreshAttempts[key] ?? 0;
+    if (attempts >= _maxStreamRefreshAttempts) {
+      debugPrint('Stream refresh gave up for $key after $attempts attempts');
+      return false;
+    }
+    if (lastAttempt != null &&
+        DateTime.now().difference(lastAttempt) < _streamRefreshCooldown) {
+      return false;
+    }
+
+    _streamRefreshAttempts[key] = attempts + 1;
+    _streamRefreshTimes[key] = DateTime.now();
+    _isRefreshingStream = true;
+
+    final int gen = ++_loadGeneration;
+    _isTransitioningTrack = true;
+    try {
+      final resolved = await OnlineMusicService.resolveFullTrack(song);
+      if (_disposed || gen != _loadGeneration) return false;
+      if (resolved == null || resolved.audioPath.isEmpty) {
+        debugPrint('Stream refresh returned no URL for $key');
+        return false;
+      }
+
+      // Keep the queue entry's own metadata (favourite flag, artwork already
+      // cached on disk) and take only the freshly signed stream URL.
+      final refreshed = resolved.copyWith(
+        id: song.id,
+        title: song.title,
+        artist: song.artist,
+        album: song.album,
+        artworkPath: song.artworkPath ?? resolved.artworkPath,
+        isFavorite: song.isFavorite,
+        isLocal: song.isLocal,
+      );
+      if (_currentIndex >= 0 && _currentIndex < _currentQueue.length) {
+        _currentQueue[_currentIndex] = refreshed;
+      }
+      queue.add(_currentQueue.map(_toMediaItem).toList());
+
+      await _loadTrackInternal(
+        refreshed,
+        generation: gen,
+        autoPlay: true,
+        startAt: position,
+      );
+      return true;
+    } catch (e) {
+      debugPrint('Stream refresh failed for $key: $e');
+      return false;
+    } finally {
+      // A failed refresh must not leave the engine stuck "between tracks",
+      // otherwise auto-advance stays blocked for the rest of the session.
+      if (gen == _loadGeneration) _isTransitioningTrack = false;
+      _isRefreshingStream = false;
+    }
   }
 
   bool get hasNext => _currentIndex < _currentQueue.length - 1;
@@ -505,6 +637,7 @@ class SoundWaveAudioHandler extends BaseAudioHandler with SeekHandler {
     SongModel song, {
     required int generation,
     bool autoPlay = false,
+    Duration? startAt,
   }) async {
     if (generation != _loadGeneration || _disposed) return;
 
@@ -566,7 +699,19 @@ class SoundWaveAudioHandler extends BaseAudioHandler with SeekHandler {
           source = AudioSource.file(track.audioPath);
         }
       } else {
-        if (track.audioPath.isEmpty) return;
+        if (track.audioPath.isEmpty) {
+          // A saved queue can lose its stream URL entirely; resolve it again
+          // instead of leaving the song silent.
+          if (autoPlay && _canRefreshStream(track)) {
+            unawaited(
+              _recoverExpiredStream(
+                'missing stream URL',
+                position: startAt ?? Duration.zero,
+              ),
+            );
+          }
+          return;
+        }
         source = AudioSource.uri(
           Uri.parse(track.audioPath),
           headers: _httpHeaders,
@@ -588,6 +733,18 @@ class SoundWaveAudioHandler extends BaseAudioHandler with SeekHandler {
       await _player.setAudioSource(source);
       if (generation != _loadGeneration || _disposed) return;
 
+      // A refreshed or restored track resumes where it stopped instead of
+      // starting over from the first second.
+      _lastKnownPosition = Duration.zero;
+      if (startAt != null && startAt > Duration.zero) {
+        try {
+          await _player.seek(startAt);
+        } catch (_) {
+          // A source that cannot seek simply starts from the beginning.
+        }
+        if (generation != _loadGeneration || _disposed) return;
+      }
+
       // Re-apply the persisted platform equalizer to the freshly loaded source.
       await _restoreEqualizer();
       if (generation != _loadGeneration || _disposed) return;
@@ -602,6 +759,13 @@ class SoundWaveAudioHandler extends BaseAudioHandler with SeekHandler {
     } catch (e) {
       if (generation == _loadGeneration && !_disposed) {
         debugPrint('Error loading audio track: $e');
+        // A restored queue keeps the CDN URL it was saved with, so an expired
+        // link fails right here. Resolve the song again and keep playing.
+        if (autoPlay && _canRefreshStream(track)) {
+          unawaited(
+            _recoverExpiredStream(e, position: startAt ?? Duration.zero),
+          );
+        }
       }
     } finally {
       if (generation == _loadGeneration) {
