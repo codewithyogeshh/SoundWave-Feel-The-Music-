@@ -34,10 +34,11 @@ class ApkInstaller {
     String? expectedSha256,
     String? checksumUrl,
     void Function(double progress)? onProgress,
+    http.Client? client,
   }) async {
     final expected =
         ApkChecksum.parse(expectedSha256) ??
-        await _checksumFromSidecar(checksumUrl);
+        await _checksumFromSidecar(checksumUrl, client);
 
     if (expected == null) {
       throw const ApkChecksumException(
@@ -47,7 +48,12 @@ class ApkInstaller {
     }
 
     for (var attempt = 1; attempt <= _maxDownloadAttempts; attempt++) {
-      final file = await _downloadOnce(url, version, onProgress: onProgress);
+      final file = await _downloadOnce(
+        url,
+        version,
+        onProgress: onProgress,
+        client: client,
+      );
       final actual = await ApkChecksum.ofFile(file);
 
       if (actual == expected) {
@@ -70,10 +76,13 @@ class ApkInstaller {
   }
 
   /// Fetches the checksum published next to the APK (`<apk>.sha256`).
-  static Future<String?> _checksumFromSidecar(String? url) async {
+  static Future<String?> _checksumFromSidecar(
+    String? url,
+    http.Client? injected,
+  ) async {
     if (url == null || url.isEmpty) return null;
 
-    final client = http.Client();
+    final client = injected ?? http.Client();
     try {
       final response = await client
           .get(Uri.parse(url))
@@ -84,7 +93,8 @@ class ApkInstaller {
       debugPrint('ApkInstaller: checksum file unavailable: $error');
       return null;
     } finally {
-      client.close();
+      // An injected client is owned by the caller and reused across attempts.
+      if (injected == null) client.close();
     }
   }
 
@@ -93,6 +103,7 @@ class ApkInstaller {
     String url,
     String version, {
     void Function(double progress)? onProgress,
+    http.Client? client,
   }) async {
     final cache = await getTemporaryDirectory();
     final dir = Directory('${cache.path}/updates');
@@ -103,10 +114,10 @@ class ApkInstaller {
     final file = File('${dir.path}/soundwave-$version.apk');
     await _deleteQuietly(file);
 
-    final client = http.Client();
+    final httpClient = client ?? http.Client();
     try {
       final request = http.Request('GET', Uri.parse(url));
-      final response = await client.send(request);
+      final response = await httpClient.send(request);
       if (response.statusCode != 200) {
         throw Exception('Download failed (HTTP ${response.statusCode}).');
       }
@@ -126,7 +137,8 @@ class ApkInstaller {
         await sink.close();
       }
     } finally {
-      client.close();
+      // An injected client is owned by the caller and reused across attempts.
+      if (client == null) httpClient.close();
     }
 
     return file;
