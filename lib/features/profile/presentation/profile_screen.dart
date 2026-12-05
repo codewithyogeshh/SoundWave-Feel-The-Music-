@@ -419,7 +419,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               _sectionTitle(Icons.palette_rounded, 'App Theme & Appearance'),
               const SizedBox(height: 6),
               Text(
-                'Select from 5 luxury neon and OLED themes',
+                'Select from ${AppThemeType.values.length} luxury neon and OLED themes',
                 style: AppTextStyles.subtitle.copyWith(fontSize: 12),
               ),
               const SizedBox(height: 12),

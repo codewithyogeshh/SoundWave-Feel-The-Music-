@@ -5,7 +5,10 @@ enum AppThemeType {
   midnightOled,
   royalAmethyst,
   emeraldAurora,
-  crimsonEclipse;
+  crimsonEclipse,
+  solarFlare,
+  arcticPulse,
+  voltageLime;
 
   String get label {
     switch (this) {
@@ -19,6 +22,12 @@ enum AppThemeType {
         return 'Emerald Aurora';
       case AppThemeType.crimsonEclipse:
         return 'Crimson Eclipse';
+      case AppThemeType.solarFlare:
+        return 'Solar Flare';
+      case AppThemeType.arcticPulse:
+        return 'Arctic Pulse';
+      case AppThemeType.voltageLime:
+        return 'Voltage Lime';
     }
   }
 
@@ -34,6 +43,12 @@ enum AppThemeType {
         return 'Cyberpunk matrix slate with mint emerald and electric teal';
       case AppThemeType.crimsonEclipse:
         return 'Vampire dark wine with neon rose and sunset coral';
+      case AppThemeType.solarFlare:
+        return 'Molten espresso with amber sunfire and burnt-orange heat';
+      case AppThemeType.arcticPulse:
+        return 'Glacier navy with ice cyan and frozen periwinkle light';
+      case AppThemeType.voltageLime:
+        return 'Blackout olive with acid lime and ultraviolet voltage';
     }
   }
 
@@ -49,6 +64,12 @@ enum AppThemeType {
         return const Color(0xFF061514);
       case AppThemeType.crimsonEclipse:
         return const Color(0xFF19080E);
+      case AppThemeType.solarFlare:
+        return const Color(0xFF171006);
+      case AppThemeType.arcticPulse:
+        return const Color(0xFF071320);
+      case AppThemeType.voltageLime:
+        return const Color(0xFF0C0F05);
     }
   }
 
@@ -64,6 +85,12 @@ enum AppThemeType {
         return const Color(0xFF0C2624);
       case AppThemeType.crimsonEclipse:
         return const Color(0xFF280C17);
+      case AppThemeType.solarFlare:
+        return const Color(0xFF241708);
+      case AppThemeType.arcticPulse:
+        return const Color(0xFF0D2033);
+      case AppThemeType.voltageLime:
+        return const Color(0xFF161B0A);
     }
   }
 
@@ -79,6 +106,12 @@ enum AppThemeType {
         return const Color(0xFF030D0C);
       case AppThemeType.crimsonEclipse:
         return const Color(0xFF100308);
+      case AppThemeType.solarFlare:
+        return const Color(0xFF0B0702);
+      case AppThemeType.arcticPulse:
+        return const Color(0xFF030A12);
+      case AppThemeType.voltageLime:
+        return const Color(0xFF050701);
     }
   }
 
@@ -94,6 +127,12 @@ enum AppThemeType {
         return const Color(0xFF00F5A0);
       case AppThemeType.crimsonEclipse:
         return const Color(0xFFFF0055);
+      case AppThemeType.solarFlare:
+        return const Color(0xFFFFB000);
+      case AppThemeType.arcticPulse:
+        return const Color(0xFF64F4FF);
+      case AppThemeType.voltageLime:
+        return const Color(0xFFC6FF00);
     }
   }
 
@@ -109,6 +148,12 @@ enum AppThemeType {
         return const Color(0xFF00D9F5);
       case AppThemeType.crimsonEclipse:
         return const Color(0xFFFF4D6D);
+      case AppThemeType.solarFlare:
+        return const Color(0xFFFF6A00);
+      case AppThemeType.arcticPulse:
+        return const Color(0xFF5B8CFF);
+      case AppThemeType.voltageLime:
+        return const Color(0xFF8A5CFF);
     }
   }
 
@@ -124,6 +169,12 @@ enum AppThemeType {
         return const Color(0xFF70FFD6);
       case AppThemeType.crimsonEclipse:
         return const Color(0xFFFF758F);
+      case AppThemeType.solarFlare:
+        return const Color(0xFFFFE08A);
+      case AppThemeType.arcticPulse:
+        return const Color(0xFFD8FBFF);
+      case AppThemeType.voltageLime:
+        return const Color(0xFFE8FF8A);
     }
   }
 
@@ -177,6 +228,36 @@ enum AppThemeType {
             Color(0xFF2B0E1B),
             Color(0xFF19080E),
             Color(0xFF100308),
+          ],
+        );
+      case AppThemeType.solarFlare:
+        return const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Color(0xFF2B1B08),
+            Color(0xFF171006),
+            Color(0xFF0B0702),
+          ],
+        );
+      case AppThemeType.arcticPulse:
+        return const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Color(0xFF0E2A42),
+            Color(0xFF071320),
+            Color(0xFF030A12),
+          ],
+        );
+      case AppThemeType.voltageLime:
+        return const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Color(0xFF1B220C),
+            Color(0xFF0C0F05),
+            Color(0xFF050701),
           ],
         );
     }

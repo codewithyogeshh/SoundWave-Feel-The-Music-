@@ -115,7 +115,7 @@ class _GradientButtonState extends State<GradientButton>
   Widget build(BuildContext context) {
     final effectiveGlowColor = widget.glowColor ?? AppColors.purple;
     // Dark ink on the bright gold/mint/lilac fills, white on the deep ones, so
-    // a button label never disappears in any of the five themes.
+    // a button label never disappears in any of the app themes.
     final foreground = AppThemeType.readableOn(widget.gradient.colors);
 
     Widget content = widget.child ??
