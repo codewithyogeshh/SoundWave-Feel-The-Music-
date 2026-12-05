@@ -72,6 +72,8 @@ class DownloadState {
 }
 
 class DownloadNotifier extends Notifier<DownloadState> {
+  Future<void> _persistChain = Future<void>.value();
+
   @override
   DownloadState build() {
     try {
@@ -96,13 +98,17 @@ class DownloadNotifier extends Notifier<DownloadState> {
   /// Persist pending + in-flight songs. The active track is written first so
   /// a cold start resumes the interrupted download before older queue items.
   void _persistQueue() {
+    final storage = _storage;
+    if (storage == null) return;
     final songs = <SongModel>[
       ...state.activeSongs.values,
       ...state.queuedSongs,
     ];
-    try {
-      _storage?.saveDownloadQueue(songs);
-    } catch (_) {}
+    // Serialize writes so a slower earlier save cannot overwrite the latest
+    // queue state after a download finishes.
+    _persistChain = _persistChain
+        .then((_) => storage.saveDownloadQueue(songs))
+        .catchError((_) {});
   }
 
   /// False only when the user enabled Wi-Fi-only downloads and the active
