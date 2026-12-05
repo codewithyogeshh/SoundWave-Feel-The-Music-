@@ -148,6 +148,30 @@ class DownloadDestinationNotifier extends Notifier<DownloadDestination> {
   }
 }
 
+/// When on, queued downloads pause on mobile data and resume over Wi-Fi.
+final wifiOnlyDownloadsProvider =
+    NotifierProvider<WifiOnlyDownloadsNotifier, bool>(
+      WifiOnlyDownloadsNotifier.new,
+    );
+
+class WifiOnlyDownloadsNotifier extends Notifier<bool> {
+  @override
+  bool build() {
+    try {
+      return ref.read(storageServiceProvider).getWifiOnlyDownloads();
+    } catch (_) {
+      return true;
+    }
+  }
+
+  Future<void> setEnabled(bool value) async {
+    state = value;
+    try {
+      await ref.read(storageServiceProvider).setWifiOnlyDownloads(value);
+    } catch (_) {}
+  }
+}
+
 /// How slowly the volume rises when a song starts and falls when it pauses.
 /// [Duration.zero] plays and stops instantly; the default is 0.7 seconds.
 final audioFadeProvider = NotifierProvider<AudioFadeNotifier, Duration>(

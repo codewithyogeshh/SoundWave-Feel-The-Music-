@@ -324,33 +324,69 @@ class DownloadService {
       final String displayName = '$safeTitle - $safeArtist.$extension';
       final String mime = extension == 'mp3' ? 'audio/mpeg' : 'audio/mp4';
 
-      // 3. Phone storage downloads are written to a temporary file first and
-      // then handed to MediaStore, so the song shows up in Music/SoundWave
-      // without the heavy "All files access" permission.
-      final Directory targetDir = toPhone
-          ? await getTemporaryDirectory()
-          : await getInAppDirectory();
-      final String fileName = toPhone
-          ? 'sw_import_$cleanId.$extension'
-          : '${cleanId}_320k.m4a';
+      // 3. Every download is written to a deterministic .part file in the
+      // in-app directory. That file survives an app kill, so the next attempt
+      // can send a Range request and continue instead of starting over.
+      // Phone-storage copies are still handed to MediaStore at the end.
+      final Directory targetDir = await getInAppDirectory();
+      final String fileName = '${cleanId}_320k.m4a';
+      final File finalFile = File('${targetDir.path}/$fileName');
+      targetFile = File('${targetDir.path}/$fileName.part');
 
-      targetFile = File('${targetDir.path}/$fileName');
+      var existingBytes = 0;
+      try {
+        if (await targetFile.exists()) {
+          existingBytes = await targetFile.length();
+        }
+      } catch (_) {}
 
-      // 4. Download audio with progress tracking (0.0 -> 0.90)
+      // 4. Download audio with progress tracking (0.0 -> 0.90). A partial file
+      // asks the server for the remaining bytes; if it ignores Range, the
+      // response is a normal 200 and the file is restarted cleanly.
       final request = http.Request('GET', Uri.parse(streamUrl));
       request.headers.addAll(_downloadHeaders);
+      if (existingBytes > 0) {
+        request.headers['Range'] = 'bytes=$existingBytes-';
+      }
       final response = await client.send(request).timeout(const Duration(seconds: 30));
+      final status = response.statusCode;
 
-      if (response.statusCode != 200) {
-        return DownloadResult(
+      if (status == 416) {
+        // The partial file no longer matches the remote track.
+        await _deleteIfExists(targetFile);
+        return const DownloadResult(
           success: false,
-          error: 'Download server responded with status ${response.statusCode}',
+          error: 'Partial download expired. Retry to start over.',
         );
       }
 
-      final contentLength = response.contentLength ?? 0;
-      int receivedBytes = 0;
-      final sink = targetFile.openWrite();
+      if (status != 200 && status != 206) {
+        return DownloadResult(
+          success: false,
+          error: 'Download server responded with status $status',
+        );
+      }
+
+      final bool resuming = status == 206 && existingBytes > 0;
+      int? expectedTotal;
+      if (status == 206) {
+        final contentRange = response.headers['content-range'];
+        final match = RegExp(r'/(\d+)\s*$').firstMatch(contentRange ?? '');
+        expectedTotal = match == null ? null : int.tryParse(match.group(1)!);
+      } else {
+        final contentLength = response.contentLength ?? 0;
+        expectedTotal = contentLength > 0 ? contentLength : null;
+      }
+
+      if (!resuming && existingBytes > 0) {
+        // Range was ignored, so the response starts at byte zero.
+        await _deleteIfExists(targetFile);
+      }
+
+      var receivedBytes = resuming ? existingBytes : 0;
+      final sink = targetFile.openWrite(
+        mode: resuming ? FileMode.append : FileMode.write,
+      );
 
       try {
         await for (final chunk in response.stream) {
@@ -359,8 +395,13 @@ class DownloadService {
           }
           sink.add(chunk);
           receivedBytes += chunk.length;
-          if (contentLength > 0 && onProgress != null) {
-            final audioProgress = (receivedBytes / contentLength).clamp(0.0, 1.0);
+          if (expectedTotal != null &&
+              expectedTotal > 0 &&
+              onProgress != null) {
+            final audioProgress = (receivedBytes / expectedTotal).clamp(
+              0.0,
+              1.0,
+            );
             onProgress(audioProgress * 0.90);
           }
         }
@@ -369,13 +410,24 @@ class DownloadService {
         await sink.close();
       }
 
-      if (receivedBytes == 0) {
-        if (await targetFile.exists()) {
-          await targetFile.delete();
-        }
+      final actualBytes = await targetFile.length();
+      if (actualBytes == 0) {
+        await _deleteIfExists(targetFile);
         return const DownloadResult(
           success: false,
           error: 'Downloaded audio stream was empty',
+        );
+      }
+
+      // Integrity check: the file must contain exactly the bytes the server
+      // promised. A short write is rejected instead of becoming an unplayable
+      // offline track.
+      if (expectedTotal != null && actualBytes != expectedTotal) {
+        await _deleteIfExists(targetFile);
+        return DownloadResult(
+          success: false,
+          error:
+              'Integrity check failed: downloaded $actualBytes of $expectedTotal bytes',
         );
       }
 
@@ -389,8 +441,9 @@ class DownloadService {
 
       onProgress?.call(1.0);
 
-      // 6. Hand phone-storage downloads to the shared Music folder.
-      String savedPath = targetFile.path;
+      // 6. Hand phone-storage downloads to the shared Music folder, or move
+      // the completed .part file to its final in-app path.
+      String savedPath;
       if (toPhone) {
         final imported = await _importToMusic(
           targetFile,
@@ -398,15 +451,18 @@ class DownloadService {
           mime: mime,
         );
         if (imported == null) {
+          await _deleteIfExists(targetFile);
           return const DownloadResult(
             success: false,
             error: 'Could not add the song to Music/SoundWave',
           );
         }
         savedPath = imported;
-        try {
-          await targetFile.delete();
-        } catch (_) {}
+        await _deleteIfExists(targetFile);
+      } else {
+        await _deleteIfExists(finalFile);
+        await targetFile.rename(finalFile.path);
+        savedPath = finalFile.path;
       }
 
       // 7. Build offline SongModel pointing to local audio & local banner file
@@ -416,7 +472,7 @@ class DownloadService {
         sourceType: AudioSourceType.file,
         artworkPath: localArtPath ?? sourceSong.artworkPath,
         isLocal: true,
-        fileSize: receivedBytes,
+        fileSize: actualBytes,
       );
 
       return DownloadResult(
@@ -440,9 +496,11 @@ class DownloadService {
         );
       }
       debugPrint('Download error: $e');
+      // Keep a non-empty partial file so the next retry can resume with a
+      // Range request. Empty fragments are just noise and are removed.
       if (targetFile != null && await targetFile.exists()) {
         try {
-          await targetFile.delete();
+          if (await targetFile.length() == 0) await targetFile.delete();
         } catch (_) {}
       }
       return DownloadResult(
@@ -559,6 +617,12 @@ class DownloadService {
       total += await downloadedBytes(song);
     }
     return total;
+  }
+
+  static Future<void> _deleteIfExists(File file) async {
+    try {
+      if (await file.exists()) await file.delete();
+    } catch (_) {}
   }
 
   /// Sanitize filename by stripping illegal characters

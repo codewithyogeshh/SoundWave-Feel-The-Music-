@@ -59,6 +59,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final offlineMode = ref.watch(offlineModeProvider);
     final audioFade = ref.watch(audioFadeProvider);
     final downloadDestination = ref.watch(downloadDestinationProvider);
+    final wifiOnlyDownloads = ref.watch(wifiOnlyDownloadsProvider);
     final lyricsCacheCount = storage.getCachedLyricsCount();
     final lyricsCacheBytes = storage.getCachedLyricsBytes();
 
@@ -626,6 +627,32 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   currentTheme,
                   downloadDestination,
                 ),
+              ),
+              const SizedBox(height: 10),
+
+              _buildSwitchTile(
+                icon: Icons.wifi_rounded,
+                title: 'Download on Wi-Fi Only',
+                subtitle: wifiOnlyDownloads
+                    ? 'Downloads pause on mobile data and resume on Wi-Fi'
+                    : 'Downloads can use mobile data',
+                iconColor: currentTheme.secondaryAccent,
+                value: wifiOnlyDownloads,
+                onChanged: (val) {
+                  ref
+                      .read(wifiOnlyDownloadsProvider.notifier)
+                      .setEnabled(val);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    PremiumSnackBar(
+                      content: Text(
+                        val
+                            ? 'Downloads will wait for Wi-Fi'
+                            : 'Downloads can use mobile data',
+                      ),
+                      duration: const Duration(seconds: 1),
+                    ),
+                  );
+                },
               ),
               const SizedBox(height: 10),
 

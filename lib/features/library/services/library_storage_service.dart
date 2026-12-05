@@ -36,6 +36,8 @@ class LibraryStorageService {
   static const String _keyPlaybackVolume = 'sw_playback_volume';
   static const String _keyAudioFadeMs = 'sw_audio_fade_ms';
   static const String _keyDownloadDestination = 'sw_download_destination';
+  static const String _keyDownloadQueue = 'sw_download_queue_v1';
+  static const String _keyWifiOnlyDownloads = 'sw_wifi_only_downloads';
   static const String _keyListenedSeconds = 'sw_stats_listened_seconds';
   static const String _keyPauseOnUnplug = 'sw_pause_on_headphone_unplug';
   static const String _keyBatterySaver = 'sw_battery_saver';
@@ -95,6 +97,48 @@ class LibraryStorageService {
   bool isSongDownloaded(String songId) {
     final current = getDownloadedSongs();
     return current.any((s) => s.id == songId);
+  }
+
+  // --- DOWNLOAD QUEUE PERSISTENCE ---
+  /// Songs that were queued or in flight when the app last stopped. They are
+  /// restored as a pending queue so a killed process does not lose them.
+  List<SongModel> getDownloadQueue() {
+    final raw = _prefs.getStringList(_keyDownloadQueue);
+    if (raw == null || raw.isEmpty) return [];
+    try {
+      final unique = <String, SongModel>{};
+      for (final entry in raw) {
+        final song = SongModel.fromJson(entry);
+        unique[song.id] = song;
+      }
+      return unique.values.toList(growable: false);
+    } catch (_) {
+      return [];
+    }
+  }
+
+  Future<void> saveDownloadQueue(Iterable<SongModel> songs) async {
+    final unique = <String, SongModel>{};
+    for (final song in songs) {
+      unique[song.id] = song;
+    }
+    await _prefs.setStringList(
+      _keyDownloadQueue,
+      unique.values.map((s) => s.toJson()).toList(),
+    );
+  }
+
+  Future<void> clearDownloadQueue() async {
+    await _prefs.remove(_keyDownloadQueue);
+  }
+
+  /// Downloads wait for a Wi-Fi/ethernet connection when this is enabled.
+  bool getWifiOnlyDownloads() {
+    return _prefs.getBool(_keyWifiOnlyDownloads) ?? true;
+  }
+
+  Future<void> setWifiOnlyDownloads(bool value) async {
+    await _prefs.setBool(_keyWifiOnlyDownloads, value);
   }
 
   // --- LOCAL SONGS PERSISTENCE ---

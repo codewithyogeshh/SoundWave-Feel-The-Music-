@@ -234,6 +234,8 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
                   ),
                   children: [
                     _buildUsageCard(activeTheme, downloaded, active, failed),
+                    if (downloadState.waitingForWifi)
+                      _buildWifiOnlyNotice(activeTheme),
                     if (active.isNotEmpty) ...[
                       _buildSectionHeader(
                         'Downloading',
@@ -434,6 +436,42 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
               Icons.chevron_right_rounded,
               color: activeTheme.primaryAccent,
               size: 20,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildWifiOnlyNotice(AppThemeType activeTheme) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          color: activeTheme.primaryAccent.withValues(alpha: 0.14),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: activeTheme.highlightColor.withValues(alpha: 0.35),
+          ),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              Icons.wifi_off_rounded,
+              color: activeTheme.highlightColor,
+              size: 19,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                'Wi-Fi only is on. Queued downloads will start when Wi-Fi is available.',
+                style: AppTextStyles.subtitle.copyWith(
+                  fontSize: 11.5,
+                  height: 1.35,
+                  color: Colors.white.withValues(alpha: 0.78),
+                ),
+              ),
             ),
           ],
         ),

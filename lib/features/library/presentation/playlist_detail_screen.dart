@@ -198,10 +198,15 @@ class PlaylistDetailScreen extends ConsumerWidget {
                                   )
                                   .then((count) {
                                     if (!context.mounted) return;
+                                    final waiting = ref
+                                        .read(downloadProvider)
+                                        .waitingForWifi;
                                     ScaffoldMessenger.of(context).showSnackBar(
                                       SnackBar(
                                         content: Text(
-                                          '$count of ${playlist.songs.length} tracks downloaded',
+                                          waiting
+                                              ? 'Playlist queued — will download on Wi-Fi'
+                                              : '$count of ${playlist.songs.length} tracks downloaded',
                                         ),
                                       ),
                                     );

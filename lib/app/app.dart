@@ -9,6 +9,7 @@ import 'package:soundwave/features/splash/presentation/splash_screen.dart';
 import 'package:soundwave/features/update/presentation/update_available_dialog.dart';
 import 'package:soundwave/features/update/services/update_service.dart';
 import 'package:soundwave/features/widget/services/home_widget_service.dart';
+import 'package:soundwave/shared/providers/download_provider.dart';
 import 'package:soundwave/shared/providers/library_provider.dart';
 import 'package:soundwave/shared/providers/player_provider.dart';
 import 'package:soundwave/shared/providers/theme_provider.dart';
@@ -23,6 +24,7 @@ class SoundWaveApp extends ConsumerStatefulWidget {
 class _SoundWaveAppState extends ConsumerState<SoundWaveApp> {
   Timer? _updateTimer;
   Timer? _widgetProgressTimer;
+  Timer? _downloadResumeTimer;
 
   /// The animated launch screen stays above the router until it has played
   /// once, then cross-fades away and is never rebuilt.
@@ -47,6 +49,8 @@ class _SoundWaveAppState extends ConsumerState<SoundWaveApp> {
     Future.microtask(_runPendingWidgetAction);
     // Tapping the widget itself opens the player screen, not just the app.
     Future.microtask(_openPendingWidgetRoute);
+    // Continue a queue that was interrupted by the app being killed.
+    _downloadResumeTimer = Timer(const Duration(seconds: 2), _resumeDownloads);
     // Keep the widget progress bar moving while music plays.
     _widgetProgressTimer = Timer.periodic(const Duration(seconds: 2), (_) {
       if (!mounted) return;
@@ -108,6 +112,14 @@ class _SoundWaveAppState extends ConsumerState<SoundWaveApp> {
         }
       }
     }
+  }
+
+  /// Continue any downloads that were queued or in flight when the process
+  /// last stopped. The provider enforces the Wi-Fi-only setting, so mobile
+  /// data leaves the queue paused.
+  Future<void> _resumeDownloads() async {
+    if (!mounted) return;
+    await ref.read(downloadProvider.notifier).resumePending();
   }
 
   /// The widget was tapped: open the player screen straight away so the user
@@ -191,6 +203,7 @@ class _SoundWaveAppState extends ConsumerState<SoundWaveApp> {
   void dispose() {
     _updateTimer?.cancel();
     _widgetProgressTimer?.cancel();
+    _downloadResumeTimer?.cancel();
     super.dispose();
   }
 

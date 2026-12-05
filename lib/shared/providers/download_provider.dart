@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:soundwave/features/online/services/download_service.dart';
+import 'package:soundwave/features/library/services/library_storage_service.dart';
+import 'package:soundwave/features/online/services/network_service.dart';
 import 'package:soundwave/features/player/models/song_model.dart';
 import 'package:soundwave/shared/providers/library_provider.dart';
 import 'package:soundwave/shared/providers/playback_prefs_provider.dart';
@@ -14,6 +16,7 @@ class DownloadState {
   final int storageUsageBytes; // bytes used by completed downloads
   final int? freeStorageBytes; // free device bytes, if known
   final String? lastError;
+  final bool waitingForWifi; // queue is paused by the Wi-Fi-only setting
 
   const DownloadState({
     this.progressMap = const {},
@@ -25,6 +28,7 @@ class DownloadState {
     this.storageUsageBytes = 0,
     this.freeStorageBytes,
     this.lastError,
+    this.waitingForWifi = false,
   });
 
   bool isDownloading(String songId) => activeDownloads.contains(songId);
@@ -50,6 +54,7 @@ class DownloadState {
     int? storageUsageBytes,
     int? freeStorageBytes,
     String? lastError,
+    bool? waitingForWifi,
   }) {
     return DownloadState(
       progressMap: progressMap ?? this.progressMap,
@@ -61,6 +66,7 @@ class DownloadState {
       storageUsageBytes: storageUsageBytes ?? this.storageUsageBytes,
       freeStorageBytes: freeStorageBytes ?? this.freeStorageBytes,
       lastError: lastError,
+      waitingForWifi: waitingForWifi ?? this.waitingForWifi,
     );
   }
 }
@@ -68,14 +74,68 @@ class DownloadState {
 class DownloadNotifier extends Notifier<DownloadState> {
   @override
   DownloadState build() {
+    try {
+      final pending = ref.read(storageServiceProvider).getDownloadQueue();
+      if (pending.isNotEmpty) {
+        return DownloadState(queuedSongs: pending);
+      }
+    } catch (_) {
+      // Storage is unavailable in some isolated tests.
+    }
     return const DownloadState();
   }
+
+  LibraryStorageService? get _storage {
+    try {
+      return ref.read(storageServiceProvider);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Persist pending + in-flight songs. The active track is written first so
+  /// a cold start resumes the interrupted download before older queue items.
+  void _persistQueue() {
+    final songs = <SongModel>[
+      ...state.activeSongs.values,
+      ...state.queuedSongs,
+    ];
+    try {
+      _storage?.saveDownloadQueue(songs);
+    } catch (_) {}
+  }
+
+  /// False only when the user enabled Wi-Fi-only downloads and the active
+  /// transport is mobile data. Unknown transports (web/tests) are allowed.
+  Future<bool> _canDownloadNow() async {
+    var wifiOnly = false;
+    try {
+      wifiOnly = ref.read(wifiOnlyDownloadsProvider);
+    } catch (_) {}
+    if (!wifiOnly) return true;
+    final onWifi = await NetworkService.isWifiOrEthernet();
+    return onWifi ?? true;
+  }
+
+  static const String wifiOnlyMessage =
+      'Wi-Fi only is on — connect to Wi-Fi to download';
 
   Future<DownloadResult> downloadSong(
     SongModel song, {
     required DownloadDestination destination,
   }) async {
     final songId = song.id;
+
+    if (!await _canDownloadNow()) {
+      state = state.copyWith(
+        lastError: wifiOnlyMessage,
+        waitingForWifi: true,
+      );
+      return const DownloadResult(
+        success: false,
+        error: wifiOnlyMessage,
+      );
+    }
 
     // Remember what this track already occupies so a retry/overwrite only
     // applies the difference instead of rescanning the whole library later.
@@ -109,7 +169,9 @@ class DownloadNotifier extends Notifier<DownloadState> {
       failedSongs: failedSongs,
       queuedSongs: queued,
       lastError: null,
+      waitingForWifi: false,
     );
+    _persistQueue();
 
     final result = await DownloadService.downloadSong(
       song,
@@ -171,7 +233,9 @@ class DownloadNotifier extends Notifier<DownloadState> {
       failedDownloads: updatedFailed,
       failedSongs: updatedFailedSongs,
       lastError: result.error,
+      waitingForWifi: false,
     );
+    _persistQueue();
 
     return result;
   }
@@ -193,6 +257,7 @@ class DownloadNotifier extends Notifier<DownloadState> {
       queuedSongs: queued,
       lastError: state.lastError,
     );
+    _persistQueue();
   }
 
   /// Alias kept for callers/tests that use the longer name.
@@ -206,6 +271,7 @@ class DownloadNotifier extends Notifier<DownloadState> {
       return;
     }
     state = state.copyWith(queuedSongs: [...state.queuedSongs, song]);
+    _persistQueue();
   }
 
   void enqueueAll(Iterable<SongModel> songs) {
@@ -214,33 +280,64 @@ class DownloadNotifier extends Notifier<DownloadState> {
       (s) => !queuedIds.contains(s.id) && !state.isDownloading(s.id),
     );
     state = state.copyWith(queuedSongs: [...state.queuedSongs, ...toAdd]);
+    _persistQueue();
   }
 
   void removeFromQueue(String songId) {
     state = state.copyWith(
       queuedSongs: state.queuedSongs.where((s) => s.id != songId).toList(),
     );
+    _persistQueue();
   }
 
   void clearQueue() {
     state = state.copyWith(queuedSongs: const []);
+    _persistQueue();
   }
 
-  /// Process every queued download in order, respecting cancellation.
+  /// Process every queued download in order, respecting cancellation and the
+  /// Wi-Fi-only setting. The queue shrinks one item at a time, so a process
+  /// kill leaves the remaining items persisted for the next launch.
   Future<int> processQueue({
     DownloadDestination? destination,
   }) async {
     final DownloadDestination target =
         destination ?? ref.read(downloadDestinationProvider);
+    if (state.queuedSongs.isEmpty) return 0;
+
+    if (!await _canDownloadNow()) {
+      state = state.copyWith(
+        lastError: wifiOnlyMessage,
+        waitingForWifi: true,
+      );
+      return 0;
+    }
+    state = state.copyWith(waitingForWifi: false);
+
     var succeeded = 0;
-    final snapshot = List<SongModel>.from(state.queuedSongs);
-    state = state.copyWith(queuedSongs: const []);
-    for (final song in snapshot) {
-      if (DownloadService.isCancelled(song.id)) continue;
+    while (state.queuedSongs.isNotEmpty) {
+      final song = state.queuedSongs.first;
+      if (DownloadService.isCancelled(song.id)) {
+        removeFromQueue(song.id);
+        continue;
+      }
       final result = await downloadSong(song, destination: target);
       if (result.success) succeeded++;
+      if (result.error == wifiOnlyMessage) break;
+
+      // Defensive: downloadSong removes the song from the queue before starts.
+      // If that ever changes, drop it here instead of looping forever.
+      if (state.queuedSongs.any((s) => s.id == song.id)) {
+        removeFromQueue(song.id);
+      }
     }
     return succeeded;
+  }
+
+  /// Resume whatever was queued or interrupted when the app last stopped.
+  Future<int> resumePending() async {
+    if (state.queuedSongs.isEmpty) return 0;
+    return processQueue();
   }
 
   Future<int> downloadQueue({DownloadDestination? destination}) =>

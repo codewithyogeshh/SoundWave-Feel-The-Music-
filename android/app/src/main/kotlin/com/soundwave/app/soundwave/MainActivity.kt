@@ -2,7 +2,10 @@ package com.soundwave.app.soundwave
 
 import android.content.ClipData
 import android.content.ContentValues
+import android.content.Context
 import android.content.Intent
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -92,6 +95,33 @@ class MainActivity : AudioServiceActivity() {
                 else -> result.notImplemented()
             }
         }
+
+        // Download policy: tell Dart whether the active transport is Wi-Fi or
+        // ethernet so the queue can pause on mobile data.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "soundwave/network")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "isWifiOrEthernet" -> {
+                        try {
+                            val manager = getSystemService(Context.CONNECTIVITY_SERVICE)
+                                as ConnectivityManager
+                            val capabilities = manager.getNetworkCapabilities(
+                                manager.activeNetwork,
+                            )
+                            val allowed = capabilities?.hasTransport(
+                                NetworkCapabilities.TRANSPORT_WIFI,
+                            ) == true || capabilities?.hasTransport(
+                                NetworkCapabilities.TRANSPORT_ETHERNET,
+                            ) == true
+                            result.success(allowed)
+                        } catch (error: Exception) {
+                            result.error("network_check_failed", error.message, null)
+                        }
+                    }
+
+                    else -> result.notImplemented()
+                }
+            }
 
         // Used by the in-app updater: the Dart side downloads the APK and asks
         // Android to install it, so no browser or file manager is involved.
