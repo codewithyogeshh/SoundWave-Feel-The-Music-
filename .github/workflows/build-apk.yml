@@ -214,6 +214,10 @@ jobs:
           echo "Using $apk"
           mkdir -p dist
           cp "$apk" "dist/soundwave-${TAG}.apk"
+          # The app verifies the downloaded APK against this checksum and stops
+          # the install when the bytes do not match.
+          ( cd dist && sha256sum "soundwave-${TAG}.apk" > "soundwave-${TAG}.apk.sha256" )
+          cat "dist/soundwave-${TAG}.apk.sha256"
           ls -lh dist
 
       - name: Publish GitHub release
@@ -235,7 +239,9 @@ jobs:
             - Published automatically from commit [`${{ github.sha }}`](https://github.com/${{ github.repository }}/commit/${{ github.sha }}) — every code push to `main` gets its own release.
             - Every release is signed with the same key, so updating from an older SoundWave does **not** need an uninstall. Only v1.3.4 and older (debug-signed) builds need one last uninstall.
             - Downloads and local library scanning work on Android; the web build streams only.
-          files: dist/*.apk
+          files: |
+            dist/*.apk
+            dist/*.sha256
           fail_on_unmatched_files: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

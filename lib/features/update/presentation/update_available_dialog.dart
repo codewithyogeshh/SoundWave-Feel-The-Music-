@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'package:soundwave/app/theme/text_styles.dart';
 import 'package:soundwave/core/widgets/premium_dialog.dart';
+import 'package:soundwave/features/update/services/apk_checksum.dart';
 import 'package:soundwave/features/update/services/apk_installer.dart';
 import 'package:soundwave/features/update/services/update_service.dart';
 import 'package:soundwave/shared/providers/theme_provider.dart';
@@ -49,6 +50,8 @@ class _UpdateAvailableDialogState extends ConsumerState<UpdateAvailableDialog> {
       final apk = await ApkInstaller.download(
         widget.info.downloadUrl,
         widget.info.version,
+        expectedSha256: widget.info.sha256,
+        checksumUrl: widget.info.checksumUrl,
         onProgress: (value) {
           if (mounted) setState(() => _progress = value);
         },
@@ -67,6 +70,15 @@ class _UpdateAvailableDialogState extends ConsumerState<UpdateAvailableDialog> {
         _message =
             'Allow "Install unknown apps" for SoundWave, then tap Update now '
             'again.';
+      });
+    } on ApkChecksumException catch (error) {
+      // The APK did not match the release checksum: it was deleted and never
+      // reached the installer, so the phone is still on the old, working build.
+      debugPrint('UpdateAvailableDialog: $error');
+      if (!mounted) return;
+      setState(() {
+        _downloading = false;
+        _message = error.message;
       });
     } catch (error) {
       debugPrint('UpdateAvailableDialog: $error');

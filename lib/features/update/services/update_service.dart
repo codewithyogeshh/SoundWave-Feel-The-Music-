@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+import 'package:soundwave/features/update/services/apk_checksum.dart';
 
 /// A GitHub release that is newer than the build installed on the phone.
 class UpdateInfo {
@@ -10,6 +11,8 @@ class UpdateInfo {
     required this.currentVersion,
     required this.downloadUrl,
     required this.releaseUrl,
+    this.sha256,
+    this.checksumUrl,
   });
 
   /// Latest release version without the leading `v`, e.g. `1.3.2`.
@@ -23,6 +26,13 @@ class UpdateInfo {
 
   /// Human-facing release page.
   final String releaseUrl;
+
+  /// SHA-256 of the APK published with the release (GitHub's asset `digest`),
+  /// lowercase hex. The install is refused when the download does not match it.
+  final String? sha256;
+
+  /// The `<apk>.sha256` asset of the release, used when [sha256] is missing.
+  final String? checksumUrl;
 }
 
 /// Best-effort check of the public GitHub releases feed, so the app can tell
@@ -87,6 +97,8 @@ class UpdateService {
           'https://github.com/$_owner/$_repo/releases/latest';
 
       var downloadUrl = releaseUrl;
+      String? sha256;
+      String? checksumUrl;
       final assets = body['assets'];
       if (assets is List) {
         for (final asset in assets) {
@@ -95,7 +107,20 @@ class UpdateService {
               asset['browser_download_url'] is String &&
               (asset['name'] as String).toLowerCase().endsWith('.apk')) {
             downloadUrl = asset['browser_download_url'] as String;
+            sha256 = ApkChecksum.parse(asset['digest'] as String?);
             break;
+          }
+        }
+
+        if (sha256 == null) {
+          for (final asset in assets) {
+            if (asset is Map &&
+                asset['name'] is String &&
+                asset['browser_download_url'] is String &&
+                (asset['name'] as String).toLowerCase().endsWith('.sha256')) {
+              checksumUrl = asset['browser_download_url'] as String;
+              break;
+            }
           }
         }
       }
@@ -105,6 +130,8 @@ class UpdateService {
         currentVersion: installed,
         downloadUrl: downloadUrl,
         releaseUrl: releaseUrl,
+        sha256: sha256,
+        checksumUrl: checksumUrl,
       );
     } catch (e) {
       // Offline or rate-limited: this check is optional, never block the app.
