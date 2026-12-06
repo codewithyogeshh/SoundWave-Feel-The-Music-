@@ -17,10 +17,6 @@ concurrency:
 permissions:
   contents: read
 
-defaults:
-  run:
-    working-directory: SoundWave
-
 jobs:
   quality:
     name: Analyze and test
@@ -44,7 +40,7 @@ jobs:
       # not block, because the remaining ones are pre-existing framework
       # deprecations that are cleared in their own migration change.
       - name: Analyze
-        run: flutter analyze --no-fatal-infos 2>&1 | grep -iE "error|warning" | head -80 || true
+        run: flutter analyze --no-fatal-infos
 
       - name: Test
         run: flutter test
