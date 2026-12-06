@@ -1,169 +1,103 @@
-import 'dart:ui';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:soundwave/app/theme/app_colors.dart';
-
-class GlassCard extends StatefulWidget {
-  final Widget child;
-  final double borderRadius;
-  final double blur;
-  final Color? color;
-  final Color? borderColor;
-  final EdgeInsetsGeometry? padding;
-  final EdgeInsetsGeometry? margin;
-  final VoidCallback? onTap;
-  final Gradient? gradient;
-  final BoxBorder? border;
-  final List<BoxShadow>? shadows;
-  final double? width;
-  final double? height;
-  final bool enablePressScale;
-  final bool enableHaptics;
-
-  const GlassCard({
-    super.key,
-    required this.child,
-    this.borderRadius = 22.0,
-    this.blur = 16.0,
-    this.color,
-    this.borderColor,
-    this.padding,
-    this.margin,
-    this.onTap,
-    this.gradient,
-    this.border,
-    this.shadows,
-    this.width,
-    this.height,
-    this.enablePressScale = true,
-    this.enableHaptics = false,
-  });
-
-  @override
-  State<GlassCard> createState() => _GlassCardState();
-}
-
-class _GlassCardState extends State<GlassCard>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _pressController;
-  late Animation<double> _scaleAnimation;
-
-  @override
-  void initState() {
-    super.initState();
-    _pressController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 150),
-    );
-    // Press sinks quickly and releases with a soft spring, so tapping a card
-    // feels weighted instead of snapping between two sizes.
-    _scaleAnimation = Tween<double>(begin: 1.0, end: 0.962).animate(
-      CurvedAnimation(
-        parent: _pressController,
-        curve: Curves.easeOutCubic,
-        reverseCurve: Curves.easeOutBack.flipped,
-      ),
-    );
-  }
-
-  @override
-  void dispose() {
-    _pressController.dispose();
-    super.dispose();
-  }
-
-  void _handleTapDown(TapDownDetails _) {
-    if (widget.onTap != null && widget.enablePressScale) {
-      if (!MediaQuery.disableAnimationsOf(context)) {
-        _pressController.forward();
-      }
-      if (widget.enableHaptics) {
-        HapticFeedback.lightImpact();
-      }
-    }
-  }
-
-  void _handleTapUp(TapUpDetails _) {
-    if (widget.onTap != null && widget.enablePressScale) {
-      _pressController.reverse();
-    }
-  }
-
-  void _handleTapCancel() {
-    if (widget.onTap != null && widget.enablePressScale) {
-      _pressController.reverse();
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final container = Container(
-      width: widget.width,
-      height: widget.height,
-      padding: widget.padding,
-      decoration: BoxDecoration(
-        color: widget.color ?? AppColors.glassWhite,
-        gradient: widget.gradient ?? AppColors.glassOverlayGradient,
-        borderRadius: BorderRadius.circular(widget.borderRadius),
-        border: widget.border ??
-            Border.all(
-              color: widget.borderColor ?? AppColors.glassBorder,
-              width: 1.0,
-            ),
-        boxShadow: widget.shadows ??
-            [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.20),
-                blurRadius: 14,
-                offset: const Offset(0, 6),
-              ),
-            ],
-      ),
-      child: widget.child,
-    );
-
-    // Skip expensive BackdropFilter pass when blur == 0 (used in dense scrolling lists for 120fps)
-    final Widget cardBody = widget.blur > 0
-        ? ClipRRect(
-            borderRadius: BorderRadius.circular(widget.borderRadius),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(
-                sigmaX: widget.blur,
-                sigmaY: widget.blur,
-              ),
-              child: container,
-            ),
-          )
-        : ClipRRect(
-            borderRadius: BorderRadius.circular(widget.borderRadius),
-            child: container,
-          );
-
-    if (widget.onTap != null) {
-      return Padding(
-        padding: widget.margin ?? EdgeInsets.zero,
-        child: GestureDetector(
-          onTap: widget.onTap,
-          onTapDown: _handleTapDown,
-          onTapUp: _handleTapUp,
-          onTapCancel: _handleTapCancel,
-          behavior: HitTestBehavior.opaque,
-          child: ScaleTransition(
-            scale: _scaleAnimation,
-            child: cardBody,
-          ),
-        ),
-      );
-    }
-
-    if (widget.margin != null) {
-      return Padding(
-        padding: widget.margin!,
-        child: cardBody,
-      );
-    }
-
-    return cardBody;
-  }
-}
-
+aW1wb3J0ICdkYXJ0OnVpJzsKaW1wb3J0ICdwYWNrYWdlOmZsdXR0ZXIvbWF0ZXJpYWwuZGFydCc7
+CmltcG9ydCAncGFja2FnZTpmbHV0dGVyL3NlcnZpY2VzLmRhcnQnOwppbXBvcnQgJ3BhY2thZ2U6
+Zmx1dHRlcl9yaXZlcnBvZC9mbHV0dGVyX3JpdmVycG9kLmRhcnQnOwppbXBvcnQgJ3BhY2thZ2U6
+c291bmR3YXZlL2FwcC90aGVtZS9hcHBfY29sb3JzLmRhcnQnOwppbXBvcnQgJ3BhY2thZ2U6c291
+bmR3YXZlL3NoYXJlZC9wcm92aWRlcnMvcGxheWJhY2tfcHJlZnNfcHJvdmlkZXIuZGFydCc7Cgpj
+bGFzcyBHbGFzc0NhcmQgZXh0ZW5kcyBDb25zdW1lclN0YXRlZnVsV2lkZ2V0IHsKICBmaW5hbCBX
+aWRnZXQgY2hpbGQ7CiAgZmluYWwgZG91YmxlIGJvcmRlclJhZGl1czsKICBmaW5hbCBkb3VibGUg
+Ymx1cjsKICBmaW5hbCBDb2xvcj8gY29sb3I7CiAgZmluYWwgQ29sb3I/IGJvcmRlckNvbG9yOwog
+IGZpbmFsIEVkZ2VJbnNldHNHZW9tZXRyeT8gcGFkZGluZzsKICBmaW5hbCBFZGdlSW5zZXRzR2Vv
+bWV0cnk/IG1hcmdpbjsKICBmaW5hbCBWb2lkQ2FsbGJhY2s/IG9uVGFwOwogIGZpbmFsIEdyYWRp
+ZW50PyBncmFkaWVudDsKICBmaW5hbCBCb3hCb3JkZXI/IGJvcmRlcjsKICBmaW5hbCBMaXN0PEJv
+eFNoYWRvdz4/IHNoYWRvd3M7CiAgZmluYWwgZG91YmxlPyB3aWR0aDsKICBmaW5hbCBkb3VibGU/
+IGhlaWdodDsKICBmaW5hbCBib29sIGVuYWJsZVByZXNzU2NhbGU7CiAgZmluYWwgYm9vbCBlbmFi
+bGVIYXB0aWNzOwoKICBjb25zdCBHbGFzc0NhcmQoewogICAgc3VwZXIua2V5LAogICAgcmVxdWly
+ZWQgdGhpcy5jaGlsZCwKICAgIHRoaXMuYm9yZGVyUmFkaXVzID0gMjIuMCwKICAgIHRoaXMuYmx1
+ciA9IDE2LjAsCiAgICB0aGlzLmNvbG9yLAogICAgdGhpcy5ib3JkZXJDb2xvciwKICAgIHRoaXMu
+cGFkZGluZywKICAgIHRoaXMubWFyZ2luLAogICAgdGhpcy5vblRhcCwKICAgIHRoaXMuZ3JhZGll
+bnQsCiAgICB0aGlzLmJvcmRlciwKICAgIHRoaXMuc2hhZG93cywKICAgIHRoaXMud2lkdGgsCiAg
+ICB0aGlzLmhlaWdodCwKICAgIHRoaXMuZW5hYmxlUHJlc3NTY2FsZSA9IHRydWUsCiAgICB0aGlz
+LmVuYWJsZUhhcHRpY3MgPSBmYWxzZSwKICB9KTsKCiAgQG92ZXJyaWRlCiAgQ29uc3VtZXJTdGF0
+ZTxHbGFzc0NhcmQ+IGNyZWF0ZVN0YXRlKCkgPT4gX0dsYXNzQ2FyZFN0YXRlKCk7Cn0KCmNsYXNz
+IF9HbGFzc0NhcmRTdGF0ZSBleHRlbmRzIENvbnN1bWVyU3RhdGU8R2xhc3NDYXJkPgogICAgd2l0
+aCBTaW5nbGVUaWNrZXJQcm92aWRlclN0YXRlTWl4aW4gewogIGxhdGUgQW5pbWF0aW9uQ29udHJv
+bGxlciBfcHJlc3NDb250cm9sbGVyOwogIGxhdGUgQW5pbWF0aW9uPGRvdWJsZT4gX3NjYWxlQW5p
+bWF0aW9uOwoKICBAb3ZlcnJpZGUKICB2b2lkIGluaXRTdGF0ZSgpIHsKICAgIHN1cGVyLmluaXRT
+dGF0ZSgpOwogICAgX3ByZXNzQ29udHJvbGxlciA9IEFuaW1hdGlvbkNvbnRyb2xsZXIoCiAgICAg
+IHZzeW5jOiB0aGlzLAogICAgICBkdXJhdGlvbjogY29uc3QgRHVyYXRpb24obWlsbGlzZWNvbmRz
+OiAxNTApLAogICAgKTsKICAgIC8vIFByZXNzIHNpbmtzIHF1aWNrbHkgYW5kIHJlbGVhc2VzIHdp
+dGggYSBzb2Z0IHNwcmluZywgc28gdGFwcGluZyBhIGNhcmQKICAgIC8vIGZlZWxzIHdlaWdodGVk
+IGluc3RlYWQgb2Ygc25hcHBpbmcgYmV0d2VlbiB0d28gc2l6ZXMuCiAgICBfc2NhbGVBbmltYXRp
+b24gPSBUd2Vlbjxkb3VibGU+KGJlZ2luOiAxLjAsIGVuZDogMC45NjIpLmFuaW1hdGUoCiAgICAg
+IEN1cnZlZEFuaW1hdGlvbigKICAgICAgICBwYXJlbnQ6IF9wcmVzc0NvbnRyb2xsZXIsCiAgICAg
+ICAgY3VydmU6IEN1cnZlcy5lYXNlT3V0Q3ViaWMsCiAgICAgICAgcmV2ZXJzZUN1cnZlOiBDdXJ2
+ZXMuZWFzZU91dEJhY2suZmxpcHBlZCwKICAgICAgKSwKICAgICk7CiAgfQoKICBAb3ZlcnJpZGUK
+ICB2b2lkIGRpc3Bvc2UoKSB7CiAgICBfcHJlc3NDb250cm9sbGVyLmRpc3Bvc2UoKTsKICAgIHN1
+cGVyLmRpc3Bvc2UoKTsKICB9CgogIHZvaWQgX2hhbmRsZVRhcERvd24oVGFwRG93bkRldGFpbHMg
+XykgewogICAgaWYgKHdpZGdldC5vblRhcCAhPSBudWxsICYmIHdpZGdldC5lbmFibGVQcmVzc1Nj
+YWxlKSB7CiAgICAgIGlmICghTWVkaWFRdWVyeS5kaXNhYmxlQW5pbWF0aW9uc09mKGNvbnRleHQp
+KSB7CiAgICAgICAgX3ByZXNzQ29udHJvbGxlci5mb3J3YXJkKCk7CiAgICAgIH0KICAgICAgaWYg
+KHdpZGdldC5lbmFibGVIYXB0aWNzKSB7CiAgICAgICAgSGFwdGljRmVlZGJhY2subGlnaHRJbXBh
+Y3QoKTsKICAgICAgfQogICAgfQogIH0KCiAgdm9pZCBfaGFuZGxlVGFwVXAoVGFwVXBEZXRhaWxz
+IF8pIHsKICAgIGlmICh3aWRnZXQub25UYXAgIT0gbnVsbCAmJiB3aWRnZXQuZW5hYmxlUHJlc3NT
+Y2FsZSkgewogICAgICBfcHJlc3NDb250cm9sbGVyLnJldmVyc2UoKTsKICAgIH0KICB9CgogIHZv
+aWQgX2hhbmRsZVRhcENhbmNlbCgpIHsKICAgIGlmICh3aWRnZXQub25UYXAgIT0gbnVsbCAmJiB3
+aWRnZXQuZW5hYmxlUHJlc3NTY2FsZSkgewogICAgICBfcHJlc3NDb250cm9sbGVyLnJldmVyc2Uo
+KTsKICAgIH0KICB9CgogIEBvdmVycmlkZQogIFdpZGdldCBidWlsZChCdWlsZENvbnRleHQgY29u
+dGV4dCkgewogICAgZmluYWwgbGlxdWlkR2xhc3MgPSByZWYud2F0Y2gobGlxdWlkR2xhc3NQcm92
+aWRlcik7CiAgICAvLyBMaXF1aWQgR2xhc3M6IGJvb3N0IGJsdXIgZmxvb3IgdG8gMjAgYW5kIG1h
+a2Ugc3VyZmFjZXMvYm9yZGVycyBtb3JlCiAgICAvLyB0cmFuc2x1Y2VudC4gRmFjdG9ycyBrZXB0
+IGlubGluZSBzbyB0aGUgdHJlYXRtZW50IHN0YXlzIGxvY2FsIHRvIHRoZQogICAgLy8gb25lIHdp
+ZGdldCB0aGF0IG93bnMgdGhlIEJhY2tkcm9wRmlsdGVyLgogICAgZmluYWwgZWZmZWN0aXZlQmx1
+ciA9CiAgICAgICAgKGxpcXVpZEdsYXNzICYmIHdpZGdldC5ibHVyID4gMCAmJiB3aWRnZXQuYmx1
+ciA8IDIwKSA/IDIwLjAgOiB3aWRnZXQuYmx1cjsKICAgIGZpbmFsIGVmZmVjdGl2ZUJvcmRlckNv
+bG9yID0gd2lkZ2V0LmJvcmRlckNvbG9yICE9IG51bGwKICAgICAgICA/IChsaXF1aWRHbGFzcwog
+ICAgICAgICAgICA/IHdpZGdldC5ib3JkZXJDb2xvciEud2l0aFZhbHVlcygKICAgICAgICAgICAg
+ICAgIGFscGhhOiAod2lkZ2V0LmJvcmRlckNvbG9yIS5hICogMC42NSkuY2xhbXAoMC4wLCAxLjAp
+LAogICAgICAgICAgICAgICkKICAgICAgICAgICAgOiB3aWRnZXQuYm9yZGVyQ29sb3IhKQogICAg
+ICAgIDogKGxpcXVpZEdsYXNzCiAgICAgICAgICAgID8gQXBwQ29sb3JzLmdsYXNzQm9yZGVyLndp
+dGhWYWx1ZXMoCiAgICAgICAgICAgICAgICBhbHBoYTogKEFwcENvbG9ycy5nbGFzc0JvcmRlci5h
+ICogMC42NSkuY2xhbXAoMC4wLCAxLjApLAogICAgICAgICAgICAgICkKICAgICAgICAgICAgOiBB
+cHBDb2xvcnMuZ2xhc3NCb3JkZXIpOwogICAgZmluYWwgZWZmZWN0aXZlQ29sb3IgPSB3aWRnZXQu
+Y29sb3IgIT0gbnVsbAogICAgICAgID8gKGxpcXVpZEdsYXNzCiAgICAgICAgICAgID8gd2lkZ2V0
+LmNvbG9yIS53aXRoVmFsdWVzKAogICAgICAgICAgICAgICAgYWxwaGE6ICh3aWRnZXQuY29sb3Ih
+LmEgKiAwLjc4KS5jbGFtcCgwLjAsIDEuMCksCiAgICAgICAgICAgICAgKQogICAgICAgICAgICA6
+IHdpZGdldC5jb2xvciEpCiAgICAgICAgOiAobGlxdWlkR2xhc3MKICAgICAgICAgICAgPyBBcHBD
+b2xvcnMuZ2xhc3NXaGl0ZS53aXRoVmFsdWVzKAogICAgICAgICAgICAgICAgYWxwaGE6IChBcHBD
+b2xvcnMuZ2xhc3NXaGl0ZS5hICogMC43OCkuY2xhbXAoMC4wLCAxLjApLAogICAgICAgICAgICAg
+ICkKICAgICAgICAgICAgOiBBcHBDb2xvcnMuZ2xhc3NXaGl0ZSk7CgogICAgZmluYWwgY29udGFp
+bmVyID0gQ29udGFpbmVyKAogICAgICB3aWR0aDogd2lkZ2V0LndpZHRoLAogICAgICBoZWlnaHQ6
+IHdpZGdldC5oZWlnaHQsCiAgICAgIHBhZGRpbmc6IHdpZGdldC5wYWRkaW5nLAogICAgICBkZWNv
+cmF0aW9uOiBCb3hEZWNvcmF0aW9uKAogICAgICAgIGNvbG9yOiBlZmZlY3RpdmVDb2xvciwKICAg
+ICAgICBncmFkaWVudDogd2lkZ2V0LmdyYWRpZW50ID8/IEFwcENvbG9ycy5nbGFzc092ZXJsYXlH
+cmFkaWVudCwKICAgICAgICBib3JkZXJSYWRpdXM6IEJvcmRlclJhZGl1cy5jaXJjdWxhcih3aWRn
+ZXQuYm9yZGVyUmFkaXVzKSwKICAgICAgICBib3JkZXI6IHdpZGdldC5ib3JkZXIgPz8KICAgICAg
+ICAgICAgQm9yZGVyLmFsbCgKICAgICAgICAgICAgICBjb2xvcjogZWZmZWN0aXZlQm9yZGVyQ29s
+b3IsCiAgICAgICAgICAgICAgd2lkdGg6IDEuMCwKICAgICAgICAgICAgKSwKICAgICAgICBib3hT
+aGFkb3c6IHdpZGdldC5zaGFkb3dzID8/CiAgICAgICAgICAgIFsKICAgICAgICAgICAgICBCb3hT
+aGFkb3coCiAgICAgICAgICAgICAgICBjb2xvcjogQ29sb3JzLmJsYWNrLndpdGhWYWx1ZXMoYWxw
+aGE6IDAuMjApLAogICAgICAgICAgICAgICAgYmx1clJhZGl1czogMTQsCiAgICAgICAgICAgICAg
+ICBvZmZzZXQ6IGNvbnN0IE9mZnNldCgwLCA2KSwKICAgICAgICAgICAgICApLAogICAgICAgICAg
+ICBdLAogICAgICApLAogICAgICBjaGlsZDogd2lkZ2V0LmNoaWxkLAogICAgKTsKCiAgICAvLyBT
+a2lwIGV4cGVuc2l2ZSBCYWNrZHJvcEZpbHRlciBwYXNzIHdoZW4gYmx1ciA9PSAwICh1c2VkIGlu
+IGRlbnNlIHNjcm9sbGluZyBsaXN0cyBmb3IgMTIwZnBzKQogICAgZmluYWwgV2lkZ2V0IGNhcmRC
+b2R5ID0gZWZmZWN0aXZlQmx1ciA+IDAKICAgICAgICA/IENsaXBSUmVjdCgKICAgICAgICAgICAg
+Ym9yZGVyUmFkaXVzOiBCb3JkZXJSYWRpdXMuY2lyY3VsYXIod2lkZ2V0LmJvcmRlclJhZGl1cyks
+CiAgICAgICAgICAgIGNoaWxkOiBCYWNrZHJvcEZpbHRlcigKICAgICAgICAgICAgICBmaWx0ZXI6
+IEltYWdlRmlsdGVyLmJsdXIoCiAgICAgICAgICAgICAgICBzaWdtYVg6IGVmZmVjdGl2ZUJsdXIs
+CiAgICAgICAgICAgICAgICBzaWdtYVk6IGVmZmVjdGl2ZUJsdXIsCiAgICAgICAgICAgICAgKSwK
+ICAgICAgICAgICAgICBjaGlsZDogY29udGFpbmVyLAogICAgICAgICAgICApLAogICAgICAgICAg
+KQogICAgICAgIDogQ2xpcFJSZWN0KAogICAgICAgICAgICBib3JkZXJSYWRpdXM6IEJvcmRlclJh
+ZGl1cy5jaXJjdWxhcih3aWRnZXQuYm9yZGVyUmFkaXVzKSwKICAgICAgICAgICAgY2hpbGQ6IGNv
+bnRhaW5lciwKICAgICAgICAgICk7CgogICAgaWYgKHdpZGdldC5vblRhcCAhPSBudWxsKSB7CiAg
+ICAgIHJldHVybiBQYWRkaW5nKAogICAgICAgIHBhZGRpbmc6IHdpZGdldC5tYXJnaW4gPz8gRWRn
+ZUluc2V0cy56ZXJvLAogICAgICAgIGNoaWxkOiBHZXN0dXJlRGV0ZWN0b3IoCiAgICAgICAgICBv
+blRhcDogd2lkZ2V0Lm9uVGFwLAogICAgICAgICAgb25UYXBEb3duOiBfaGFuZGxlVGFwRG93biwK
+ICAgICAgICAgIG9uVGFwVXA6IF9oYW5kbGVUYXBVcCwKICAgICAgICAgIG9uVGFwQ2FuY2VsOiBf
+aGFuZGxlVGFwQ2FuY2VsLAogICAgICAgICAgYmVoYXZpb3I6IEhpdFRlc3RCZWhhdmlvci5vcGFx
+dWUsCiAgICAgICAgICBjaGlsZDogU2NhbGVUcmFuc2l0aW9uKAogICAgICAgICAgICBzY2FsZTog
+X3NjYWxlQW5pbWF0aW9uLAogICAgICAgICAgICBjaGlsZDogY2FyZEJvZHksCiAgICAgICAgICAp
+LAogICAgICAgICksCiAgICAgICk7CiAgICB9CgogICAgaWYgKHdpZGdldC5tYXJnaW4gIT0gbnVs
+bCkgewogICAgICByZXR1cm4gUGFkZGluZygKICAgICAgICBwYWRkaW5nOiB3aWRnZXQubWFyZ2lu
+ISwKICAgICAgICBjaGlsZDogY2FyZEJvZHksCiAgICAgICk7CiAgICB9CgogICAgcmV0dXJuIGNh
+cmRCb2R5OwogIH0KfQoK
