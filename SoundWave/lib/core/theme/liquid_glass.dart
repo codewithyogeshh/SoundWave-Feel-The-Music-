@@ -13,11 +13,9 @@ class LiquidGlass {
   /// Surface becomes more translucent.
   static const double _surfaceFactor = 0.78;
 
-  /// Border/highlight becomes more prominent.
-  static const double _borderFactor = 1.3;
-
-  /// Maximum border alpha to keep highlights from going fully opaque.
-  static const double _borderMax = 0.9;
+  /// Border becomes more translucent (consistent with surfaces); no boost,
+  /// since boosting already-high alphas (e.g. mini player 0.7) goes near-opaque.
+  static const double _borderFactor = 0.65;
 
   /// Effective blur for a surface.
   static double blur(double base, bool enabled) {
@@ -31,11 +29,11 @@ class LiquidGlass {
     return base.withValues(alpha: (base.a * _surfaceFactor).clamp(0.0, 1.0));
   }
 
-  /// Prominent highlight border color.
+  /// Translucent border color.
   static Color border(Color base, bool enabled) {
     if (!enabled) return base;
     return base.withValues(
-      alpha: (base.a * _borderFactor).clamp(0.0, _borderMax),
+      alpha: (base.a * _borderFactor).clamp(0.0, 1.0),
     );
   }
 
