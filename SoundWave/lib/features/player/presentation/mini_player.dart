@@ -8,7 +8,6 @@ import 'package:soundwave/core/widgets/glass_card.dart';
 import 'package:soundwave/core/widgets/gradient_button.dart';
 import 'package:soundwave/features/player/presentation/now_playing_screen.dart';
 import 'package:soundwave/shared/providers/library_provider.dart';
-import 'package:soundwave/shared/providers/playback_prefs_provider.dart';
 import 'package:soundwave/shared/providers/player_provider.dart';
 import 'package:soundwave/shared/providers/theme_provider.dart';
 
@@ -19,7 +18,6 @@ class MiniPlayer extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final playerState = ref.watch(playerProvider);
     final activeTheme = ref.watch(themeProvider);
-    final liquidGlass = ref.watch(liquidGlassProvider);
     final song = playerState.currentSong;
 
     if (song == null) {
@@ -50,7 +48,7 @@ class MiniPlayer extends ConsumerWidget {
         child: GlassCard(
           borderRadius: 30,
           blur: 26,
-          color: activeTheme.secondaryBackground.withValues(alpha: liquidGlass ? 0.72 : 0.92),
+          color: activeTheme.secondaryBackground.withValues(alpha: 0.92),
           // Lifted, saturated wash so the bar reads like a home-screen widget
           // instead of blending into the page behind it.
           gradient: LinearGradient(
@@ -63,7 +61,7 @@ class MiniPlayer extends ConsumerWidget {
             ],
             stops: const [0.0, 0.62, 1.0],
           ),
-          borderColor: activeTheme.highlightColor.withValues(alpha: liquidGlass ? 0.45 : 0.7),
+          borderColor: activeTheme.highlightColor.withValues(alpha: 0.7),
           shadows: [
             BoxShadow(
               color: activeTheme.primaryAccent.withValues(alpha: 0.45),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:soundwave/app/theme/app_colors.dart';
+import 'package:soundwave/core/theme/liquid_glass.dart';
 import 'package:soundwave/shared/providers/playback_prefs_provider.dart';
 
 class GlassCard extends ConsumerStatefulWidget {
@@ -100,15 +101,17 @@ class _GlassCardState extends ConsumerState<GlassCard>
   @override
   Widget build(BuildContext context) {
     final liquidGlass = ref.watch(liquidGlassProvider);
-    final effectiveBlur = liquidGlass && widget.blur > 0
-        ? (widget.blur < 20 ? 20.0 : widget.blur)
-        : widget.blur;
-    final effectiveBorderColor = widget.borderColor ??
-        (liquidGlass
-            ? Colors.white.withValues(alpha: 0.26)
+    final effectiveBlur = LiquidGlass.blur(widget.blur, liquidGlass);
+    final effectiveBorderColor = widget.borderColor != null
+        ? LiquidGlass.border(widget.borderColor!, liquidGlass)
+        : (liquidGlass
+            ? LiquidGlass.border(AppColors.glassBorder, true)
             : AppColors.glassBorder);
-    final effectiveColor = widget.color ??
-        (liquidGlass ? AppColors.glassWhite.withValues(alpha: 0.06) : AppColors.glassWhite);
+    final effectiveColor = widget.color != null
+        ? LiquidGlass.surface(widget.color!, liquidGlass)
+        : (liquidGlass
+            ? LiquidGlass.surface(AppColors.glassWhite, true)
+            : AppColors.glassWhite);
 
     final container = Container(
       width: widget.width,

@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:soundwave/app/theme/app_colors.dart';
 import 'package:soundwave/app/theme/theme_model.dart';
 import 'package:soundwave/core/widgets/glass_card.dart';
-import 'package:soundwave/shared/providers/playback_prefs_provider.dart';
 import 'package:soundwave/shared/providers/theme_provider.dart';
 
 class FloatingBottomNavBar extends ConsumerWidget {
@@ -20,7 +19,6 @@ class FloatingBottomNavBar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final activeTheme = ref.watch(themeProvider);
-    final liquidGlass = ref.watch(liquidGlassProvider);
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
 
     return Container(
@@ -28,8 +26,8 @@ class FloatingBottomNavBar extends ConsumerWidget {
       child: GlassCard(
         borderRadius: 30,
         blur: 24,
-        color: activeTheme.secondaryBackground.withValues(alpha: liquidGlass ? 0.68 : 0.86),
-        borderColor: activeTheme.primaryAccent.withValues(alpha: liquidGlass ? 0.42 : 0.25),
+        color: activeTheme.secondaryBackground.withValues(alpha: 0.86),
+        borderColor: activeTheme.primaryAccent.withValues(alpha: 0.25),
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
