@@ -1,258 +1,456 @@
-aW1wb3J0ICdwYWNrYWdlOmZsdXR0ZXIvbWF0ZXJpYWwuZGFydCc7CgplbnVtIEFwcFRoZW1lVHlw
-ZSB7CiAgY3liZXJOZW9uLAogIG1pZG5pZ2h0T2xlZCwKICByb3lhbEFtZXRoeXN0LAogIGVtZXJh
-bGRBdXJvcmEsCiAgY3JpbXNvbkVjbGlwc2UsCiAgc29sYXJGbGFyZSwKICBhcmN0aWNQdWxzZSwK
-ICB2b2x0YWdlTGltZSwKICBvY2VhbkRlZXAsCiAgc3Vuc2V0RW1iZXIsCiAgZm9yZXN0TW9zcywK
-ICByb3NlUXVhcnR6LAogIGxpcXVpZEdsYXNzOwoKICBTdHJpbmcgZ2V0IGxhYmVsIHsKICAgIHN3
-aXRjaCAodGhpcykgewogICAgICBjYXNlIEFwcFRoZW1lVHlwZS5jeWJlck5lb246CiAgICAgICAg
-cmV0dXJuICdDeWJlciBOZW9uJzsKICAgICAgY2FzZSBBcHBUaGVtZVR5cGUubWlkbmlnaHRPbGVk
-OgogICAgICAgIHJldHVybiAnTWlkbmlnaHQgT2JzaWRpYW4nOwogICAgICBjYXNlIEFwcFRoZW1l
-VHlwZS5yb3lhbEFtZXRoeXN0OgogICAgICAgIHJldHVybiAnUm95YWwgQW1ldGh5c3QnOwogICAg
-ICBjYXNlIEFwcFRoZW1lVHlwZS5lbWVyYWxkQXVyb3JhOgogICAgICAgIHJldHVybiAnRW1lcmFs
-ZCBBdXJvcmEnOwogICAgICBjYXNlIEFwcFRoZW1lVHlwZS5jcmltc29uRWNsaXBzZToKICAgICAg
-ICByZXR1cm4gJ0NyaW1zb24gRWNsaXBzZSc7CiAgICAgIGNhc2UgQXBwVGhlbWVUeXBlLnNvbGFy
-RmxhcmU6CiAgICAgICAgcmV0dXJuICdTb2xhciBGbGFyZSc7CiAgICAgIGNhc2UgQXBwVGhlbWVU
-eXBlLmFyY3RpY1B1bHNlOgogICAgICAgIHJldHVybiAnQXJjdGljIFB1bHNlJzsKICAgICAgY2Fz
-ZSBBcHBUaGVtZVR5cGUudm9sdGFnZUxpbWU6CiAgICAgICAgcmV0dXJuICdWb2x0YWdlIExpbWUn
-OwogICAgICBjYXNlIEFwcFRoZW1lVHlwZS5vY2VhbkRlZXA6CiAgICAgICAgcmV0dXJuICdPY2Vh
-biBEZWVwJzsKICAgICAgY2FzZSBBcHBUaGVtZVR5cGUuc3Vuc2V0RW1iZXI6CiAgICAgICAgcmV0
-dXJuICdTdW5zZXQgRW1iZXInOwogICAgICBjYXNlIEFwcFRoZW1lVHlwZS5mb3Jlc3RNb3NzOgog
-ICAgICAgIHJldHVybiAnRm9yZXN0IE1vc3MnOwogICAgICBjYXNlIEFwcFRoZW1lVHlwZS5yb3Nl
-UXVhcnR6OgogICAgICAgIHJldHVybiAnUm9zZSBRdWFydHonOwogICAgICBjYXNlIEFwcFRoZW1l
-VHlwZS5saXF1aWRHbGFzczoKICAgICAgICByZXR1cm4gJ0xpcXVpZCBHbGFzcyc7CiAgICB9CiAg
-fQoKICBTdHJpbmcgZ2V0IGRlc2NyaXB0aW9uIHsKICAgIHN3aXRjaCAodGhpcykgewogICAgICBj
-YXNlIEFwcFRoZW1lVHlwZS5jeWJlck5lb246CiAgICAgICAgcmV0dXJuICdEZWVwIG1pZG5pZ2h0
-IG5hdnkgd2l0aCBlbGVjdHJpYyBibHVlIGFuZCBtYWdlbnRhIGdsb3cnOwogICAgICBjYXNlIEFw
-cFRoZW1lVHlwZS5taWRuaWdodE9sZWQ6CiAgICAgICAgcmV0dXJuICdQdXJlIDEwMCUgT0xFRCBi
-bGFjayB3aXRoIGx1eHVyeSBnb2xkIGFuZCBhbWJlciBnbG93JzsKICAgICAgY2FzZSBBcHBUaGVt
-ZVR5cGUucm95YWxBbWV0aHlzdDoKICAgICAgICByZXR1cm4gJ0RlZXAgdmVsdmV0IHB1cnBsZSB3
-aXRoIGxpbGFjIGFuZCB2aW9sZXQgcmFkaWFuY2UnOwogICAgICBjYXNlIEFwcFRoZW1lVHlwZS5l
-bWVyYWxkQXVyb3JhOgogICAgICAgIHJldHVybiAnQ3liZXJwdW5rIG1hdHJpeCBzbGF0ZSB3aXRo
-IG1pbnQgZW1lcmFsZCBhbmQgZWxlY3RyaWMgdGVhbCc7CiAgICAgIGNhc2UgQXBwVGhlbWVUeXBl
-LmNyaW1zb25FY2xpcHNlOgogICAgICAgIHJldHVybiAnVmFtcGlyZSBkYXJrIHdpbmUgd2l0aCBu
-ZW9uIHJvc2UgYW5kIHN1bnNldCBjb3JhbCc7CiAgICAgIGNhc2UgQXBwVGhlbWVUeXBlLnNvbGFy
-RmxhcmU6CiAgICAgICAgcmV0dXJuICdNb2x0ZW4gZXNwcmVzc28gd2l0aCBhbWJlciBzdW5maXJl
-IGFuZCBidXJudC1vcmFuZ2UgaGVhdCc7CiAgICAgIGNhc2UgQXBwVGhlbWVUeXBlLmFyY3RpY1B1
-bHNlOgogICAgICAgIHJldHVybiAnR2xhY2llciBuYXZ5IHdpdGggaWNlIGN5YW4gYW5kIGZyb3pl
-biBwZXJpd2lua2xlIGxpZ2h0JzsKICAgICAgY2FzZSBBcHBUaGVtZVR5cGUudm9sdGFnZUxpbWU6
-CiAgICAgICAgcmV0dXJuICdCbGFja291dCBvbGl2ZSB3aXRoIGFjaWQgbGltZSBhbmQgdWx0cmF2
-aW9sZXQgdm9sdGFnZSc7CiAgICAgIGNhc2UgQXBwVGhlbWVUeXBlLm9jZWFuRGVlcDoKICAgICAg
-ICByZXR1cm4gJ0FieXNzYWwgbmF2eSB3aXRoIGN5YW4gdGVhbCBhbmQgYmlvbHVtaW5lc2NlbnQg
-Z2xvdyc7CiAgICAgIGNhc2UgQXBwVGhlbWVUeXBlLnN1bnNldEVtYmVyOgogICAgICAgIHJldHVy
-biAnRGFyayBlbWJlciB3aXRoIGJ1cm50IG9yYW5nZSBhbmQgcm9zZSBoZWF0JzsKICAgICAgY2Fz
-ZSBBcHBUaGVtZVR5cGUuZm9yZXN0TW9zczogCiAgICAgICAgcmV0dXJuICdEZWVwIGZvcmVzdCB3
-aXRoIG1vc3MgZ3JlZW4gYW5kIGxpbWUgZ2xvdyc7CiAgICAgIGNhc2UgQXBwVGhlbWVUeXBlLnJv
-c2VRdWFydHo6CiAgICAgICAgcmV0dXJuICdEYXJrIHJvc2Ugd2l0aCBwaW5rIGFuZCBibHVzaCBn
-bG93JzsKICAgICAgY2FzZSBBcHBUaGVtZVR5cGUubGlxdWlkR2xhc3M6CiAgICAgICAgcmV0dXJu
-ICdpT1Mtc3R5bGUgZnJvc3RlZCB0cmFuc2x1Y2VudCBtYXRlcmlhbCB3aXRoIGljeSBnbGFzcyBz
-dXJmYWNlcyc7CiAgICB9CiAgfQoKICBDb2xvciBnZXQgcHJpbWFyeUJhY2tncm91bmQgewogICAg
-c3dpdGNoICh0aGlzKSB7CiAgICAgIGNhc2UgQXBwVGhlbWVUeXBlLmN5YmVyTmVvbjoKICAgICAg
-ICByZXR1cm4gY29uc3QgQ29sb3IoMHhGRjEwMTczNSk7CiAgICAgIGNhc2UgQXBwVGhlbWVUeXBl
-Lm1pZG5pZ2h0T2xlZDoKICAgICAgICByZXR1cm4gY29uc3QgQ29sb3IoMHhGRjA1MDUwOCk7CiAg
-ICAgIGNhc2UgQXBwVGhlbWVUeXBlLnJveWFsQW1ldGh5c3Q6CiAgICAgICAgcmV0dXJuIGNvbnN0
-IENvbG9yKDB4RkYxMzA5MjQpOwogICAgICBjYXNlIEFwcFRoZW1lVHlwZS5lbWVyYWxkQXVyb3Jh
-OgogICAgICAgIHJldHVybiBjb25zdCBDb2xvcigweEZGMDYxNTE0KTsKICAgICAgY2FzZSBBcHBU
-aGVtZVR5cGUuY3JpbXNvbkVjbGlwc2U6CiAgICAgICAgcmV0dXJuIGNvbnN0IENvbG9yKDB4RkYx
-OTA4MEUpOwogICAgICBjYXNlIEFwcFRoZW1lVHlwZS5zb2xhckZsYXJlOgogICAgICAgIHJldHVy
-biBjb25zdCBDb2xvcigweEZGMTcxMDA2KTsKICAgICAgY2FzZSBBcHBUaGVtZVR5cGUuYXJjdGlj
-UHVsc2U6CiAgICAgICAgcmV0dXJuIGNvbnN0IENvbG9yKDB4RkYwNzEzMjApOwogICAgICBjYXNl
-IEFwcFRoZW1lVHlwZS52b2x0YWdlTGltZToKICAgICAgICByZXR1cm4gY29uc3QgQ29sb3IoMHhG
-RjBDMEYwNSk7CiAgICAgIGNhc2UgQXBwVGhlbWVUeXBlLm9jZWFuRGVlcDoKICAgICAgICByZXR1
-cm4gY29uc3QgQ29sb3IoMHhGRjA2MTQyOCk7CiAgICAgIGNhc2UgQXBwVGhlbWVUeXBlLnN1bnNl
-dEVtYmVyOgogICAgICAgIHJldHVybiBjb25zdCBDb2xvcigweEZGMTAwNjA0KTsKICAgICAgY2Fz
-ZSBBcHBUaGVtZVR5cGUuZm9yZXN0TW9zczogCiAgICAgICAgcmV0dXJuIGNvbnN0IENvbG9yKDB4
-RkYwQTE0MDgpOwogICAgICBjYXNlIEFwcFRoZW1lVHlwZS5yb3NlUXVhcnR6OgogICAgICAgIHJl
-dHVybiBjb25zdCBDb2xvcigweEZGMUEwQTE0KTsKICAgICAgY2FzZSBBcHBUaGVtZVR5cGUubGlx
-dWlkR2xhc3M6CiAgICAgICAgcmV0dXJuIGNvbnN0IENvbG9yKDB4RkYwQTE2MjgpOwogICAgfQog
-IH0KCiAgQ29sb3IgZ2V0IHNlY29uZGFyeUJhY2tncm91bmQgewogICAgc3dpdGNoICh0aGlzKSB7
-CiAgICAgIGNhc2UgQXBwVGhlbWVUeXBlLmN5YmVyTmVvbjoKICAgICAgICByZXR1cm4gY29uc3Qg
-Q29sb3IoMHhGRjE3MjQ1NCk7CiAgICAgIGNhc2UgQXBwVGhlbWVUeXBlLm1pZG5pZ2h0T2xlZDoK
-ICAgICAgICByZXR1cm4gY29uc3QgQ29sb3IoMHhGRjExMTExOCk7CiAgICAgIGNhc2UgQXBwVGhl
-bWVUeXBlLnJveWFsQW1ldGh5c3Q6CiAgICAgICAgcmV0dXJuIGNvbnN0IENvbG9yKDB4RkYxRTFF
-MzgpOwogICAgICBjYXNlIEFwcFRoZW1lVHlwZS5lbWVyYWxkQXVyb3JhOgogICAgICAgIHJldHVy
-biBjb25zdCBDb2xvcigweEZGMEMyNjI0KTsKICAgICAgY2FzZSBBcHBUaGVtZVR5cGUuY3JpbXNv
-bkVjbGlwc2U6CiAgICAgICAgcmV0dXJuIGNvbnN0IENvbG9yKDB4RkYyODBDMTcpOwogICAgICBj
-YXNlIEFwcFRoZW1lVHlwZS5zb2xhckZsYXJlOgogICAgICAgIHJldHVybiBjb25zdCBDb2xvcigw
-eEZGMjQxNzA4KTsKICAgICAgY2FzZSBBcHBUaGVtZVR5cGUuYXJjdGljUHVsc2U6CiAgICAgICAg
-cmV0dXJuIGNvbnN0IENvbG9yKDB4RkYwRDIwMzMpOwogICAgICBjYXNlIEFwcFRoZW1lVHlwZS52
-b2x0YWdlTGltZToKICAgICAgICByZXR1cm4gY29uc3QgQ29sb3IoMHhGRjE2MUIwQSk7CiAgICAg
-IGNhc2UgQXBwVGhlbWVUeXBlLm9jZWFuRGVlcDoKICAgICAgICByZXR1cm4gY29uc3QgQ29sb3Io
-MHhGRjBEMjI0MCk7CiAgICAgIGNhc2UgQXBwVGhlbWVUeXBlLnN1bnNldEVtYmVyOgogICAgICAg
-IHJldHVybiBjb25zdCBDb2xvcigweEZGMkUxQTEyKTsKICAgICAgY2FzZSBBcHBUaGVtZVR5cGUu
-Zm9yZXN0TW9zczogCiAgICAgICAgcmV0dXJuIGNvbnN0IENvbG9yKDB4RkYxNDIyMTApOwogICAg
-ICBjYXNlIEFwcFRoZW1lVHlwZS5yb3NlUXVhcnR6OgogICAgICAgIHJldHVybiBjb25zdCBDb2xv
-cigweEZGMkUxMjI0KTsKICAgICAgY2FzZSBBcHBUaGVtZVR5cGUubGlxdWlkR2xhc3M6CiAgICAg
-ICAgcmV0dXJuIGNvbnN0IENvbG9yKDB4RkYxMzIyNDApOwogICAgfQogIH0KCiAgQ29sb3IgZ2V0
-IGRlZXBCYWNrZ3JvdW5kIHsKICAgIHN3aXRjaCAodGhpcykgewogICAgICBjYXNlIEFwcFRoZW1l
-VHlwZS5jeWJlck5lb246CiAgICAgICAgcmV0dXJuIGNvbnN0IENvbG9yKDB4RkYwOTBGMjcpOwog
-ICAgICBjYXNlIEFwcFRoZW1lVHlwZS5taWRuaWdodE9sZWQ6CiAgICAgICAgcmV0dXJuIGNvbnN0
-IENvbG9yKDB4RkYwMDAwMDApOwogICAgICBjYXNlIEFwcFRoZW1lVHlwZS5yb3lhbEFtZXRoeXN0
-OgogICAgICAgIHJldHVybiBjb25zdCBDb2xvcigweEZGMEMwNTE3KTsKICAgICAgY2FzZSBBcHBU
-aGVtZVR5cGUuZW1lcmFsZEF1cm9yYToKICAgICAgICByZXR1cm4gY29uc3QgQ29sb3IoMHhGRjAz
-MEQwQyk7CiAgICAgIGNhc2UgQXBwVGhlbWVUeXBlLmNyaW1zb25FY2xpcHNlOgogICAgICAgIHJl
-dHVybiBjb25zdCBDb2xvcigweEZGMTAwMzA4KTsKICAgICAgY2FzZSBBcHBUaGVtZVR5cGUuc29s
-YXJGbGFyZToKICAgICAgICByZXR1cm4gY29uc3QgQ29sb3IoMHhGRjBCMDcwMik7CiAgICAgIGNh
-c2UgQXBwVGhlbWVUeXBlLmFyY3RpY1B1bHNlOgogICAgICAgIHJldHVybiBjb25zdCBDb2xvcigw
-eEZGMDMwQTEyKTsKICAgICAgY2FzZSBBcHBUaGVtZVR5cGUudm9sdGFnZUxpbWU6CiAgICAgICAg
-cmV0dXJuIGNvbnN0IENvbG9yKDB4RkYwNTA3MDEpOwogICAgICBjYXNlIEFwcFRoZW1lVHlwZS5v
-Y2VhbkRlZXA6CiAgICAgICAgcmV0dXJuIGNvbnN0IENvbG9yKDB4RkYwMjBBMTgpOwogICAgICBj
-YXNlIEFwcFRoZW1lVHlwZS5zdW5zZXRFbWJlcjoKICAgICAgICByZXR1cm4gY29uc3QgQ29sb3Io
-MHhGRjEwMDYwNCk7CiAgICAgIGNhc2UgQXBwVGhlbWVUeXBlLmZvcmVzdE1vc3M6CiAgICAgICAg
-cmV0dXJuIGNvbnN0IENvbG9yKDB4RkYwNTBBMDQpOwogICAgICBjYXNlIEFwcFRoZW1lVHlwZS5y
-b3NlUXVhcnR6OgogICAgICAgIHJldHVybiBjb25zdCBDb2xvcigweEZGMTAwNTBDKTsKICAgICAg
-Y2FzZSBBcHBUaGVtZVR5cGUubGlxdWlkR2xhc3M6CiAgICAgICAgcmV0dXJuIGNvbnN0IENvbG9y
-KDB4RkYwNTBCMTgpOwogICAgfQogIH0KCiAgQ29sb3IgZ2V0IHByaW1hcnlBY2NlbnQgewogICAg
-c3dpdGNoICh0aGlzKSB7CiAgICAgIGNhc2UgQXBwVGhlbWVUeXBlLmN5YmVyTmVvbjoKICAgICAg
-ICByZXR1cm4gY29uc3QgQ29sb3IoMHhGRjREOUVGRik7CiAgICAgIGNhc2UgQXBwVGhlbWVUeXBl
-Lm1pZG5pZ2h0T2xlZDoKICAgICAgICByZXR1cm4gY29uc3QgQ29sb3IoMHhGRkZGRDcwMCk7CiAg
-ICAgIGNhc2UgQXBwVGhlbWVUeXBlLnJveWFsQW1ldGh5c3Q6CiAgICAgICAgcmV0dXJuIGNvbnN0
-IENvbG9yKDB4RkY5RDRFREQpOwogICAgICBjYXNlIEFwcFRoZW1lVHlwZS5lbWVyYWxkQXVyb3Jh
-OgogICAgICAgIHJldHVybiBjb25zdCBDb2xvcigweEZGMDBGNUEwKTsKICAgICAgY2FzZSBBcHBU
-aGVtZVR5cGUuY3JpbXNvbkVjbGlwc2U6CiAgICAgICAgcmV0dXJuIGNvbnN0IENvbG9yKDB4RkZG
-RjAwNTUpOwogICAgICBjYXNlIEFwcFRoZW1lVHlwZS5zb2xhckZsYXJlOgogICAgICAgIHJldHVy
-biBjb25zdCBDb2xvcigweEZGRkZCMjAwKTsKICAgICAgY2FzZSBBcHBUaGVtZVR5cGUuYXJjdGlj
-UHVsc2U6CiAgICAgICAgcmV0dXJuIGNvbnN0IENvbG9yKDB4RkY2NEY0RkYpOwogICAgICBjYXNl
-IEFwcFRoZW1lVHlwZS52b2x0YWdlTGltZToKICAgICAgICByZXR1cm4gY29uc3QgQ29sb3IoMHhG
-RkM2RkYwMCk7CiAgICAgIGNhc2UgQXBwVGhlbWVUeXBlLm9jZWFuRGVlcDoKICAgICAgICByZXR1
-cm4gY29uc3QgQ29sb3IoMHhGRjAwQjREOCk7CiAgICAgIGNhc2UgQXBwVGhlbWVUeXBlLnN1bnNl
-dEVtYmVyOgogICAgICAgIHJldHVybiBjb25zdCBDb2xvcigweEZGRkY2QjM1KTsKICAgICAgY2Fz
-ZSBBcHBUaGVtZVR5cGUuZm9yZXN0TW9zczoKICAgICAgICByZXR1cm4gY29uc3QgQ29sb3IoMHhG
-RjRDQUY1MCk7CiAgICAgIGNhc2UgQXBwVGhlbWVUeXBlLnJvc2VRdWFydHo6CiAgICAgICAgcmV0
-dXJuIGNvbnN0IENvbG9yKDB4RkZFOTFFNjMpOwogICAgICBjYXNlIEFwcFRoZW1lVHlwZS5saXF1
-aWRHbGFzczoKICAgICAgICByZXR1cm4gY29uc3QgQ29sb3IoMHhGRjY0RDJGRik7CiAgICB9CiAg
-fQoKICBDb2xvciBnZXQgc2Vjb25kYXJ5QWNjZW50IHsKICAgIHN3aXRjaCAodGhpcykgewogICAg
-ICBjYXNlIEFwcFRoZW1lVHlwZS5jeWJlck5lb246CiAgICAgICAgcmV0dXJuIGNvbnN0IENvbG9y
-KDB4RkZBNDVDRkYpOwogICAgICBjYXNlIEFwcFRoZW1lVHlwZS5taWRuaWdodE9sZWQ6CiAgICAg
-ICAgcmV0dXJuIGNvbnN0IENvbG9yKDB4RkZGRjkxMDApOwogICAgICBjYXNlIEFwcFRoZW1lVHlw
-ZS5yb3lhbEFtZXRoeXN0OgogICAgICAgIHJldHVybiBjb25zdCBDb2xvcigweEZGQzc3REZGKTsK
-ICAgICAgY2FzZSBBcHBUaGVtZVR5cGUuZW1lcmFsZEF1cm9yYToKICAgICAgICByZXR1cm4gY29u
-c3QgQ29sb3IoMHhGRjAwRDlGNSk7CiAgICAgIGNhc2UgQXBwVGhlbWVUeXBlLmNyaW1zb25FY2xp
-cHNlOgogICAgICAgIHJldHVybiBjb25zdCBDb2xvcigweEZGRkY0RDZEKTsKICAgICAgY2FzZSBB
-cHBUaGVtZVR5cGUuc29sYXJGbGFyZToKICAgICAgICByZXR1cm4gY29uc3QgQ29sb3IoMHhGRkZG
-NkEwMCk7CiAgICAgIGNhc2UgQXBwVGhlbWVUeXBlLmFyY3RpY1B1bHNlOgogICAgICAgIHJldHVy
-biBjb25zdCBDb2xvcigweEZGNUI4Q0ZGKTsKICAgICAgY2FzZSBBcHBUaGVtZVR5cGUudm9sdGFn
-ZUxpbWU6CiAgICAgICAgcmV0dXJuIGNvbnN0IENvbG9yKDB4RkY4QTVDRkYpOwogICAgICBjYXNl
-IEFwcFRoZW1lVHlwZS5vY2VhbkRlZXA6CiAgICAgICAgcmV0dXJuIGNvbnN0IENvbG9yKDB4RkYw
-MDc3QjYpOwogICAgICBjYXNlIEFwcFRoZW1lVHlwZS5zdW5zZXRFbWJlcjoKICAgICAgICByZXR1
-cm4gY29uc3QgQ29sb3IoMHhGRkZGOEM0Mik7CiAgICAgIGNhc2UgQXBwVGhlbWVUeXBlLmZvcmVz
-dE1vc3M6CiAgICAgICAgcmV0dXJuIGNvbnN0IENvbG9yKDB4RkY4QkMzNEEpOwogICAgICBjYXNl
-IEFwcFRoZW1lVHlwZS5yb3NlUXVhcnR6OgogICAgICAgIHJldHVybiBjb25zdCBDb2xvcigweEZG
-RjA2MjkyKTsKICAgICAgY2FzZSBBcHBUaGVtZVR5cGUubGlxdWlkR2xhc3M6CiAgICAgICAgcmV0
-dXJuIGNvbnN0IENvbG9yKDB4RkZCRjVBRjIpOwogICAgfQogIH0KCiAgQ29sb3IgZ2V0IGhpZ2hs
-aWdodENvbG9yIHsKICAgIHN3aXRjaCAodGhpcykgewogICAgICBjYXNlIEFwcFRoZW1lVHlwZS5j
-eWJlck5lb246CiAgICAgICAgcmV0dXJuIGNvbnN0IENvbG9yKDB4RkZFNjZCRUYpOwogICAgICBj
-YXNlIEFwcFRoZW1lVHlwZS5taWRuaWdodE9sZWQ6CiAgICAgICAgcmV0dXJuIGNvbnN0IENvbG9y
-KDB4RkZGRkI3MDMpOwogICAgICBjYXNlIEFwcFRoZW1lVHlwZS5yb3lhbEFtZXRoeXN0OgogICAg
-ICAgIHJldHVybiBjb25zdCBDb2xvcigweEZGRTBBQUZGKTsKICAgICAgY2FzZSBBcHBUaGVtZVR5
-cGUuZW1lcmFsZEF1cm9yYToKICAgICAgICByZXR1cm4gY29uc3QgQ29sb3IoMHhGRjcwRkZENik7
-CiAgICAgIGNhc2UgQXBwVGhlbWVUeXBlLmNyaW1zb25FY2xpcHNlOgogICAgICAgIHJldHVybiBj
-b25zdCBDb2xvcigweEZGRkY3NThGKTsKICAgICAgY2FzZSBBcHBUaGVtZVR5cGUuc29sYXJGbGFy
-ZToKICAgICAgICByZXR1cm4gY29uc3QgQ29sb3IoMHhGRkZGRTA4QSk7CiAgICAgIGNhc2UgQXBw
-VGhlbWVUeXBlLmFyY3RpY1B1bHNlOgogICAgICAgIHJldHVybiBjb25zdCBDb2xvcigweEZGRDhG
-QkZGKTsKICAgICAgY2FzZSBBcHBUaGVtZVR5cGUudm9sdGFnZUxpbWU6CiAgICAgICAgcmV0dXJu
-IGNvbnN0IENvbG9yKDB4RkZFOEZGOEEpOwogICAgICBjYXNlIEFwcFRoZW1lVHlwZS5vY2VhbkRl
-ZXA6CiAgICAgICAgcmV0dXJuIGNvbnN0IENvbG9yKDB4RkY5MEUwRUYpOwogICAgICBjYXNlIEFw
-cFRoZW1lVHlwZS5zdW5zZXRFbWJlcjoKICAgICAgICByZXR1cm4gY29uc3QgQ29sb3IoMHhGRkZG
-QjM0Nyk7CiAgICAgIGNhc2UgQXBwVGhlbWVUeXBlLmZvcmVzdE1vc3M6CiAgICAgICAgcmV0dXJu
-IGNvbnN0IENvbG9yKDB4RkZDNUUxQTUpOwogICAgICBjYXNlIEFwcFRoZW1lVHlwZS5yb3NlUXVh
-cnR6OgogICAgICAgIHJldHVybiBjb25zdCBDb2xvcigweEZGRjhCQkQwKTsKICAgICAgY2FzZSBB
-cHBUaGVtZVR5cGUubGlxdWlkR2xhc3M6CiAgICAgICAgcmV0dXJuIGNvbnN0IENvbG9yKDB4RkZG
-RkZGRkYpOwogICAgfQogIH0KCiAgTGluZWFyR3JhZGllbnQgZ2V0IGJhY2tncm91bmRHcmFkaWVud
-CB7CiAgICBzd2l0Y2ggKHRoaXMpIHsKICAgICAgY2FzZSBBcHBUaGVtZVR5cGUuY3liZXJOZW9u
-OgogICAgICAgIHJldHVybiBjb25zdCBMaW5lYXJHcmFkaWVudCgKICAgICAgICAgIGJlZ2luOiBB
-bGlnbm1lbnQudG9wQ2VudGVyLAogICAgICAgICAgZW5kOiBBbGlnbm1lbnQuYm90dG9tQ2VudGVy
-LAogICAgICAgICAgY29sb3JzOiBbCiAgICAgICAgICAgIENvbG9yKDB4RkYxNDFENDQpLAogICAg
-ICAgICAgICBDb2xvcigweEZGMTAxNzM1KSwKICAgICAgICAgICAgQ29sb3IoMHhGRjA5MEYyNyks
-CiAgICAgICAgICBdLAogICAgICAgICk7CiAgICAgIGNhc2UgQXBwVGhlbWVUeXBlLm1pZG5pZ2h0
-T2xlZDoKICAgICAgICByZXR1cm4gY29uc3QgTGluZWFyR3JhZGllbnQoCiAgICAgICAgICBiZWdp
-bjogQWxpZ25tZW50LnRvcENlbnRlciwKICAgICAgICAgIGVuZDogQWxpZ25tZW50LmJvdHRvbUNl
-bnRlciwKICAgICAgICAgIGNvbG9yczogWwogICAgICAgICAgICBDb2xvcigweEZGMEYwRjE2KSwK
-ICAgICAgICAgICAgQ29sb3IoMHhGRjA1MDUwOCksCiAgICAgICAgICAgIENvbG9yKDB4RkYwMDAw
-MDApLAogICAgICAgICAgXSwKICAgICAgICApOwogICAgICBjYXNlIEFwcFRoZW1lVHlwZS5yb3lh
-bEFtZXRoeXN0OgogICAgICAgIHJldHVybiBjb25zdCBMaW5lYXJHcmFkaWVudCgKICAgICAgICAg
-IGJlZ2luOiBBbGlnbm1lbnQudG9wQ2VudGVyLAogICAgICAgICAgZW5kOiBBbGlnbm1lbnQuYm90
-dG9tQ2VudGVyLAogICAgICAgICAgY29sb3JzOiBbCiAgICAgICAgICAgIENvbG9yKDB4RkYxRTBF
-MzgpLAogICAgICAgICAgICBDb2xvcigweEZGMTMwOTI0KSwKICAgICAgICAgICAgQ29sb3IoMHhG
-RjBDMDUxNyksCiAgICAgICAgICBdLAogICAgICAgICk7CiAgICAgIGNhc2UgQXBwVGhlbWVUeXBl
-LmVtZXJhbGRBdXJvcmE6CiAgICAgICAgcmV0dXJuIGNvbnN0IExpbmVhckdyYWRpZW50KAogICAg
-ICAgICAgYmVnaW46IEFsaWdubWVudC50b3BDZW50ZXIsCiAgICAgICAgICBlbmQ6IEFsaWdubWVu
-dC5ib3R0b21DZW50ZXIsCiAgICAgICAgICBjb2xvcnM6IFsKICAgICAgICAgICAgQ29sb3IoMHhG
-RjBEMkIyOCksCiAgICAgICAgICAgIENvbG9yKDB4RkYwNjE1MTQpLAogICAgICAgICAgICBDb2xv
-cigweEZGMDMwRDBDKSwKICAgICAgICAgIF0sCiAgICAgICAgKTsKICAgICAgY2FzZSBBcHBUaGVt
-ZVR5cGUuY3JpbXNvbkVjbGlwc2U6CiAgICAgICAgcmV0dXJuIGNvbnN0IExpbmVhckdyYWRpZW50
-KAogICAgICAgICAgYmVnaW46IEFsaWdubWVudC50b3BDZW50ZXIsCiAgICAgICAgICBlbmQ6IEFs
-aWdubWVudC5ib3R0b21DZW50ZXIsCiAgICAgICAgICBjb2xvcnM6IFsKICAgICAgICAgICAgQ29s
-b3IoMHhGRjJCMEUxQiksCiAgICAgICAgICAgIENvbG9yKDB4RkYxOTA4MEUpLAogICAgICAgICAg
-ICBDb2xvcigweEZGMTAwMzA4KSwKICAgICAgICAgIF0sCiAgICAgICAgKTsKICAgICAgY2FzZSBB
-cHBUaGVtZVR5cGUuc29sYXJGbGFyZToKICAgICAgICByZXR1cm4gY29uc3QgTGluZWFyR3JhZGll
-bnQoCiAgICAgICAgICBiZWdpbjogQWxpZ25tZW50LnRvcENlbnRlciwKICAgICAgICAgIGVuZDog
-QWxpZ25tZW50LmJvdHRvbUNlbnRlciwKICAgICAgICAgIGNvbG9yczogWwogICAgICAgICAgICBD
-b2xvcigweEZGMkIxQjA4KSwKICAgICAgICAgICAgQ29sb3IoMHhGRjE3MTAwNiksCiAgICAgICAg
-ICAgIENvbG9yKDB4RkYwQjA3MDIpLAogICAgICAgICAgXSwKICAgICAgICApOwogICAgICBjYXNl
-IEFwcFRoZW1lVHlwZS5hcmN0aWNQdWxzZToKICAgICAgICByZXR1cm4gY29uc3QgTGluZWFyR3Jh
-ZGllbnQoCiAgICAgICAgICBiZWdpbjogQWxpZ25tZW50LnRvcENlbnRlciwKICAgICAgICAgIGVu
-ZDogQWxpZ25tZW50LmJvdHRvbUNlbnRlciwKICAgICAgICAgIGNvbG9yczogWwogICAgICAgICAg
-ICBDb2xvcigweEZGMEUyQTQyKSwKICAgICAgICAgICAgQ29sb3IoMHhGRjA3MTMyMCksCiAgICAg
-ICAgICAgIENvbG9yKDB4RkYwMzBBMTIpLAogICAgICAgICAgXSwKICAgICAgICApOwogICAgICBj
-YXNlIEFwcFRoZW1lVHlwZS52b2x0YWdlTGltZToKICAgICAgICByZXR1cm4gY29uc3QgTGluZWFy
-R3JhZGllbnQoCiAgICAgICAgICBiZWdpbjogQWxpZ25tZW50LnRvcENlbnRlciwKICAgICAgICAg
-IGVuZDogQWxpZ25tZW50LmJvdHRvbUNlbnRlciwKICAgICAgICAgIGNvbG9yczogWwogICAgICAg
-ICAgICBDb2xvcigweEZGMUIyMjBDKSwKICAgICAgICAgICAgQ29sb3IoMHhGRjBDMEYwNSksCiAg
-ICAgICAgICAgIENvbG9yKDB4RkYwNTA3MDEpLAogICAgICAgICAgXSwKICAgICAgICApOwogICAg
-ICBjYXNlIEFwcFRoZW1lVHlwZS5vY2VhbkRlZXA6CiAgICAgICAgcmV0dXJuIGNvbnN0IExpbmVh
-ckdyYWRpZW50KAogICAgICAgICAgYmVnaW46IEFsaWdubWVudC50b3BDZW50ZXIsCiAgICAgICAg
-ICBlbmQ6IEFsaWdubWVudC5ib3R0b21DZW50ZXIsCiAgICAgICAgICBjb2xvcnM6IFsKICAgICAg
-ICAgICAgQ29sb3IoMHhGRjBEMkI1MiksCiAgICAgICAgICAgIENvbG9yKDB4RkYwNjE0MjgpLAog
-ICAgICAgICAgICBDb2xvcigweEZGMDIwQTE4KSwKICAgICAgICAgIF0sCiAgICAgICAgKTsKICAg
-ICAgY2FzZSBBcHBUaGVtZVR5cGUuc3Vuc2V0RW1iZXI6CiAgICAgICAgcmV0dXJuIGNvbnN0IExp
-bmVhckdyYWRpZW50KAogICAgICAgICAgYmVnaW46IEFsaWdubWVudC50b3BDZW50ZXIsCiAgICAg
-ICAgICBlbmQ6IEFsaWdubWVudC5ib3R0b21DZW50ZXIsCiAgICAgICAgICBjb2xvcnM6IFsKICAg
-ICAgICAgICAgQ29sb3IoMHhGRjJCMTQwOCksCiAgICAgICAgICAgIENvbG9yKDB4RkYxQTBGMEEp
-LAogICAgICAgICAgICBDb2xvcigweEZGMTAwNjA0KSwKICAgICAgICAgIF0sCiAgICAgICAgKTsK
-ICAgICAgY2FzZSBBcHBUaGVtZVR5cGUuZm9yZXN0TW9zczogCiAgICAgICAgcmV0dXJuIGNvbnN0
-IExpbmVhckdyYWRpZW50KAogICAgICAgICAgYmVnaW46IEFsaWdubWVudC50b3BDZW50ZXIsCiAg
-ICAgICAgICBlbmQ6IEFsaWdubWVudC5ib3R0b21DZW50ZXIsCiAgICAgICAgICBjb2xvcnM6IFsK
-ICAgICAgICAgICAgQ29sb3IoMHhGRjE0MjYwQiksCiAgICAgICAgICAgIENvbG9yKDB4RkYwQTE0
-MDgpLAogICAgICAgICAgICBDb2xvcigweEZGMDUwQTA0KSwKICAgICAgICAgIF0sCiAgICAgICAg
-KTsKICAgICAgY2FzZSBBcHBUaGVtZVR5cGUucm9zZVF1YXJ0ejoKICAgICAgICByZXR1cm4gY29u
-c3QgTGluZWFyR3JhZGllbnQoCiAgICAgICAgICBiZWdpbjogQWxpZ25tZW50LnRvcENlbnRlciwK
-ICAgICAgICAgIGVuZDogQWxpZ25tZW50LmJvdHRvbUNlbnRlciwKICAgICAgICAgIGNvbG9yczog
-WwogICAgICAgICAgICBDb2xvcigweEZGMkIwRTFCiksKICAgICAgICAgICAgQ29sb3IoMHhGRjFB
-MEExNCksCiAgICAgICAgICAgIENvbG9yKDB4RkYxMDA1MEMpLAogICAgICAgICAgXSwKICAgICAg
-ICApOwogICAgICBjYXNlIEFwcFRoZW1lVHlwZS5saXF1aWRHbGFzczoKICAgICAgICByZXR1cm4g
-Y29uc3QgTGluZWFyR3JhZGllbnQoCiAgICAgICAgICBiZWdpbjogQWxpZ25tZW50LnRvcENlbnRl
-ciwKICAgICAgICAgIGVuZDogQWxpZ25tZW50LmJvdHRvbUNlbnRlciwKICAgICAgICAgIGNvbG9y
-czogWwogICAgICAgICAgICBDb2xvcigweEZGMUEyQTRBKSwKICAgICAgICAgICAgQ29sb3IoMHhG
-RjBBMTYyOCksCiAgICAgICAgICAgIENvbG9yKDB4RkYwNTBCMTgpLAogICAgICAgICAgXSwKICAg
-ICAgICApOwogICAgfQogIH0KCiAgTGluZWFyR3JhZGllbnQgZ2V0IHByaW1hcnlHcmFkaWVudCB7
-CiAgICByZXR1cm4gTGluZWFyR3JhZGllbnQoCiAgICAgIGJlZ2luOiBBbGlnbm1lbnQudG9wTGVm
-dCwKICAgICAgZW5kOiBBbGlnbm1lbnQuYm90dG9tUmlnaHQsCiAgICAgIGNvbG9yczogW3ByaW1h
-cnlBY2NlbnQsIHNlY29uZGFyeUFjY2VudF0sCiAgICApOwogIH0KCiAgTGluZWFyR3JhZGllbnQg
-Z2V0IGFjY2VudEdyYWRpZW50IHsKICAgIHJldHVybiBMaW5lYXJHcmFkaWVudCgKICAgICAgYmVn
-aW46IEFsaWdubWVudC50b3BMZWZ0LAogICAgICBlbmQ6IEFsaWdubWVudC5ib3R0b21SaWdodCwK
-ICAgICAgY29sb3JzOiBbc2Vjb25kYXJ5QWNjZW50LCBoaWdobGlnaHRDb2xvcl0sCiAgICApOwog
-IH0KCiAgLy8vIE5lYXItYmxhY2sgaW5rIGZvciB3aGl0ZS9jcmVhbSBsZXR0ZXJpbmcgb24gbGln
-aHQgZmlsbHMuCiAgc3RhdGljIGNvbnN0IENvbG9yIGlua09uRmlsbCA9IENvbG9yKDB4RkYwOTBE
-MTYpOwoKICBzdGF0aWMgZG91YmxlIF9jb250cmFzdFJhdGlvKENvbG9yIGEsIENvbG9yIGIpIHsK
-ICAgIGZpbmFsIGxhID0gYS5jb21wdXRlTHVtaW5hbmNlKCk7CiAgICBmaW5hbCBsYiA9IGIuY29t
-cHV0ZUx1bWluYW5jZSgpOwogICAgZmluYWwgaGkgPSBsYSA+IGxiID8gbGEgOiBsYjsKICAgIGZp
-bmFsIGxvID0gbGEgPiBsYiA/IGxiIDogbGE7CiAgICByZXR1cm4gKGhpICsgMC4wNSkgLyAobG8g
-KyAwLjA1KTsKICB9CgogIC8vLyBQaWNrcyBibGFjayBvciB3aGl0ZSB0ZXh0IGZvciBhIGZpbGxl
-ZCBzaGFwZSwgd2hpY2hldmVyIHN0YXlzIHJlYWRhYmxlCiAgLy8vIGFjcm9zcyBldmVyeSBzdG9w
-IG9mIFtmaWxsc10uIEdvbGQsIG1pbnQgYW5kIGxpbGFjIGZpbGxzIGdldCBkYXJrIGluazsKICAv
-Ly8gZGVlcCBibHVlLCB2aW9sZXQgYW5kIGNyaW1zb24gZmlsbHMga2VlcCB3aGl0ZSwgaW4gZXZl
-cnkKICAvLy8gdGhlbWUuCiAgc3RhdGljIENvbG9yIHJlYWRhYmxlT24oTGlzdDxDb2xvcj4gZmls
-bHMpIHsKICAgIGlmIChmaWxscy5pc0VtcHR5KSByZXR1cm4gQ29sb3JzLndoaXRlOwogICAgZG91
-YmxlIHdvcnN0Rm9yKENvbG9yIGZnKSA9PiBmaWxscwogICAgICAgIC5tYXAoKGZpbGwpID0+IF9j
-b250cmFzdFJhdGlvKGZnLCBmaWxsKSkKICAgICAgICAucmVkdWNlKChhLCBiKSA9PiBhIDwgYiA/
-IGEgOiBiKTsKICAgIHJldHVybiB3b3JzdEZvcihpbltvbkZpbGwpID49IHdvcnN0Rm9yKENvbG9y
-ci53aGl0ZSkKICAgICAgICA/IGlua09uRmlsbAogICAgICAgIDogQ29sb3JzLndoaXRlOwogIH0K
-CiAgLy8vIEZvcmVncm91bmQgZm9yIGFueXRoaW5nIGRyYXduIG9uIFtwcmltYXJ5QWNjZW50XSBh
-bmQgYWxsIGFjY2VudCB2YXJpYW50cy4KICBDb2xvciBnZXQgb25QcmltYXJ5QWNjZW50ID0+IHJl
-YWRhYmxlT24oW3ByaW1hcnlBY2NlbnRdKTsKCiAgLy8vIEZvcmVncm91bmQgZm9yIGFueXRoaW5n
-IGRyYXduIG9uIFtwcmltYXJ5R3JhZGllbnRdLgogIENvbG9yIGdldCBvblByaW1hcnlHcmFkaWVu
-dCA9PiByZWFkYWJsZU9uKHByaW1hcnlHcmFkaWVudC5jb2xvcnMpOwoKICAvLy8gRm9yZWdyb3Vu
-ZCBmb3IgYW55dGhpbmcgZHJhd24gb24gW2FjY2VudEdyYWRpZW50XS4KICBDb2xvciBnZXQgb25B
-Y2NlbnRHcmFkaWVudCA9PiByZWFkYWJsZU9uKGFjY2VudEdyYWRpZW50LmNvbG9ycyk7CgogIExp
-c3Q8Q29sb3I+IGdldCBzd2F0Y2hlcyA9PiBbCiAgICAgICAgcHJpbWFyeUJhY2tncm91bmQsCiAg
-ICAgICAgcHJpbWFyeUFjY2VudCwKICAgICAgICBzZWNvbmRhcnlBY2NlbnQsCiAgICAgICAgaGln
-aGxpZ2h0Q29sb3IsCiAgICAgIF07Cn0=
+import 'package:flutter/material.dart';
+
+enum AppThemeType {
+  cyberNeon,
+  midnightOled,
+  royalAmethyst,
+  emeraldAurora,
+  crimsonEclipse,
+  solarFlare,
+  arcticPulse,
+  voltageLime,
+  oceanDeep,
+  sunsetEmber,
+  forestMoss,
+  roseQuartz,
+  liquidGlass;
+
+  String get label {
+    switch (this) {
+      case AppThemeType.cyberNeon:
+        return 'Cyber Neon';
+      case AppThemeType.midnightOled:
+        return 'Midnight Obsidian';
+      case AppThemeType.royalAmethyst:
+        return 'Royal Amethyst';
+      case AppThemeType.emeraldAurora:
+        return 'Emerald Aurora';
+      case AppThemeType.crimsonEclipse:
+        return 'Crimson Eclipse';
+      case AppThemeType.solarFlare:
+        return 'Solar Flare';
+      case AppThemeType.arcticPulse:
+        return 'Arctic Pulse';
+      case AppThemeType.voltageLime:
+        return 'Voltage Lime';
+      case AppThemeType.oceanDeep:
+        return 'Ocean Deep';
+      case AppThemeType.sunsetEmber:
+        return 'Sunset Ember';
+      case AppThemeType.forestMoss:
+        return 'Forest Moss';
+      case AppThemeType.roseQuartz:
+        return 'Rose Quartz';
+      case AppThemeType.liquidGlass:
+        return 'Liquid Glass';
+    }
+  }
+
+  String get description {
+    switch (this) {
+      case AppThemeType.cyberNeon:
+        return 'Deep midnight navy with electric blue and magenta glow';
+      case AppThemeType.midnightOled:
+        return 'Pure 100% OLED black with luxury gold and amber glow';
+      case AppThemeType.royalAmethyst:
+        return 'Deep velvet purple with lilac and violet radiance';
+      case AppThemeType.emeraldAurora:
+        return 'Cyberpunk matrix slate with mint emerald and electric teal';
+      case AppThemeType.crimsonEclipse:
+        return 'Vampire dark wine with neon rose and sunset coral';
+      case AppThemeType.solarFlare:
+        return 'Molten espresso with amber sunfire and burnt-orange heat';
+      case AppThemeType.arcticPulse:
+        return 'Glacier navy with ice cyan and frozen periwinkle light';
+      case AppThemeType.voltageLime:
+        return 'Blackout olive with acid lime and ultraviolet voltage';
+      case AppThemeType.oceanDeep:
+        return 'Abyssal navy with cyan teal and bioluminescent glow';
+      case AppThemeType.sunsetEmber:
+        return 'Dark ember with burnt orange and rose heat';
+      case AppThemeType.forestMoss:
+        return 'Deep forest with moss green and lime glow';
+      case AppThemeType.roseQuartz:
+        return 'Dark rose with pink and blush glow';
+      case AppThemeType.liquidGlass:
+        return 'iOS-style frosted translucent material with icy glass surfaces';
+    }
+  }
+
+  Color get primaryBackground {
+    switch (this) {
+      case AppThemeType.cyberNeon:
+        return const Color(0xFF101735);
+      case AppThemeType.midnightOled:
+        return const Color(0xFF050508);
+      case AppThemeType.royalAmethyst:
+        return const Color(0xFF130924);
+      case AppThemeType.emeraldAurora:
+        return const Color(0xFF061514);
+      case AppThemeType.crimsonEclipse:
+        return const Color(0xFF19080E);
+      case AppThemeType.solarFlare:
+        return const Color(0xFF171006);
+      case AppThemeType.arcticPulse:
+        return const Color(0xFF071320);
+      case AppThemeType.voltageLime:
+        return const Color(0xFF0C0F05);
+      case AppThemeType.oceanDeep:
+        return const Color(0xFF061428);
+      case AppThemeType.sunsetEmber:
+        return const Color(0xFF1A0F0A);
+      case AppThemeType.forestMoss:
+        return const Color(0xFF0A1408);
+      case AppThemeType.roseQuartz:
+        return const Color(0xFF1A0A14);
+      case AppThemeType.liquidGlass:
+        return const Color(0xFF0A1628);
+    }
+  }
+
+  Color get secondaryBackground {
+    switch (this) {
+      case AppThemeType.cyberNeon:
+        return const Color(0xFF172454);
+      case AppThemeType.midnightOled:
+        return const Color(0xFF111118);
+      case AppThemeType.royalAmethyst:
+        return const Color(0xFF1E1038);
+      case AppThemeType.emeraldAurora:
+        return const Color(0xFF0C2624);
+      case AppThemeType.crimsonEclipse:
+        return const Color(0xFF280C17);
+      case AppThemeType.solarFlare:
+        return const Color(0xFF241708);
+      case AppThemeType.arcticPulse:
+        return const Color(0xFF0D2033);
+      case AppThemeType.voltageLime:
+        return const Color(0xFF161B0A);
+      case AppThemeType.oceanDeep:
+        return const Color(0xFF0D2240);
+      case AppThemeType.sunsetEmber:
+        return const Color(0xFF2E1A12);
+      case AppThemeType.forestMoss:
+        return const Color(0xFF142210);
+      case AppThemeType.roseQuartz:
+        return const Color(0xFF2E1224);
+      case AppThemeType.liquidGlass:
+        return const Color(0xFF132240);
+    }
+  }
+
+  Color get deepBackground {
+    switch (this) {
+      case AppThemeType.cyberNeon:
+        return const Color(0xFF090F27);
+      case AppThemeType.midnightOled:
+        return const Color(0xFF000000);
+      case AppThemeType.royalAmethyst:
+        return const Color(0xFF0C0517);
+      case AppThemeType.emeraldAurora:
+        return const Color(0xFF030D0C);
+      case AppThemeType.crimsonEclipse:
+        return const Color(0xFF100308);
+      case AppThemeType.solarFlare:
+        return const Color(0xFF0B0702);
+      case AppThemeType.arcticPulse:
+        return const Color(0xFF030A12);
+      case AppThemeType.voltageLime:
+        return const Color(0xFF050701);
+      case AppThemeType.oceanDeep:
+        return const Color(0xFF020A18);
+      case AppThemeType.sunsetEmber:
+        return const Color(0xFF100604);
+      case AppThemeType.forestMoss:
+        return const Color(0xFF050A04);
+      case AppThemeType.roseQuartz:
+        return const Color(0xFF10050C);
+      case AppThemeType.liquidGlass:
+        return const Color(0xFF050B18);
+    }
+  }
+
+  Color get primaryAccent {
+    switch (this) {
+      case AppThemeType.cyberNeon:
+        return const Color(0xFF4D9EFF);
+      case AppThemeType.midnightOled:
+        return const Color(0xFFFFD700);
+      case AppThemeType.royalAmethyst:
+        return const Color(0xFF9D4EDD);
+      case AppThemeType.emeraldAurora:
+        return const Color(0xFF00F5A0);
+      case AppThemeType.crimsonEclipse:
+        return const Color(0xFFFF0055);
+      case AppThemeType.solarFlare:
+        return const Color(0xFFFFB000);
+      case AppThemeType.arcticPulse:
+        return const Color(0xFF64F4FF);
+      case AppThemeType.voltageLime:
+        return const Color(0xFFC6FF00);
+      case AppThemeType.oceanDeep:
+        return const Color(0xFF00B4D8);
+      case AppThemeType.sunsetEmber:
+        return const Color(0xFFFF6B35);
+      case AppThemeType.forestMoss:
+        return const Color(0xFF4CAF50);
+      case AppThemeType.roseQuartz:
+        return const Color(0xFFE91E63);
+      case AppThemeType.liquidGlass:
+        return const Color(0xFF64D2FF);
+    }
+  }
+
+  Color get secondaryAccent {
+    switch (this) {
+      case AppThemeType.cyberNeon:
+        return const Color(0xFFA45CFF);
+      case AppThemeType.midnightOled:
+        return const Color(0xFFFF9100);
+      case AppThemeType.royalAmethyst:
+        return const Color(0xFFC77DFF);
+      case AppThemeType.emeraldAurora:
+        return const Color(0xFF00D9F5);
+      case AppThemeType.crimsonEclipse:
+        return const Color(0xFFFF4D6D);
+      case AppThemeType.solarFlare:
+        return const Color(0xFFFF6A00);
+      case AppThemeType.arcticPulse:
+        return const Color(0xFF5B8CFF);
+      case AppThemeType.voltageLime:
+        return const Color(0xFF8A5CFF);
+      case AppThemeType.oceanDeep:
+        return const Color(0xFF0077B6);
+      case AppThemeType.sunsetEmber:
+        return const Color(0xFFFF8C42);
+      case AppThemeType.forestMoss:
+        return const Color(0xFF8BC34A);
+      case AppThemeType.roseQuartz:
+        return const Color(0xFFF06292);
+      case AppThemeType.liquidGlass:
+        return const Color(0xFFBF5AF2);
+    }
+  }
+
+  Color get highlightColor {
+    switch (this) {
+      case AppThemeType.cyberNeon:
+        return const Color(0xFFE66BEF);
+      case AppThemeType.midnightOled:
+        return const Color(0xFFFFB703);
+      case AppThemeType.royalAmethyst:
+        return const Color(0xFFE0AAFF);
+      case AppThemeType.emeraldAurora:
+        return const Color(0xFF70FFD6);
+      case AppThemeType.crimsonEclipse:
+        return const Color(0xFFFF758F);
+      case AppThemeType.solarFlare:
+        return const Color(0xFFFFE08A);
+      case AppThemeType.arcticPulse:
+        return const Color(0xFFD8FBFF);
+      case AppThemeType.voltageLime:
+        return const Color(0xFFE8FF8A);
+      case AppThemeType.oceanDeep:
+        return const Color(0xFF90E0EF);
+      case AppThemeType.sunsetEmber:
+        return const Color(0xFFFFB347);
+      case AppThemeType.forestMoss:
+        return const Color(0xFFC5E1A5);
+      case AppThemeType.roseQuartz:
+        return const Color(0xFFF8BBD0);
+      case AppThemeType.liquidGlass:
+        return const Color(0xFFFFFFFF);
+    }
+  }
+
+  LinearGradient get backgroundGradient {
+    switch (this) {
+      case AppThemeType.cyberNeon:
+        return const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Color(0xFF141D44),
+            Color(0xFF101735),
+            Color(0xFF090F27),
+          ],
+        );
+      case AppThemeType.midnightOled:
+        return const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Color(0xFF0F0F16),
+            Color(0xFF050508),
+            Color(0xFF000000),
+          ],
+        );
+      case AppThemeType.royalAmethyst:
+        return const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Color(0xFF1E0E38),
+            Color(0xFF130924),
+            Color(0xFF0C0517),
+          ],
+        );
+      case AppThemeType.emeraldAurora:
+        return const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Color(0xFF0D2B28),
+            Color(0xFF061514),
+            Color(0xFF030D0C),
+          ],
+        );
+      case AppThemeType.crimsonEclipse:
+        return const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Color(0xFF2B0E1B),
+            Color(0xFF19080E),
+            Color(0xFF100308),
+          ],
+        );
+      case AppThemeType.solarFlare:
+        return const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Color(0xFF2B1B08),
+            Color(0xFF171006),
+            Color(0xFF0B0702),
+          ],
+        );
+      case AppThemeType.arcticPulse:
+        return const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Color(0xFF0E2A42),
+            Color(0xFF071320),
+            Color(0xFF030A12),
+          ],
+        );
+      case AppThemeType.voltageLime:
+        return const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Color(0xFF1B220C),
+            Color(0xFF0C0F05),
+            Color(0xFF050701),
+          ],
+        );
+      case AppThemeType.oceanDeep:
+        return const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Color(0xFF0D2B52),
+            Color(0xFF061428),
+            Color(0xFF020A18),
+          ],
+        );
+      case AppThemeType.sunsetEmber:
+        return const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Color(0xFF2B1408),
+            Color(0xFF1A0F0A),
+            Color(0xFF100604),
+          ],
+        );
+      case AppThemeType.forestMoss:
+        return const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Color(0xFF14260C),
+            Color(0xFF0A1408),
+            Color(0xFF050A04),
+          ],
+        );
+      case AppThemeType.roseQuartz:
+        return const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Color(0xFF2B0E1B),
+            Color(0xFF1A0A14),
+            Color(0xFF10050C),
+          ],
+        );
+      case AppThemeType.liquidGlass:
+        return const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Color(0xFF1A2A4A),
+            Color(0xFF0A1628),
+            Color(0xFF050B18),
+          ],
+        );
+    }
+  }
+
+  LinearGradient get primaryGradient {
+    return LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [primaryAccent, secondaryAccent],
+    );
+  }
+
+  LinearGradient get accentGradient {
+    return LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [secondaryAccent, highlightColor],
+    );
+  }
+
+  /// Near-black ink for white/cream lettering on light fills.
+  static const Color inkOnFill = Color(0xFF090D16);
+
+  static double _contrastRatio(Color a, Color b) {
+    final la = a.computeLuminance();
+    final lb = b.computeLuminance();
+    final hi = la > lb ? la : lb;
+    final lo = la > lb ? lb : la;
+    return (hi + 0.05) / (lo + 0.05);
+  }
+
+  /// Picks black or white text for a filled shape, whichever stays readable
+  /// across every stop of [fills]. Gold, mint and lilac fills get dark ink;
+  /// deep blue, violet and crimson fills keep white, in every theme.
+  static Color readableOn(List<Color> fills) {
+    if (fills.isEmpty) return Colors.white;
+    double worstFor(Color fg) => fills
+        .map((fill) => _contrastRatio(fg, fill))
+        .reduce((a, b) => a < b ? a : b);
+    return worstFor(inkOnFill) >= worstFor(Colors.white)
+        ? inkOnFill
+        : Colors.white;
+  }
+
+  /// Foreground for anything drawn on [primaryAccent].
+  Color get onPrimaryAccent => readableOn([primaryAccent]);
+
+  /// Foreground for anything drawn on [primaryGradient].
+  Color get onPrimaryGradient => readableOn(primaryGradient.colors);
+
+  /// Foreground for anything drawn on [accentGradient].
+  Color get onAccentGradient => readableOn(accentGradient.colors);
+
+  List<Color> get swatches => [
+        primaryBackground,
+        primaryAccent,
+        secondaryAccent,
+        highlightColor,
+      ];
+}
