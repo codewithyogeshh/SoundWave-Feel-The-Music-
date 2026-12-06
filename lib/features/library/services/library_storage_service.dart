@@ -33,6 +33,7 @@ class LibraryStorageService {
   static const String _keyLastIndex = 'sw_last_index';
   static const String _keyLastPositionMs = 'sw_last_position_ms';
   static const String _keyPlaybackSpeed = 'sw_playback_speed';
+  static const String _keyPlaybackPitch = 'sw_playback_pitch';
   static const String _keySkipSilence = 'sw_skip_silence';
   static const String _keyPlaybackVolume = 'sw_playback_volume';
   static const String _keyAudioFadeMs = 'sw_audio_fade_ms';
@@ -50,6 +51,9 @@ class LibraryStorageService {
   static const String _keyShuffleEnabled = 'sw_shuffle_enabled';
   static const String _keyRepeatMode = 'sw_repeat_mode';
   static const String _keyLyricsCache = 'sw_lyrics_cache_v1';
+  static const String _keyRomanizedLyricsCache = 'sw_romanized_lyrics_v1';
+  static const String _keyTranslatedLyricsCache = 'sw_translated_lyrics_v1';
+  static const String _keyLyricsTranslationLanguage = 'sw_lyrics_translation_language';
   static const String _keyLyricsOffsets = 'sw_lyrics_offsets_v1';
   static const String _keySkipCountsSongs = 'sw_skip_counts_songs';
   static const String _keySkipCountsArtists = 'sw_skip_counts_artists';
@@ -209,6 +213,16 @@ class LibraryStorageService {
 
   Future<void> savePlaybackSpeed(double speed) async {
     await _prefs.setDouble(_keyPlaybackSpeed, speed.clamp(0.5, 2.5));
+  }
+
+  // --- PLAYBACK PITCH ---
+  double getPlaybackPitch() {
+    final pitch = _prefs.getDouble(_keyPlaybackPitch) ?? 1.0;
+    return pitch.clamp(0.5, 2.0);
+  }
+
+  Future<void> savePlaybackPitch(double pitch) async {
+    await _prefs.setDouble(_keyPlaybackPitch, pitch.clamp(0.5, 2.0));
   }
 
   /// Whether ExoPlayer should jump over silent passages during playback.
@@ -610,6 +624,86 @@ class LibraryStorageService {
 
   Future<void> clearCachedLyrics() async {
     await _prefs.remove(_keyLyricsCache);
+  }
+
+  // --- ROMANIZED LYRICS CACHE ---
+  //
+  // Romanized (Latin-script) rendering of non-Latin lyrics, keyed by track id.
+  // Stored as a JSON array aligned with the original lyric lines; null entries
+  // mean "no romanization for this line".
+  List<String?>? getCachedRomanization(String trackId) {
+    if (trackId.isEmpty) return null;
+    final raw = _prefs.getString('$_keyRomanizedLyricsCache::$trackId');
+    if (raw == null || raw.isEmpty) return null;
+    try {
+      final decoded = json.decode(raw);
+      if (decoded is List) {
+        return decoded.map((e) => e is String ? e : null).toList();
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  Future<void> putCachedRomanization(
+    String trackId,
+    List<String?> lines,
+  ) async {
+    if (trackId.isEmpty) return;
+    final hasAny = lines.any((l) => l != null && l.trim().isNotEmpty);
+    if (!hasAny) return;
+    try {
+      await _prefs.setString(
+        '$_keyRomanizedLyricsCache::$trackId',
+        json.encode(lines),
+      );
+    } catch (_) {}
+  }
+
+  // --- TRANSLATED LYRICS CACHE ---
+  //
+  // Translated lyric lines for a chosen target language, keyed by track id +
+  // language code. Stored as a JSON array aligned with the original lyric
+  // lines; null entries mean "no translation for this line".
+  List<String?>? getCachedTranslation(String trackId, String languageCode) {
+    if (trackId.isEmpty || languageCode.isEmpty) return null;
+    final raw = _prefs.getString(
+      '$_keyTranslatedLyricsCache::$trackId::$languageCode',
+    );
+    if (raw == null || raw.isEmpty) return null;
+    try {
+      final decoded = json.decode(raw);
+      if (decoded is List) {
+        return decoded.map((e) => e is String ? e : null).toList();
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  Future<void> putCachedTranslation(
+    String trackId,
+    String languageCode,
+    List<String?> lines,
+  ) async {
+    if (trackId.isEmpty || languageCode.isEmpty) return;
+    final hasAny = lines.any((l) => l != null && l.trim().isNotEmpty);
+    if (!hasAny) return;
+    try {
+      await _prefs.setString(
+        '$_keyTranslatedLyricsCache::$trackId::$languageCode',
+        json.encode(lines),
+      );
+    } catch (_) {}
+  }
+
+  // --- LYRICS TRANSLATION LANGUAGE ---
+  String getLyricsTranslationLanguage() {
+    final saved = _prefs.getString(_keyLyricsTranslationLanguage);
+    return (saved == null || saved.isEmpty) ? 'en' : saved;
+  }
+
+  Future<void> setLyricsTranslationLanguage(String code) async {
+    if (code.isEmpty) return;
+    await _prefs.setString(_keyLyricsTranslationLanguage, code);
   }
 
   // --- LYRICS SYNC OFFSET ---
