@@ -1,161 +1,315 @@
-aW1wb3J0ICdwYWNrYWdlOmZsdXR0ZXJfcml2ZXJwb2QvZmx1dHRlcl9yaXZlcnBvZC5kYXJ0JzsK
-aW1wb3J0ICdwYWNrYWdlOnNvdW5kd2F2ZS9mZWF0dXJlcy9vbmxpbmUvc2VydmljZXMvZG93bmxv
-YWRfc2VydmljZS5kYXJ0JzsKaW1wb3J0ICdwYWNrYWdlOnNvdW5kd2F2ZS9mZWF0dXJlcy9vbmxp
-bmUvc2VydmljZXMvb25saW5lX211c2ljX3NlcnZpY2UuZGFydCc7CmltcG9ydCAncGFja2FnZTpz
-b3VuZHdhdmUvc2hhcmVkL3Byb3ZpZGVycy9saWJyYXJ5X3Byb3ZpZGVyLmRhcnQnOwppbXBvcnQg
-J3BhY2thZ2U6c291bmR3YXZlL3NoYXJlZC9wcm92aWRlcnMvcGxheWVyX3Byb3ZpZGVyLmRhcnQn
-OwoKLy8vIFBhdXNlcyBwbGF5YmFjayB3aGVuIHdpcmVkIGhlYWRwaG9uZXMgYXJlIHB1bGxlZCBv
-dXQgb3IgYSBCbHVldG9vdGgKLy8vIGhlYWRzZXQgZGlzY29ubmVjdHMgKHRoZSBBbmRyb2lkICJi
-ZWNvbWluZyBub2lzeSIgZXZlbnQpLgpmaW5hbCBwYXVzZU9uSGVhZHBob25lVW5wbHVnUHJvdmlk
-ZXIgPQogICAgTm90aWZpZXJQcm92aWRlcjxQYXVzZU9uSGVhZHBob25lVW5wbHVnTm90aWZpZXIs
-IGJvb2w+KAogICAgICBQYXVzZU9uSGVhZHBob25lVW5wbHVnTm90aWZpZXIubmV3LAogICAgKTsK
-CmNsYXNzIFBhdXNlT25IZWFkcGhvbmVVbnBsdWdOb3RpZmllciBleHRlbmRzIE5vdGlmaWVyPGJv
-b2w+IHsKICBAb3ZlcnJpZGUKICBib29sIGJ1aWxkKCkgewogICAgYm9vbCBzYXZlZCA9IHRydWU7
-CiAgICB0cnkgewogICAgICBzYXZlZCA9IHJlZi5yZWFkKHN0b3JhZ2VTZXJ2aWNlUHJvdmlkZXIp
-LmdldFBhdXNlT25IZWFkcGhvbmVVbnBsdWcoKTsKICAgICAgcmVmLnJlYWQoYXVkaW9IYW5kbGVy
-UHJvdmlkZXIpLnBhdXNlT25IZWFkcGhvbmVVbnBsdWcgPSBzYXZlZDsKICAgIH0gY2F0Y2ggKF8p
-IHsKICAgICAgLy8gU3RvcmFnZSBvciB0aGUgYXVkaW8gZW5naW5lIGlzIG5vdCBhdmFpbGFibGUg
-KGlzb2xhdGVkIHRlc3RzKS4KICAgIH0KICAgIHJldHVybiBzYXZlZDsKICB9CgogIEZ1dHVyZTx2
-b2lkPiBzZXRFbmFibGVkKGJvb2wgdmFsdWUpIGFzeW5jIHsKICAgIHN0YXRlID0gdmFsdWU7CiAg
-ICB0cnkgewogICAgICByZWYucmVhZChhdWRpb0hhbmRsZXJQcm92aWRlcikucGF1c2VPbkhlYWRw
-aG9uZVVucGx1ZyA9IHZhbHVlOwogICAgfSBjYXRjaCAoXykge30KICAgIHRyeSB7CiAgICAgIGF3
-YWl0IHJlZi5yZWFkKHN0b3JhZ2VTZXJ2aWNlUHJvdmlkZXIpLnNldFBhdXNlT25IZWFkcGhvbmVV
-bnBsdWcodmFsdWUpOwogICAgfSBjYXRjaCAoXykge30KICB9Cn0KCi8vLyBCYXR0ZXJ5IHNhdmVy
-IHNraXBzIHRoZSBhbWJpZW50IGJhY2tncm91bmQgZ2xvdyBhbmQgdGhlIHBsYXRmb3JtCi8vLyBl
-cXVhbGl6ZXIvbG91ZG5lc3MgRFNQIHNvIHRoZSBwaG9uZSBkb2VzIGxlc3Mgd29yayB3aGlsZSBt
-dXNpYyBwbGF5cy4KZmluYWwgYmF0dGVyeVNhdmVyUHJvdmlkZXIgPQogICAgTm90aWZpZXJQcm92
-aWRlcjxCYXR0ZXJ5U2F2ZXJOb3RpZmllciwgYm9vbD4oCiAgICBCYXR0ZXJ5U2F2ZXJOb3RpZmll
-ci5uZXcsCik7CgpjbGFzcyBCYXR0ZXJ5U2F2ZXJOb3RpZmllciBleHRlbmRzIE5vdGlmaWVyPGJv
-b2w+IHsKICBAb3ZlcnJpZGUKICBib29sIGJ1aWxkKCkgewogICAgYm9vbCBzYXZlZCA9IGZhbHNl
-OwogICAgdHJ5IHsKICAgICAgc2F2ZWQgPSByZWYucmVhZChzdG9yYWdlU2VydmljZVByb3ZpZGVy
-KS5nZXRCYXR0ZXJ5U2F2ZXIoKTsKICAgICAgcmVmLnJlYWQoYXVkaW9IYW5kbGVyUHJvdmlkZXIp
-LnNldEJhdHRlcnlTYXZlcihzYXZlZCk7CiAgICB9IGNhdGNoIChfKSB7CiAgICAgIC8vIFN0b3Jh
-Z2Ugb3IgdGhlIGF1ZGlvIGVuZ2luZSBpcyBub3QgYXZhaWxhYmxlIChpc29sYXRlZCB0ZXN0cyku
-CiAgICB9CiAgICByZXR1cm4gc2F2ZWQ7CiAgfQoKICBGdXR1cmU8dm9pZD4gc2V0RW5hYmxlZChi
-b29sIHZhbHVlKSBhc3luYyB7CiAgICBzdGF0ZSA9IHZhbHVlOwogICAgdHJ5IHsKICAgICAgcmVm
-LnJlYWQoYXVkaW9IYW5kbGVyUHJvdmlkZXIpLnNldEJhdHRlcnlTYXZlcih2YWx1ZSk7CiAgICB9
-IGNhdGNoIChfKSB7fQogICAgdHJ5IHsKICAgICAgYXdhaXQgcmVmLnJlYWQoc3RvcmFnZVNlcnZp
-Y2VQcm92aWRlcikuc2V0QmF0dGVyeVNhdmVyKHZhbHVlKTsKICAgIH0gY2F0Y2ggKF8pIHt9CiAg
-fQp9CgovLy8gU3RvcHMgcGxheWJhY2sgYXQgMTUlIGJhdHRlcnkgd2hpbGUgdGhlIHBob25lIGlz
-IG5vdCBjaGFyZ2luZy4KZmluYWwgcGF1c2VPbkxvd0JhdHRlcnlQcm92aWRlciA9CiAgICBOb3Rp
-ZmllclByb3ZpZGVyPFBhdXNlT25Mb3dCYXR0ZXJ5Tm90aWZpZXIsIGJvb2w+KAogICAgICBQYXVz
-ZU9uTG93QmF0dGVyeU5vdGlmaWVyLm5ldywKICAgICk7CgpjbGFzcyBQYXVzZU9uTG93QmF0dGVy
-eU5vdGlmaWVyIGV4dGVuZHMgTm90aWZpZXI8Ym9vbD4gewogIEBvdmVycmlkZQogIGJvb2wgYnVp
-bGQoKSB7CiAgICB0cnkgewogICAgICByZXR1cm4gcmVmLnJlYWQoc3RvcmFnZVNlcnZpY2VQcm92
-aWRlcikucGF1c2VPbkxvd0JhdHRlcnkoKTsKICAgIH0gY2F0Y2ggKF8pIHsKICAgICAgcmV0dXJu
-IHRydWU7CiAgICB9CiAgfQoKICBGdXR1cmU8dm9pZD4gc2V0RW5hYmxlZChib29sIHZhbHVlKSBh
-c3luYyB7CiAgICBzdGF0ZSA9IHZhbHVlOwogICAgdHJ5IHsKICAgICAgYXdhaXQgcmVmLnJlYWQo
-YXVkaW9IYW5kbGVyUHJvdmlkZXIpLnNldFBhdXNlT25Mb3dCYXR0ZXJ5KHZhbHVlKTsKICAgIH0g
-Y2F0Y2ggKF8pIHt9CiAgfQp9CgpmaW5hbCBzdG9wV2hlbkFwcENsb3NlZFByb3ZpZGVyID0KICAg
-IE5vdGlmaWVyUHJvdmlkZXI8U3RvcFdoZW5BcHBDbG9zZWROb3RpZmllciwgYm9vbD4oCiAgICAg
-IFN0b3BXaGVuQXBwQ2xvc2VkTm90aWZpZXIubmV3LAogICAgKTsKCmNsYXNzIFN0b3BXaGVuQXBw
-Q2xvc2VkTm90aWZpZXIgZXh0ZW5kcyBOb3RpZmllcjxib29sPiB7CiAgQG92ZXJyaWRlCiAgYm9v
-bCBidWlsZCgpIHsKICAgIGJvb2wgc2F2ZWQgPSBmYWxzZTsKICAgIHRyeSB7CiAgICAgIHNhdmVk
-ID0gcmVmLnJlYWQoc3RvcmFnZVNlcnZpY2VQcm92aWRlcikuZ2V0U3RvcFdoZW5Td2lwZWRBd2F5
-KCk7CiAgICAgIHJlZi5yZWFkKGF1ZGlvSGFuZGxlclByb3ZpZGVyKS5zdG9wV2hlblRhc2tSZW1v
-dmVkID0gc2F2ZWQ7CiAgICB9IGNhdGNoIChfKSB7fQogICAgcmV0dXJuIHNhdmVkOwogIH0KCiAg
-RnV0dXJlPHZvaWQ+IHNldEVuYWJsZWQoYm9vbCB2YWx1ZSkgYXN5bmMgewogICAgc3RhdGUgPSB2
-YWx1ZTsKICAgIHRyeSB7CiAgICAgIHJlZi5yZWFkKGF1ZGlvSGFuZGxlclByb3ZpZGVyKS5zdG9w
-V2hlblRhc2tSZW1vdmVkID0gdmFsdWU7CiAgICB9IGNhdGNoIChfKSB7fQogICAgdHJ5IHsKICAg
-ICAgYXdhaXQgcmVmLnJlYWQoc3RvcmFnZVNlcnZpY2VQcm92aWRlcikuc2V0U3RvcFdoZW5Td2lw
-ZWRBd2F5KHZhbHVlKTsKICAgIH0gY2F0Y2ggKF8pIHt9CiAgfQp9CgovLy8gV2hlcmUgbmV3IGRv
-d25sb2FkcyBhcmUgc2F2ZWQuIFBpY2tlZCBvbmNlIGluIFNldHRpbmdzIHNvIHRoZSBhcHAgbmV2
-ZXIgaGFzCi8vLyB0byBhc2sgYWdhaW46IHRhcHBpbmcgZG93bmxvYWQgc2ltcGx5IHN0YXJ0cyB0
-aGUgZG93bmxvYWQgdGhlcmUuCmZpbmFsIGRvd25sb2FkRGVzdGluYXRpb25Qcm92aWRlciA9CiAg
-ICBOb3RpZmllclByb3ZpZGVyPERvd25sb2FkRGVzdGluYXRpb25Ob3RpZmllciwgRG93bmxvYWRE
-ZXN0aW5hdGlvbj4oCiAgICAgIERvd25sb2FkRGVzdGluYXRpb25Ob3RpZmllci5uZXcsCiAgICAp
-OwoKY2xhc3MgRG93bmxvYWREZXN0aW5hdGlvbk5vdGlmaWVyIGV4dGVuZHMgTm90aWZpZXI8RG93
-bmxvYWREZXN0aW5hdGlvbj4gewogIEBvdmVycmlkZQogIERvd25sb2FkRGVzdGluYXRpb24gYnVp
-bGQoKSB7CiAgICB0cnkgewogICAgICByZXR1cm4gcmVmLnJlYWQoc3RvcmFnZVNlcnZpY2VQcm92
-aWRlcikuZ2V0RG93bmxvYWREZXN0aW5hdGlvbigpID09ICdwaG9uZScKICAgICAgICAgID8gRG93
-bmxvYWREZXN0aW5hdGlvbi5waG9uZVN0b3JhZ2UKICAgICAgICAgIDogRG93bmxvYWREZXN0aW5h
-dGlvbi5pbkFwcDsKICAgIH0gY2F0Y2ggKF8pIHsKICAgICAgcmV0dXJuIERvd25sb2FkRGVzdGlu
-YXRpb24uaW5BcHA7CiAgICB9CiAgfQoKICBGdXR1cmU8dm9pZD4gc2V0RGVzdGluYXRpb24oRG93
-bmxvYWREZXN0aW5hdGlvbiBkZXN0aW5hdGlvbikgYXN5bmMgewogICAgc3RhdGUgPSBkZXN0aW5h
-dGlvbjsKICAgIHRyeSB7CiAgICAgIGF3YWl0IHJlZgogICAgICAgICAgLnJlYWQoc3RvcmFnZVNl
-cnZpY2VQcm92aWRlcikKICAgICAgICAgIC5zZXREb3dubG9hZERlc3RpbmF0aW9uKAogICAgICAg
-ICAgICBkZXN0aW5hdGlvbiA9PSBEb3dubG9hZERlc3RpbmF0aW9uLnBob25lU3RvcmFnZSA/ICdw
-aG9uZScgOiAnaW5BcHAnLAogICAgICAgICAgKTsKICAgIH0gY2F0Y2ggKF8pIHt9CiAgfQp9Cgov
-Ly8gV2hlbiBvbiwgcXVldWVkIGRvd25sb2FkcyBwYXVzZSBvbiBtb2JpbGUgZGF0YSBhbmQgcmVz
-dW1lIG92ZXIgV2ktRmkuCmZpbmFsIHdpZmlPbmx5RG93bmxvYWRzUHJvdmlkZXIgPQogICAgTm90
-aWZpZXJQcm92aWRlcjxXaWZpT25seURvd25sb2FkHNOb3RpZmllciwgYm9vbD4oCiAgICAgIFdp
-ZmlPbmx5RG93bmxvYWRzTm90aWZpZXIubmV3LAogICAgKTsKCmNsYXNzIFdpZmlPbmx5RG93bmxv
-YWRzTm90aWZpZXIgZXh0ZW5kcyBOb3RpZmllcjxib29sPiB7CiAgQG92ZXJyaWRlCiAgYm9vbCBi
-dWlsZCgpIHsKICAgIHRyeSB7CiAgICAgIHJldHVybiByZWYucmVhZChzdG9yYWdlU2VydmljZVBy
-b3ZpZGVyKS5nZXRXaWZpT25seURvd25sb2FkcygpOwogICAgfSBjYXRjaCAoXykgewogICAgICBy
-ZXR1cm4gdHJ1ZTsKICAgIH0KICB9CgogIEZ1dHVyZTx2b2lkPiBzZXRFbmFibGVkKGJvb2wgdmFs
-dWUpIGFzeW5jIHsKICAgIHN0YXRlID0gdmFsdWU7CiAgICB0cnkgewogICAgICBhd2FpdCByZWYu
-cmVhZChzdG9yYWdlU2VydmljZVByb3ZpZGVyKS5zZXRXaWZpT25seURvd25sb2Fkcyh2YWx1ZSk7
-CiAgICB9IGNhdGNoIChfKSB7fQogIH0KfQoKLy8vIEhvdyBzbG93bHkgdGhlIHZvbHVtZSByaXNl
-c193aGVuIGEgc29uZyBzdGFydHMgYW5kIGZhbGxzIHdoZW4gaXQgcGF1c2VzLgovLy8gW0R1cmF0
-aW9uLnplcm9dIHBsYXlzIGFuZCBzdG9wcyBpbnN0YW50bHk7IHRoZSBkZWZhdWx0IGlzIDAuNyBz
-ZWNvbmRzLgpmaW5hbCBhdWRpb0ZhZGVQcm92aWRlciA9IE5vdGlmaWVyUHJvdmlkZXI8QXVkaW9G
-YWRlTm90aWZpZXIsIER1cmF0aW9uPigKICBBdWRpb0ZhZGVOb3RpZmllci5uZXcsCik7CgpjbGFz
-cyBBdWRpb0ZhZGVOb3RpZmllciBleHRlbmRzIE5vdGlmaWVyPER1cmF0aW9uPiB7CiAgQG92ZXJy
-aWRlCiAgRHVyYXRpb24gYnVpbGQoKSB7CiAgICBpbnQgc2F2ZWRNcyA9IDcwMDsKICAgIHRyeSB7
-CiAgICAgIHNhdmVkTXMgPSByZWYucmVhZChzdG9yYWdlU2VydmljZVByb3ZpZGVyKS5nZXRBdWRp
-b0ZhZGVNcygpOwogICAgICByZWYKICAgICAgICAgIC5yZWFkKGF1ZGlvSGFuZGxlclByb3ZpZGVy
-KQogICAgICAgICAgLnNldEZhZGVEdXJhdGlvbihEdXJhdGlvbihtaWxsaXNlY29uZHM6IHNhdmVk
-TXMpKTsKICAgIH0gY2F0Y2ggKF8pIHsKICAgICAgLy8gU3RvcmFnZSBvciB0aGUgYXVkaW8gZW5n
-aW5lIGlzIG5vdCBhdmFpbGFibGUgKGlzb2xhdGVkIHRlc3RzKS4KICAgIH0KICAgIHJldHVybiBE
-dXJhdGlvbihtaWxsaXNlY29uZHM6IHNhdmVkTXMpOwogIH0KCiAgRnV0dXJlPHZvaWQ+IHNldER1
-cmF0aW9uKER1cmF0aW9uIGR1cmF0aW9uKSBhc3luYyB7CiAgICBzdGF0ZSA9IGR1cmF0aW9uOwog
-ICAgdHJ5IHsKICAgICAgcmVmLnJlYWQoYXVkaW9IYW5kbGVyUHJvdmlkZXIpLnNldEZhZGVEdXJh
-dGlvbihkdXJhdGlvbik7CiAgICB9IGNhdGNoIChfKSB7fQogICAgdHJ5IHsKICAgICAgYXdhaXQg
-cmVmCiAgICAgICAgICAucmVhZChzdG9yYWdlU2VydmljZVByb3ZpZGVyKQogICAgICAgICAgLnNl
-dEF1ZGlvRmFkZU1zKGR1cmF0aW9uLmluTWlsbGlzZWNvbmRzKTsKICAgIH0gY2F0Y2ggKF8pIHt9
-CiAgfQp9CgovLy8gV2hlbiBvbiwgRXhvUGxheWVyIChBbmRyb2lkKSBza2lwcyBzaWxlbnQgcGFz
-c2FnZXMgc28gdHJhY2tzIHdpdGggbG9uZwovLy8gcXVpZXQgZ2FwcyBmZWVsIHNuYXBwaWVyLiBB
-IG5vLW9wIG9uIHBsYXRmb3JtcyB3aXRob3V0IHRoZSBlZmZlY3QuCmZpbmFsIHNraXBTaWxlbmNl
-UHJvdmlkZXIgPQogICAgTm90aWZpZXJQcm92aWRlcjxTa2lwU2lsZW5jZU5vdGlmaWVyLCBib29s
-PihTa2lwU2lsZW5jZU5vdGlmaWVyLm5ldyk7CgpjbGFzcyBTa2lwU2lsZW5jZU5vdGlmaWVyIGV4
-dGVuZHMgTm90aWZpZXI8Ym9vbD4gewogIEBvdmVycmlkZQogIGJvb2wgYnVpbGQoKSB7CiAgICBi
-b29sIHNhdmVkID0gZmFsc2U7CiAgICB0cnkgewogICAgICBzYXZlZCA9IHJlZi5yZWFkKHN0b3Jh
-Z2VTZXJ2aWNlUHJvdmlkZXIpLmdldFNraXBTaWxlbmNlRW5hYmxlZCgpOwogICAgICByZWYucmVh
-ZChhdWRpb0hhbmRsZXJQcm92aWRlcikuc2V0U2tpcFNpbGVuY2VFbmFibGVkKHNhdmVkKTsKICAg
-IH0gY2F0Y2ggKF8pIHsKICAgICAgLy8gU3RvcmFnZSBvciB0aGUgYXVkaW8gZW5naW5lIGlzIG5v
-dCBhdmFpbGFibGUgKGlzb2xhdGVkIHRlc3RzKS4KICAgIH0KICAgIHJldHVybiBzYXZlZDsKICB9
-CgogIEZ1dHVyZTx2b2lkPiBzZXRFbmFibGVkKGJvb2wgdmFsdWUpIGFzeW5jIHsKICAgIHN0YXRl
-ID0gdmFsdWU7CiAgICB0cnkgewogICAgICByZWYucmVhZChhdWRpb0hhbmRsZXJQcm92aWRlciku
-c2V0U2tpcFNpbGVuY2VFbmFibGVkKHZhbHVlKTsKICAgIH0gY2F0Y2ggKF8pIHt9CiAgICB0cnkg
-ewogICAgICBhd2FpdCByZWYucmVhZChzdG9yYWdlU2VydmljZVByb3ZpZGVyKS5zZXRTa2lwU2ls
-ZW5jZUVuYWJsZWQodmFsdWUpOwogICAgfSBjYXRjaCAoXykge30KICB9Cn0KCi8vLyBQaWNrcyB0
-aGUgMzIwIGticHMgb3IgMTYwIGticHMgQ0ROIHN0cmVhbSBmb3Igb25saW5lIHRyYWNrcy4KZmlu
-YWwgaGlnaFF1YWxpdHlTdHJlYW1Qcm92aWRlciA9CiAgICBOb3RpZmllclByb3ZpZGVyPEhpZ2hR
-dWFsaXR5U3RyZWFtTm90aWZpZXIsIGJvb2w+KAogICAgICBIaWdoUXVhbGl0eVN0cmVhbU5vdGlm
-aWVyLm5ldywKICAgICk7CgovLy8gV2hlbiBvbiwgdGhlIGFwcCBuZXZlciB0b3VjaGVzIHRoZSBu
-ZXR3b3JrOiBvbmx5IGxvY2FsIGFuZCBkb3dubG9hZGVkCi8vLyBhdWRpbyBpcyB1c2VkLCBhbmQg
-b25saW5lIHNlYXJjaC90cmVuZGluZyBhcmUgZGlzYWJsZWQuCmZpbmFsIG9mZmxpbmVNb2RlUHJv
-dmlkZXIgPQogICAgTm90aWZpZXJQcm92aWRlcjxPZmZsaW5lTW9kZU5vdGlmaWVyLCBib29sPihP
-ZmZsaW5lTW9kZU5vdGlmaWVyLm5ldyk7CgpjbGFzcyBPZmZsaW5lTW9kZU5vdGlmaWVyIGV4dGVu
-ZHMgTm90aWZpZXI8Ym9vbD4gewogIEBvdmVycmlkZQogIGJvb2wgYnVpbGQoKSB7CiAgICBib29s
-IHNhdmVkID0gZmFsc2U7CiAgICB0cnkgewogICAgICBzYXZlZCA9IHJlZi5yZWFkKHN0b3JhZ2VT
-ZXJ2aWNlUHJvdmlkZXIpLmdldE9mZmxpbmVNb2RlKCk7CiAgICAgIE9ubGluZU11c2ljU2Vydmlj
-ZS5vZmZsaW5lTW9kZSA9IHNhdmVkOwogICAgfSBjYXRjaCAoXykgewogICAgICAvLyBTdG9yYWdl
-IHVuYXZhaWxhYmxlIChpc29sYXRlZCB0ZXN0cykg4oCUIHN0YXkgb25saW5lIGJ5IGRlZmF1bHQu
-CiAgICB9CiAgICByZXR1cm4gc2F2ZWQ7CiAgfQoKICBGdXR1cmU8dm9pZD4gc2V0RW5hYmxlZChi
-b29sIHZhbHVlKSBhc3luYyB7CiAgICBzdGF0ZSA9IHZhbHVlOwogICAgT25saW5lTXVzaWNTZXJ2
-aWNlLm9mZmxpbmVNb2RlID0gdmFsdWU7CiAgICB0cnkgewogICAgICBhd2FpdCByZWYucmVhZChz
-dG9yYWdlU2VydmljZVByb3ZpZGVyKS5zZXRPZmZsaW5lTW9kZSh2YWx1ZSk7CiAgICB9IGNhdGNo
-IChfKSB7fQogIH0KfQoKY2xhc3MgSGlnaFF1YWxpdHlTdHJlYW1Ob3RpZmllciBleHRlbmRzIE5v
-dGlmaWVyPGJvb2w+IHsKICBAb3ZlcnJpZGUKICBib29sIGJ1aWxkKCkgewogICAgYm9vbCBzYXZl
-ZCA9IHRydWU7CiAgICB0cnkgewogICAgICBzYXZlZCA9IHJlZi5yZWFkKHN0b3JhZ2VTZXJ2aWNl
-UHJvdmlkZXIpLmdldEhpZ2hRdWFsaXR5U3RyZWFtcygpOwogICAgfSBjYXRjaCAoXykgewogICAg
-ICAvLyBTdG9yYWdlIHVuYXZhaWxhYmxlIChpc29sYXRlZCB0ZXN0cykg4oCUIGtlZXAgdGhlIDMy
-MCBrYnBzIGRlZmF1bHQuCiAgICB9CiAgICBPbmxpbmVNdXNpY1NlcnZpY2UuaGlnaFF1YWxpdHlT
-dHJlYW1zID0gc2F2ZWQ7CiAgICByZXR1cm4gc2F2ZWQ7CiAgfQoKICBGdXR1cmU8dm9pZD4gc2V0
-RW5hYmxlZChib29sIHZhbHVlKSBhc3luYyB7CiAgICBzdGF0ZSA9IHZhbHVlOwogICAgT25saW5l
-TXVzaWNTZXJ2aWNlLmhpZ2hRdWFsaXR5U3RyZWFtcyA9IHZhbHVlOwogICAgdHJ5IHsKICAgICAg
-YXdhaXQgcmVmLnJlYWQoc3RvcmFnZVNlcnZpY2VQcm92aWRlcikuc2V0SGlnaFF1YWxpdHlTdHJl
-YW1zKHZhbHVlKTsKICAgIH0gY2F0Y2ggKF8pIHt9CiAgfQp9CgoKLy8vIFRvZ2dsZXMgaU9TLXN0
-eWxlIHRyYW5zbHVjZW50ICJMaXF1aWQgR2xhc3MiIG1hdGVyaWFsIHN1cmZhY2VzIChi
-bHVyLAovLy8gdHJhbnNsdWNlbmN5LCBoaWdobGlnaHRzKSBhY3Jvc3MgdGhlIGFwcC4gUGVyc2lz
-dGVkIGluIHN0b3JhZ2UuCmZpbmFsIGxpcXVpZEdsYXNzUHJvdmlkZXIgPQogICAgTm90aWZpZXJQ
-cm92aWRlcjxMaXF1aWRHbGFzc05vdGlmaWVyLCBib29sPihMaXF1aWRHbGFzc05vdGlmaWVyLm5l
-dyk7CgpjbGFzcyBMaXF1aWRHbGFzc05vdGlmaWVyIGV4dGVuZHMgTm90aWZpZXI8Ym9vbD4gewog
-IEBvdmVycmlkZQogIGJvb2wgYnVpbGQoKSB7CiAgICB0cnkgewogICAgICByZXR1cm4gcmVmLnJl
-YWQoc3RvcmFnZVNlcnZpY2VQcm92aWRlcikuZ2V0TGlxdWlkR2xhc3MoKTsKICAgIH0gY2F0Y2gg
-KF8pIHsKICAgICAgcmV0dXJuIGZhbHNlOwogICAgfQogIH0KCiAgRnV0dXJlPHZvaWQ+IHNldEVu
-YWJsZWQoYm9vbCB2YWx1ZSkgYXN5bmMgewogICAgc3RhdGUgPSB2YWx1ZTsKICAgIHRyeSB7CiAg
-ICAgIGF3YWl0IHJlZi5yZWFkKHN0b3JhZ2VTZXJ2aWNlUHJvdmlkZXIpLnNldExpcXVpZEdsYXNz
-KHZhbHVlKTsKICAgIH0gY2F0Y2ggKF8pIHt9CiAgfQp9Cg==
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:soundwave/features/online/services/download_service.dart';
+import 'package:soundwave/features/online/services/online_music_service.dart';
+import 'package:soundwave/shared/providers/library_provider.dart';
+import 'package:soundwave/shared/providers/player_provider.dart';
+
+/// Pauses playback when wired headphones are pulled out or a Bluetooth
+/// headset disconnects (the Android "becoming noisy" event).
+final pauseOnHeadphoneUnplugProvider =
+    NotifierProvider<PauseOnHeadphoneUnplugNotifier, bool>(
+      PauseOnHeadphoneUnplugNotifier.new,
+    );
+
+class PauseOnHeadphoneUnplugNotifier extends Notifier<bool> {
+  @override
+  bool build() {
+    bool saved = true;
+    try {
+      saved = ref.read(storageServiceProvider).getPauseOnHeadphoneUnplug();
+      ref.read(audioHandlerProvider).pauseOnHeadphoneUnplug = saved;
+    } catch (_) {
+      // Storage or the audio engine is not available (isolated tests).
+    }
+    return saved;
+  }
+
+  Future<void> setEnabled(bool value) async {
+    state = value;
+    try {
+      ref.read(audioHandlerProvider).pauseOnHeadphoneUnplug = value;
+    } catch (_) {}
+    try {
+      await ref.read(storageServiceProvider).setPauseOnHeadphoneUnplug(value);
+    } catch (_) {}
+  }
+}
+
+/// Battery saver skips the ambient background glow and the platform
+/// equalizer/loudness DSP so the phone does less work while music plays.
+final batterySaverProvider = NotifierProvider<BatterySaverNotifier, bool>(
+  BatterySaverNotifier.new,
+);
+
+class BatterySaverNotifier extends Notifier<bool> {
+  @override
+  bool build() {
+    bool saved = false;
+    try {
+      saved = ref.read(storageServiceProvider).getBatterySaver();
+      ref.read(audioHandlerProvider).setBatterySaver(saved);
+    } catch (_) {
+      // Storage or the audio engine is not available (isolated tests).
+    }
+    return saved;
+  }
+
+  Future<void> setEnabled(bool value) async {
+    state = value;
+    try {
+      ref.read(audioHandlerProvider).setBatterySaver(value);
+    } catch (_) {}
+    try {
+      await ref.read(storageServiceProvider).setBatterySaver(value);
+    } catch (_) {}
+  }
+}
+
+/// Stops playback at 15% battery while the phone is not charging.
+final pauseOnLowBatteryProvider =
+    NotifierProvider<PauseOnLowBatteryNotifier, bool>(
+      PauseOnLowBatteryNotifier.new,
+    );
+
+class PauseOnLowBatteryNotifier extends Notifier<bool> {
+  @override
+  bool build() {
+    try {
+      return ref.read(storageServiceProvider).getPauseOnLowBattery();
+    } catch (_) {
+      return true;
+    }
+  }
+
+  Future<void> setEnabled(bool value) async {
+    state = value;
+    try {
+      await ref.read(storageServiceProvider).setPauseOnLowBattery(value);
+    } catch (_) {}
+  }
+}
+
+/// Stops playback when the app is swiped away from recent apps.
+final stopWhenAppClosedProvider =
+    NotifierProvider<StopWhenAppClosedNotifier, bool>(
+      StopWhenAppClosedNotifier.new,
+    );
+
+class StopWhenAppClosedNotifier extends Notifier<bool> {
+  @override
+  bool build() {
+    bool saved = false;
+    try {
+      saved = ref.read(storageServiceProvider).getStopWhenSwipedAway();
+      ref.read(audioHandlerProvider).stopWhenTaskRemoved = saved;
+    } catch (_) {}
+    return saved;
+  }
+
+  Future<void> setEnabled(bool value) async {
+    state = value;
+    try {
+      ref.read(audioHandlerProvider).stopWhenTaskRemoved = value;
+    } catch (_) {}
+    try {
+      await ref.read(storageServiceProvider).setStopWhenSwipedAway(value);
+    } catch (_) {}
+  }
+}
+
+/// Where new downloads are saved. Picked once in Settings so the app never has
+/// to ask again: tapping download simply starts the download there.
+final downloadDestinationProvider =
+    NotifierProvider<DownloadDestinationNotifier, DownloadDestination>(
+      DownloadDestinationNotifier.new,
+    );
+
+class DownloadDestinationNotifier extends Notifier<DownloadDestination> {
+  @override
+  DownloadDestination build() {
+    try {
+      return ref.read(storageServiceProvider).getDownloadDestination() == 'phone'
+          ? DownloadDestination.phoneStorage
+          : DownloadDestination.inApp;
+    } catch (_) {
+      return DownloadDestination.inApp;
+    }
+  }
+
+  Future<void> setDestination(DownloadDestination destination) async {
+    state = destination;
+    try {
+      await ref
+          .read(storageServiceProvider)
+          .setDownloadDestination(
+            destination == DownloadDestination.phoneStorage ? 'phone' : 'inApp',
+          );
+    } catch (_) {}
+  }
+}
+
+/// When on, queued downloads pause on mobile data and resume over Wi-Fi.
+final wifiOnlyDownloadsProvider =
+    NotifierProvider<WifiOnlyDownloadsNotifier, bool>(
+      WifiOnlyDownloadsNotifier.new,
+    );
+
+class WifiOnlyDownloadsNotifier extends Notifier<bool> {
+  @override
+  bool build() {
+    try {
+      return ref.read(storageServiceProvider).getWifiOnlyDownloads();
+    } catch (_) {
+      return true;
+    }
+  }
+
+  Future<void> setEnabled(bool value) async {
+    state = value;
+    try {
+      await ref.read(storageServiceProvider).setWifiOnlyDownloads(value);
+    } catch (_) {}
+  }
+}
+
+/// How slowly the volume rises when a song starts and falls when it pauses.
+/// [Duration.zero] plays and stops instantly; the default is 0.7 seconds.
+final audioFadeProvider = NotifierProvider<AudioFadeNotifier, Duration>(
+  AudioFadeNotifier.new,
+);
+
+class AudioFadeNotifier extends Notifier<Duration> {
+  @override
+  Duration build() {
+    int savedMs = 700;
+    try {
+      savedMs = ref.read(storageServiceProvider).getAudioFadeMs();
+      ref
+          .read(audioHandlerProvider)
+          .setFadeDuration(Duration(milliseconds: savedMs));
+    } catch (_) {
+      // Storage or the audio engine is not available (isolated tests).
+    }
+    return Duration(milliseconds: savedMs);
+  }
+
+  Future<void> setDuration(Duration duration) async {
+    state = duration;
+    try {
+      ref.read(audioHandlerProvider).setFadeDuration(duration);
+    } catch (_) {}
+    try {
+      await ref
+          .read(storageServiceProvider)
+          .setAudioFadeMs(duration.inMilliseconds);
+    } catch (_) {}
+  }
+}
+
+/// When on, ExoPlayer (Android) skips silent passages so tracks with long
+/// quiet gaps feel snappier. A no-op on platforms without the effect.
+final skipSilenceProvider =
+    NotifierProvider<SkipSilenceNotifier, bool>(SkipSilenceNotifier.new);
+
+class SkipSilenceNotifier extends Notifier<bool> {
+  @override
+  bool build() {
+    bool saved = false;
+    try {
+      saved = ref.read(storageServiceProvider).getSkipSilenceEnabled();
+      ref.read(audioHandlerProvider).setSkipSilenceEnabled(saved);
+    } catch (_) {
+      // Storage or the audio engine is not available (isolated tests).
+    }
+    return saved;
+  }
+
+  Future<void> setEnabled(bool value) async {
+    state = value;
+    try {
+      ref.read(audioHandlerProvider).setSkipSilenceEnabled(value);
+    } catch (_) {}
+    try {
+      await ref.read(storageServiceProvider).setSkipSilenceEnabled(value);
+    } catch (_) {}
+  }
+}
+
+/// Picks the 320 kbps or 160 kbps CDN stream for online tracks.
+final highQualityStreamProvider =
+    NotifierProvider<HighQualityStreamNotifier, bool>(
+      HighQualityStreamNotifier.new,
+    );
+
+/// When on, the app never touches the network: only local and downloaded
+/// audio is used, and online search/trending are disabled.
+final offlineModeProvider =
+    NotifierProvider<OfflineModeNotifier, bool>(OfflineModeNotifier.new);
+
+class OfflineModeNotifier extends Notifier<bool> {
+  @override
+  bool build() {
+    bool saved = false;
+    try {
+      saved = ref.read(storageServiceProvider).getOfflineMode();
+      OnlineMusicService.offlineMode = saved;
+    } catch (_) {
+      // Storage unavailable (isolated tests) — stay online by default.
+    }
+    return saved;
+  }
+
+  Future<void> setEnabled(bool value) async {
+    state = value;
+    OnlineMusicService.offlineMode = value;
+    try {
+      await ref.read(storageServiceProvider).setOfflineMode(value);
+    } catch (_) {}
+  }
+}
+
+class HighQualityStreamNotifier extends Notifier<bool> {
+  @override
+  bool build() {
+    bool saved = true;
+    try {
+      saved = ref.read(storageServiceProvider).getHighQualityStreams();
+    } catch (_) {
+      // Storage unavailable (isolated tests) — keep the 320 kbps default.
+    }
+    OnlineMusicService.highQualityStreams = saved;
+    return saved;
+  }
+
+  Future<void> setEnabled(bool value) async {
+    state = value;
+    OnlineMusicService.highQualityStreams = value;
+    try {
+      await ref.read(storageServiceProvider).setHighQualityStreams(value);
+    } catch (_) {}
+  }
+}
+
+
+/// Toggles iOS-style translucent "Liquid Glass" material surfaces (blur,
+/// translucency, highlights) across the app. Persisted in storage.
+final liquidGlassProvider =
+    NotifierProvider<LiquidGlassNotifier, bool>(LiquidGlassNotifier.new);
+
+class LiquidGlassNotifier extends Notifier<bool> {
+  @override
+  bool build() {
+    try {
+      return ref.read(storageServiceProvider).getLiquidGlass();
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<void> setEnabled(bool value) async {
+    state = value;
+    try {
+      await ref.read(storageServiceProvider).setLiquidGlass(value);
+    } catch (_) {}
+  }
+}
