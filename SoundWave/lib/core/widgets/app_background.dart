@@ -88,7 +88,7 @@ class AppBackground extends ConsumerWidget {
               child: IgnorePointer(
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    gradient: LiquidGlass.overlay(true)!,
+                    gradient: LiquidGlass.overlay(liquidGlass)!,
                   ),
                 ),
               ),

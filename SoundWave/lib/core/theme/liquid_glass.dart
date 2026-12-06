@@ -46,9 +46,9 @@ class LiquidGlass {
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
       colors: [
-        Color(0x0F000000 + 0x00FFFFFF),
-        Color(0x00000000),
-        Color(0x08000000 + 0x00FFFFFF),
+        Color(0x0FFFFFFF), // white @ ~6% alpha
+        Color(0x00000000), // transparent
+        Color(0x08FFFFFF), // white @ ~3% alpha
       ],
     );
   }
