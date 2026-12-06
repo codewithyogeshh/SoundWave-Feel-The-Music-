@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:soundwave/core/theme/liquid_glass.dart';
 import 'package:soundwave/shared/providers/playback_prefs_provider.dart';
 import 'package:soundwave/shared/providers/theme_provider.dart';
 
@@ -88,7 +87,15 @@ class AppBackground extends ConsumerWidget {
               child: IgnorePointer(
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    gradient: LiquidGlass.overlay(liquidGlass)!,
+                    gradient: const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        Color(0x0FFFFFFF), // white @ ~6% alpha
+                        Color(0x00000000), // transparent
+                        Color(0x08FFFFFF), // white @ ~3% alpha
+                      ],
+                    ),
                   ),
                 ),
               ),

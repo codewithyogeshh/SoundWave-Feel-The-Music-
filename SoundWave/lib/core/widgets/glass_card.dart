@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:soundwave/app/theme/app_colors.dart';
-import 'package:soundwave/core/theme/liquid_glass.dart';
 import 'package:soundwave/shared/providers/playback_prefs_provider.dart';
 
 class GlassCard extends ConsumerStatefulWidget {
@@ -101,16 +100,32 @@ class _GlassCardState extends ConsumerState<GlassCard>
   @override
   Widget build(BuildContext context) {
     final liquidGlass = ref.watch(liquidGlassProvider);
-    final effectiveBlur = LiquidGlass.blur(widget.blur, liquidGlass);
+    // Liquid Glass: boost blur floor to 20 and make surfaces/borders more
+    // translucent. Kept inline (no helper) so the treatment stays local to
+    // the one widget that owns the BackdropFilter.
+    final effectiveBlur =
+        (liquidGlass && widget.blur > 0 && widget.blur < 20) ? 20.0 : widget.blur;
     final effectiveBorderColor = widget.borderColor != null
-        ? LiquidGlass.border(widget.borderColor!, liquidGlass)
+        ? (liquidGlass
+            ? widget.borderColor!.withValues(
+                alpha: (widget.borderColor!.a * 0.65).clamp(0.0, 1.0),
+              )
+            : widget.borderColor!)
         : (liquidGlass
-            ? LiquidGlass.border(AppColors.glassBorder, true)
+            ? AppColors.glassBorder.withValues(
+                alpha: (AppColors.glassBorder.a * 0.65).clamp(0.0, 1.0),
+              )
             : AppColors.glassBorder);
     final effectiveColor = widget.color != null
-        ? LiquidGlass.surface(widget.color!, liquidGlass)
+        ? (liquidGlass
+            ? widget.color!.withValues(
+                alpha: (widget.color!.a * 0.78).clamp(0.0, 1.0),
+              )
+            : widget.color!)
         : (liquidGlass
-            ? LiquidGlass.surface(AppColors.glassWhite, true)
+            ? AppColors.glassWhite.withValues(
+                alpha: (AppColors.glassWhite.a * 0.78).clamp(0.0, 1.0),
+              )
             : AppColors.glassWhite);
 
     final container = Container(
