@@ -149,9 +149,9 @@ class DownloadDestinationNotifier extends Notifier<DownloadDestination> {
 }
 
 /// When on, queued downloads pause on mobile data and resume over Wi-Fi.
-final wifiOnlyDownloadsProvider =
+final wifiOnlyDownloads1=
     NotifierProvider<WifiOnlyDownloadsNotifier, bool>(
-      WifiOnlyDownloadsNotifier.new,
+      WifiOnlyDownloads1.new,
     );
 
 class WifiOnlyDownloadsNotifier extends Notifier<bool> {
@@ -202,6 +202,35 @@ class AudioFadeNotifier extends Notifier<Duration> {
       await ref
           .read(storageServiceProvider)
           .setAudioFadeMs(duration.inMilliseconds);
+    } catch (_) {}
+  }
+}
+
+/// When on, ExoPlayer (Android) skips silent passages so tracks with long
+/// quiet gaps feel snappier. A no-op on platforms without the effect.
+final skipSilenceProvider =
+    NotifierProvider<SkipSilenceNotifier, bool>(SkipSilenceNotifier.new);
+
+class SkipSilenceNotifier extends Notifier<bool> {
+  @override
+  bool build() {
+    bool saved = false;
+    try {
+      saved = ref.read(storageServiceProvider).getSkipSilenceEnabled();
+      ref.read(audioHandlerProvider).setSkipSilenceEnabled(saved);
+    } catch (_) {
+      // Storage or the audio engine is not available (isolated tests).
+    }
+    return saved;
+  }
+
+  Future<void> setEnabled(bool value) async {
+    state = value;
+    try {
+      ref.read(audioHandlerProvider).setSkipSilenceEnabled(value);
+    } catch (_) {}
+    try {
+      await ref.read(storageServiceProvider).setSkipSilenceEnabled(value);
     } catch (_) {}
   }
 }
