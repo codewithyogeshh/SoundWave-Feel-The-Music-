@@ -1,1 +1,268 @@
-name: Build APK\n\n# Push app code to main and nothing else is needed: this workflow works out the\n# next version on its own, builds a signed APK, publishes it as a new GitHub\n# release and keeps pubspec.yaml on the released version. The app's in-app\n# update check reads that release, so the phone offers the new build too.\n#\n# The version is the higher of:\n#   - the version you set in pubspec.yaml (so a deliberate 1.8.0 is respected)\n#   - one patch above the newest published release (so plain code pushes bump)\non:\n  workflow_dispatch:\n    inputs:\n      version:\n        description: \"Release tag, e.g. v1.8.0 (leave empty to bump automatically)\"\n        required: false\n        default: \"\"\n  push:\n    branches:\n      - main\n    paths:\n      - \"lib/**\"\n      - \"assets/**\"\n      - \"android/**\"\n      - \"web/**\"\n      - \"pubspec.yaml\"\n    tags:\n      - \"v*\"\n\npermissions:\n  contents: write\n\nconcurrency:\n  group: build-apk-${{ github.ref }}\n  cancel-in-progress: true\n\njobs:\n  ci:\n    # Reuses the repo's single analyze/test gate so a failing run blocks the\n    # release instead of publishing a broken APK.\n    uses: ./.github/workflows/ci.yml\n\n  build-apk:\n    needs: ci\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n\n      - name: Resolve release version\n        id: version\n        shell: bash\n        env:\n          INPUT_VERSION: ${{ inputs.version }}\n          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}\n        run: |\n          set -euo pipefail\n          api=\"https://api.github.com/repos/$GITHUB_REPOSITORY\"\n          auth=(-H \"Authorization: Bearer $GITHUB_TOKEN\" -H \"Accept: application/vnd.github+json\")\n          to_number() { case \"${1:-}\" in ''|*[!0-9]*) echo 0 ;; *) echo \"$1\" ;; esac; }\n          parse() {\n            local core=\"${1#v}\"; core=\"${core#V}\"\n            MAJOR=$(to_number \"$(echo \"$core\" | cut -d. -f1)\")\n            MINOR=$(to_number \"$(echo \"$core\" | cut -d. -f2)\")\n            PATCH=$(to_number \"$(echo \"$core\" | cut -d. -f3)\")\n          }\n          tag_taken() {\n            [ \"$(curl -s -o /dev/null -w '%{http_code}' \"${auth[@]}\" \"$api/git/ref/tags/$1\")\" = \"200\" ]\n          }\n          bump() {\n            PATCH=$((PATCH + 1)); TAG=\"v${MAJOR}.${MINOR}.${PATCH}\"\n            while tag_taken \"$TAG\"; do PATCH=$((PATCH + 1)); TAG=\"v${MAJOR}.${MINOR}.${PATCH}\"; done\n          }\n\n          PUB=$(grep -m1 '^version:' pubspec.yaml | sed 's/^version:[[:space:]]*//' | cut -d'+' -f1 | tr -d ' ')\n          PUB=${PUB:-1.0.0}\n\n          if [ -n \"${INPUT_VERSION:-}\" ]; then\n            # Manual run with a tag typed in: use it as is.\n            TAG=\"$INPUT_VERSION\"\n          elif [[ \"$GITHUB_REF\" == refs/tags/* ]]; then\n            # Pushed tag: use it as is.\n            TAG=\"$GITHUB_REF_NAME\"\n          else\n            # Push to main with app code: pick the next version automatically.\n            latest=$(curl -fsSL \"${auth[@]}\" \"$api/releases/latest\" | jq -r '.tag_name // empty' 2>/dev/null) || latest=\"\"\n            if [ -z \"$latest\" ]; then\n              TAG=\"v$PUB\"\n              parse \"$TAG\"\n              if tag_taken \"$TAG\"; then bump; fi\n            else\n              latest_core=\"${latest#v}\"; latest_core=\"${latest_core#V}\"\n              newer=$(printf '%s\\n%s\\n' \"$latest_core\" \"$PUB\" | sort -V | tail -n1)\n              if [ \"$newer\" = \"$PUB\" ] && [ \"$PUB\" != \"$latest_core\" ]; then\n                # pubspec.yaml was raised on purpose (e.g. 1.8.0).\n                TAG=\"v$PUB\"\n                parse \"$TAG\"\n                if tag_taken \"$TAG\"; then bump; fi\n              else\n                parse \"v$latest_core\"\n                bump\n              fi\n            fi\n          fi\n\n          parse \"$TAG\"\n          VERSION=\"${TAG#v}\"; VERSION=\"${VERSION#V}\"\n          # Android versionCode must keep growing; derive it from the version.\n          BUILD_NUMBER=$((MAJOR * 10000 + MINOR * 100 + PATCH))\n\n          echo \"tag=$TAG\" >> \"$GITHUB_OUTPUT\"\n          echo \"version=$VERSION\" >> \"$GITHUB_OUTPUT\"\n          echo \"build_number=$BUILD_NUMBER\" >> \"$GITHUB_OUTPUT\"\n          echo \"Will build $TAG as versionName $VERSION, versionCode $BUILD_NUMBER\"\n\n      - name: Set up Java\n        uses: actions/setup-java@v4\n        with:\n          distribution: temurin\n          java-version: \"17\"\n\n      - name: Set up Flutter\n        uses: subosito/flutter-action@v2\n        with:\n          channel: stable\n          cache: true\n\n      - name: Install dependencies\n        run: flutter pub get\n\n      # flutter_inappwebview_android (pulled in by youtube_player_flutter) still\n      # hands `proguard-android.txt` to R8, and AGP 9 rejects that file because\n      # it disables optimisations. Switching to the optimised default keeps the\n      # plugin buildable without touching its code.\n      - name: Patch plugins for AGP 9\n        shell: bash\n        run: |\n          set -euo pipefail\n          cache=\"${PUB_CACHE:-$HOME/.pub-cache}\"\n          echo \"pub cache: $cache\"\n          found=0\n          patched=0\n          for dir in \"$cache\"/hosted/pub.dev/flutter_inappwebview_android-*; do\n            [ -d \"$dir\" ] || continue\n            for file in \"$dir\"/android/build.gradle \"$dir\"/android/build.gradle.kts; do\n              [ -f \"$file\" ] || continue\n              found=$((found + 1))\n              if grep -q \"proguard-android\\.txt\" \"$file\"; then\n                sed -i \"s/proguard-android\\.txt/proguard-android-optimize.txt/g\" \"$file\"\n                patched=$((patched + 1))\n                echo \"patched $file\"\n                grep -n \"proguard-android\" \"$file\"\n              fi\n            done\n          done\n          echo \"inspected $found file(s), patched $patched\"\n          if [ \"$found\" -eq 0 ]; then\n            ls -d \"$cache\"/hosted/pub.dev/flutter_inappwebview_android-* 2>/dev/null || true\n            echo \"::error::flutter_inappwebview_android build.gradle not found in $cache\"\n            exit 1\n          fi\n\n      # Every APK must be signed with the SAME key, otherwise Android refuses\n      # to install an update over the installed app (\"App not installed\").\n      - name: Configure release signing\n        shell: bash\n        env:\n          KEYSTORE_BASE64: ${{ secrets.SOUNDWAVE_KEYSTORE_BASE64 }}\n          STORE_PASSWORD: ${{ secrets.SOUNDWAVE_KEYSTORE_PASSWORD }}\n          KEY_ALIAS: ${{ secrets.SOUNDWAVE_KEY_ALIAS }}\n          KEY_PASSWORD: ${{ secrets.SOUNDWAVE_KEY_PASSWORD }}\n        run: |\n          set -euo pipefail\n          if [ -z \"${KEYSTORE_BASE64:-}\" ]; then\n            echo \"::warning::Signing secrets are missing, falling back to the debug keystore. In-app updates will not install over an existing app.\"\n            exit 0\n          fi\n          printf '%s' \"$KEYSTORE_BASE64\" | base64 -d > android/app/soundwave-release.jks\n          {\n            echo \"storeFile=soundwave-release.jks\"\n            echo \"storePassword=$STORE_PASSWORD\"\n            echo \"keyAlias=$KEY_ALIAS\"\n            echo \"keyPassword=$KEY_PASSWORD\"\n          } > android/key.properties\n          echo \"Release signing configured.\"\n\n      - name: Build release APK\n        continue-on-error: true\n        shell: bash\n        run: |\n          set -uo pipefail\n          echo \"Baking app version ${{ steps.version.outputs.version }} into the build\"\n          flutter build apk --release --verbose \\\n            --build-name=\"${{ steps.version.outputs.version }}\" \\\n            --build-number=\"${{ steps.version.outputs.build_number }}\" \\\n            --dart-define=SOUNDWAVE_VERSION=\"${{ steps.version.outputs.version }}\"\n\n      - name: Collect APK\n        shell: bash\n        env:\n          TAG: ${{ steps.version.outputs.tag }}\n        run: |\n          set -uo pipefail\n          echo \"--- top level\"; ls -la\n          echo \"--- apk search\"\n          find . -name \"*.apk\" -not -path \"*/.pub-cache/*\" 2>/dev/null | head -n 20\n          apk=$(find . -path \"*release*\" -name \"*.apk\" -not -path \"*/.pub-cache/*\" 2>/dev/null | head -n 1)\n          if [ -z \"$apk\" ]; then\n            apk=$(find . -name \"*.apk\" -not -path \"*/.pub-cache/*\" 2>/dev/null | head -n 1)\n          fi\n          if [ -z \"$apk\" ]; then\n            echo \"::error::No APK was produced by the build\"\n            exit 1\n          fi\n          echo \"Using $apk\"\n          mkdir -p dist\n          cp \"$apk\" \"dist/soundwave-${TAG}.apk\"\n          # The app verifies the downloaded APK against this checksum and stops\n          # the install when the bytes do not match.\n          ( cd dist && sha256sum \"soundwave-${TAG}.apk\" > \"soundwave-${TAG}.apk.sha256\" )\n          cat \"dist/soundwave-${TAG}.apk.sha256\"\n          ls -lh dist\n\n      - name: Publish GitHub release\n        uses: softprops/action-gh-release@v2\n        with:\n          tag_name: ${{ steps.version.outputs.tag }}\n          name: SoundWave ${{ steps.version.outputs.tag }}\n          body: |\n            SoundWave \u2013 Feel the Music\n\n            **Install on Android**\n            1. Download `soundwave-*.apk` below.\n            2. Open the file on your phone and allow \"Install unknown apps\" when asked.\n            3. Install and open SoundWave.\n\n            Or try the web version: https://getsoundwave.vercel.app\n\n            Notes:\n            - Published automatically from commit [`${{ github.sha }}`](https://github.com/${{ github.repository }}/commit/${{ github.sha }}) \u2014 every code push to `main` gets its own release.\n            - Every release is signed with the same key, so updating from an older SoundWave does **not** need an uninstall. Only v1.3.4 and older (debug-signed) builds need one last uninstall.\n            - Downloads and local library scanning work on Android; the web build streams only.\n          files: |\n            dist/*.apk\n            dist/*.sha256\n          fail_on_unmatched_files: true\n        env:\n          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}\n\n      # pubspec.yaml is the single source of the app version: keep it on the\n      # released version after EVERY run (push and manual dispatch), so the next\n      # run bumps from the right number and the in-app update check compares\n      # against the right version. Pushed with GITHUB_TOKEN and [skip ci], so\n      # this never starts another build.\n      - name: Keep pubspec.yaml on the released version\n        if: startsWith(github.ref, 'refs/heads/')\n        continue-on-error: true\n        shell: bash\n        env:\n          TAG: ${{ steps.version.outputs.tag }}\n          VERSION: ${{ steps.version.outputs.version }}\n          BUILD_NUMBER: ${{ steps.version.outputs.build_number }}\n        run: |\n          set -euo pipefail\n          sed -i -E \"s/^version:.*/version: ${VERSION}+${BUILD_NUMBER}/\" pubspec.yaml\n          if git diff --quiet -- pubspec.yaml; then\n            echo \"pubspec.yaml already on $TAG\"\n            exit 0\n          fi\n          git config user.name \"github-actions[bot]\"\n          git config user.email \"41898282+github-actions[bot]@users.noreply.github.com\"\n          git add pubspec.yaml\n          git commit -m \"chore(release): ${TAG} [skip ci]\"\n          git push origin HEAD:main\n
+name: Build APK
+
+# Push app code to main and nothing else is needed: this workflow works out thK
+# next version on its own, builds a signed APK, publishes it as a new GitHub
+# release and keeps pubspec.yaml on the released version. The app's in-app
+# update check reads that release, so the phone offers the new build too.
+#
+# The version is the higher of:
+#   - the version you set in pubspec.yaml (so a deliberate 1.8.0 is respected)
+#   - one patch above the newest published release (so plain code pushes bump)
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release tag, e.g. v1.8.0 (leave empty to bump automatically)"
+        required: false
+        default: ""
+  push:
+    branches:
+      - main
+    paths:
+      - "lib/**"
+      - "assets/**"
+      - "android/**"
+      - "web/**"
+      - "pubspec.yaml"
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ci:
+    # Reuses the repo's single analyze/test gate so a failing run blocks the
+    # release instead of publishing a broken APK.
+    uses: ./.github/workflows/ci.yml
+
+  build-apk:
+    needs: ci
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Resolve release version
+        id: version
+        shell: bash
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          api="https://api.github.com/repos/$GITHUB_REPOSITORY"
+          auth=(-H "Authorization: Bearer $GITHUB_TOKEN" -H "Accept: application/vnd.github+json")
+          to_number() { case "${1:-}" in ''|*[!0-9]*) echo 0 ;; *) echo "$1" ;; esac; }
+          parse() {
+            local core="${1#v}"; core="${core#V}"
+            MAJOR=$(to_number "$(echo "$core" | cut -d. -f1)")
+            MINOR=$(to_number "$(echo "$core" | cut -d. -f2)")
+            PATCH=$(to_number "$(echo "$core" | cut -d. -f3)")
+          }
+          tag_taken() {
+            [ "$(curl -s -o /dev/null -w '%{http_code}' "${auth[@]}" "$api/git/ref/tags/$1")" = "200" ]
+          }
+          bump() {
+            PATCH=$((PATCH + 1)); TAG="v${MAJOR}.${MINOR}.${PATCH}"
+            while tag_taken "$TAG"; do PATCH=$((PATCH + 1)); TAG="v${MAJOR}.${MINOR}.${PATCH}"; done
+          }
+
+          PUB=$(grep -m1 '^version:' pubspec.yaml | sed 's/^version:[[:space:]]*//' | cut -d'+' -f1 | tr -d ' ')
+          PUB=${PUB:-1.0.0}
+
+          if [ -n "${INPUT_VERSION:-}" ]; then
+            # Manual run with a tag typed in: use it as is.
+            TAG="$INPUT_VERSION"
+          elif [[ "$GITHUB_REF" == refs/tags/* ]]; then
+            # Pushed tag: use it as is.
+            TAG="$GITHUB_REF_NAME"
+          else
+            # Push to main with app code: pick the next version automatically.
+            latest=$(curl -fsSL "${auth[@]}" "$api/releases/latest" | jq -r '.tag_name // empty' 2>/dev/null) || latest=""
+            latest_core="${latest#v}"; latest_core="${latest_core#V}"
+            newer=$(printf '%s\n%s\n' "${latest_core}" "$PUB" | sort -V | tail -n1)
+            if [ "${newer}" = "$PUB" ] && [ "$PUB" != "$latest_core" ]; then
+                # pubspec.yaml was raised on purpose (e.g. 1.8.0).
+                TAG="v$PUB"
+                parse "$TAG"
+                if tag_taken "$TAG"; then bump; fi
+              else
+                parse "v$latest_core"
+                bump
+              fi
+            fi
+          fi
+
+          parse "$TAG"
+          VERSION="${TAG#v}"; VERSION="${VERSION#V}"
+          # Android versionCode must keep growing; derive it from the version.
+          BUILD_NUMBER=$((MAJOR * 10000 + MINOR * 100 + PATCH))
+
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "build_number=$BUILD_NUMBER" >> "$GITHUB_OUTPUT"
+          echo "Will build $TAG as versionName $VERSION, versionCode $BUILD_NUMBER"
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      # flutter_inappwebview_android (pulled in by youtube_player_flutter) still
+      # hands `proguard-android.txt` to R8, and AGP 9 rejects that file because
+      # it disables optimisations. Switching to the optimised default keeps the
+      # plugin buildable without touching its code.
+      - name: Patch plugins for AGP 9
+        shell: bash
+        run: |
+          set -euo pipefail
+          cache="${PUB_CACHE:-$HOME/.pub-cache}"
+          echo "pub cache: $cache"
+          found=0
+          patched=0
+          for dir in "$cache"/hosted/pub.dev/flutter_inappwebview_android-*; do
+            [ -d "$dir" ] || continue
+            for file in "$dir"/android/build.gradle "$dir"/android/build.gradle.kts; do
+              [ -f "$file" ] || continue
+              found=$((found + 1))
+              if grep -q "proguard-android\.txt" "$file"; then
+                sed -i "s/proguard-android\.txt/proguard-android-optimize.txt/g" "$file"
+                patched=$((patched + 1))
+                echo "patched $file"
+                grep -n "proguard-android" "$file"
+              fi
+            done
+          done
+          echo "inspected $found file(s), patched $patched"
+          if [ "$found" -eq 0 ]; then
+            ls -d "$cache"/hosted/pub.dev/flutter_inappwebview_android-* 2>/dev/null || true
+            echo "::error::flutter_inappwebview_android build.gradle not found in $cache"
+            exit 1
+          fi
+
+      # Every APK must be signed with the SAME key, otherwise Android refuses
+      # to install an update over the installed app ("App not installed").
+      - name: Configure release signing
+        shell: bash
+        env:
+          KEYSTORE_BASE64: ${{ secrets.SOUNDWAVE_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.SOUNDWAVE_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.SOUNDWAVE_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.SOUNDWAVE_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "${KEYSTORE_BASE64:-}" ]; then
+            echo "::warning::Signing secrets are missing, falling back to the debug keystore. In-app updates will not install over an existing app."
+            exit 0
+          fi
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > android/app/soundwave-release.jks
+          {
+            echo "storeFile=soundwave-release.jks"
+            echo "storePassword=$STORE_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=$KEY_PASSWORD"
+          } > android/key.properties
+          echo "Release signing configured."
+
+      - name: Build release APK
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -uo pipefail
+          echo "Baking app version ${{ steps.version.outputs.version }} into the build"
+          flutter build apk --release --verbose \
+            --build-name="${{ steps.version.outputs.version }}" \
+            --build-number="${{ steps.version.outputs.build_number }}" \
+            --dart-define=SOUNDWAVE_VERSION="${{ steps.version.outputs.version }}"
+
+      - name: Collect APK
+        shell: bash
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          set -uo pipefail
+          echo "--- top level"; ls -la
+          echo "--- apk search"
+          find . -name "*.apk" -not -path "*/.pub-cache/*" 2>/dev/null | head -n 20
+          apk=$(find . -path "*release*" -name "*.apk" -not -path "*/.pub-cache/*" 2>/dev/null | head -n 1)
+          if [ -z "$apk" ]; then
+            apk=$(find . -name "*.apk" -not -path "*/.pub-cache/*" 2>/dev/null | head -n 1)
+          fi
+          if [ -z "$apk" ]; then
+            echo "::error::No APK was produced by the build"
+            exit 1
+          fi
+          echo "Using $apk"
+          mkdir -p dist
+          cp "$apk" "dist/soundwave-${TAG}.apk"
+          # The app verifies the downloaded APK against this checksum and stops
+          # the install when the bytes do not match.
+          ( cd dist && sha256sum "soundwave-${TAG}.apk" > "soundwave-${TAG}.apk.sha256" )
+          cat "dist/soundwave-${TAG}.apk.sha256"
+          ls -lh dist
+
+      - name: Publish GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.version.outputs.tag }}
+          name: SoundWave ${{ steps.version.outputs.tag }}
+          body: |
+            SoundWave – Feel the Music
+
+            **Install on Android**
+            1. Download `soundwave-*.apk` below.
+            2. Open the file on your phone and allow "Install unknown apps" when asked.
+            3. Install and open SoundWave.
+
+            Or try the web version: https://getsoundwave.vercel.app
+
+            Notes:
+            - Published automatically from commit [`${{ github.sha }}`](https://github.com/${{ github.repository }}/commit/${{ github.sha }}) — every code push to `main` gets its own release.
+            - Every release is signed with the same key, so updating from an older SoundWave does **not** need an uninstall. Only v1.3.4 and older (debug-signed) builds need one last uninstall.
+            - Downloads and local library scanning work on Android; the web build streams only.
+          files: |
+            dist/*.apk
+            dist/*.sha256
+          fail_on_unmatched_files: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      # pubspec.yaml is the single source of the app version: keep it on the
+      # released version after EVERY run (push and manual dispatch), so the next
+      # run bumps from the right number and the in-app update check compares
+      # against the right version. Pushed with GITHUB_TOKEN and [skip ci], so
+      # this never starts another build.
+      - name: Keep pubspec.yaml on the released version
+        if: startsWith(github.ref, 'refs/heads/')
+        continue-on-error: true
+        shell: bash
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+          VERSION: ${{ steps.version.outputs.version }}
+          BUILD_NUMBER: ${{ steps.version.outputs.build_number }}
+        run: |
+          set -euo pipefail
+          sed -i -E "s/^version:.*/version: ${VERSION}+${BUILD_NUMBER}/" pubspec.yaml
+          if git diff --quiet -- pubspec.yaml; then
+            echo "pubspec.yaml already on $TAG"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add pubspec.yaml
+          git commit -m "chore(release): ${TAG} [skip ci]"
+          git push origin HEAD:main
