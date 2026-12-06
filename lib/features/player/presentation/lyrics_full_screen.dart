@@ -139,6 +139,134 @@ class _LyricsFullScreenState extends ConsumerState<LyricsFullScreen> {
                           : Icons.graphic_eq_rounded,
                       color: activeTheme.highlightColor,
                     ),
+                    const SizedBox(width: 6),
+                    Consumer(
+                      builder: (context, ref, _) {
+                        final mode = ref.watch(lyricsDisplayModeProvider);
+                        final isRomanized = mode == LyricsDisplayMode.romanized;
+                        return Tooltip(
+                          message: isRomanized ? 'Show original lyrics' : 'Romanize lyrics',
+                          child: GestureDetector(
+                            onTap: () {
+                              HapticFeedback.selectionClick();
+                              ref.read(lyricsDisplayModeProvider.notifier).toggle();
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                              decoration: BoxDecoration(
+                                color: isRomanized
+                                    ? activeTheme.primaryAccent.withValues(alpha: 0.25)
+                                    : Colors.white.withValues(alpha: 0.08),
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                  color: activeTheme.highlightColor.withValues(alpha: 0.4),
+                                  width: 0.6,
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.translate_rounded,
+                                    size: 13,
+                                    color: isRomanized
+                                        ? activeTheme.highlightColor
+                                        : Colors.white70,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    isRomanized ? 'Original' : 'Romanize',
+                                    style: TextStyle(
+                                      color: isRomanized
+                                          ? activeTheme.highlightColor
+                                          : Colors.white70,
+                                      fontSize: 10.5,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                    const SizedBox(width: 6),
+                    Consumer(
+                      builder: (context, ref, _) {
+                        final mode = ref.watch(lyricsDisplayModeProvider);
+                        final isTranslated = mode == LyricsDisplayMode.translated;
+                        final lang = ref.watch(lyricsTranslationLanguageProvider);
+                        return PopupMenuButton<String>(
+                          tooltip: isTranslated ? 'Change language' : 'Translate lyrics',
+                          onSelected: (code) {
+                            HapticFeedback.selectionClick();
+                            ref.read(lyricsTranslationLanguageProvider.notifier).set(code);
+                            ref.read(lyricsDisplayModeProvider.notifier).setTranslated();
+                          },
+                          itemBuilder: (_) => const [
+                            PopupMenuItem(value: 'en', child: Text('English')),
+                            PopupMenuItem(value: 'es', child: Text('Spanish')),
+                            PopupMenuItem(value: 'fr', child: Text('French')),
+                            PopupMenuItem(value: 'de', child: Text('German')),
+                            PopupMenuItem(value: 'hi', child: Text('Hindi')),
+                            PopupMenuItem(value: 'ja', child: Text('Japanese')),
+                            PopupMenuItem(value: 'ko', child: Text('Korean')),
+                            PopupMenuItem(value: 'zh-CN', child: Text('Chinese (Simplified)')),
+                            PopupMenuItem(value: 'pt', child: Text('Portuguese')),
+                            PopupMenuItem(value: 'it', child: Text('Italian')),
+                            PopupMenuItem(value: 'ru', child: Text('Russian')),
+                            PopupMenuItem(value: 'ar', child: Text('Arabic')),
+                          ],
+                          child: GestureDetector(
+                            onTap: () {
+                              HapticFeedback.selectionClick();
+                              if (isTranslated) {
+                                ref.read(lyricsDisplayModeProvider.notifier).setOriginal();
+                              } else {
+                                ref.read(lyricsDisplayModeProvider.notifier).setTranslated();
+                              }
+                            },
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                              decoration: BoxDecoration(
+                                color: isTranslated
+                                    ? activeTheme.primaryAccent.withValues(alpha: 0.25)
+                                    : Colors.white.withValues(alpha: 0.08),
+                                borderRadius: BorderRadius.circular(10),
+                                border: Border.all(
+                                  color: activeTheme.highlightColor.withValues(alpha: 0.4),
+                                  width: 0.6,
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.language_rounded,
+                                    size: 13,
+                                    color: isTranslated
+                                        ? activeTheme.highlightColor
+                                        : Colors.white70,
+                                  ),
+                                  if (isTranslated) ...[
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      lang.toUpperCase(),
+                                      style: TextStyle(
+                                        color: activeTheme.highlightColor,
+                                        fontSize: 10.5,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
                   ],
                 ),
               ),
