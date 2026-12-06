@@ -1,78 +1,137 @@
-aW1wb3J0ICdwYWNrYWdlOmZsdXR0ZXIvbWF0ZXJpYWwuZGFydCc7CmltcG9ydCAncGFja2FnZTpm
-bHV0dGVyX3JpdmVycG9kL2ZsdXR0ZXJfcml2ZXJwb2QuZGFydCc7CmltcG9ydCAncGFja2FnZTpz
-b3VuZHdhdmUvc2hhcmVkL3Byb3ZpZGVycy9wbGF5YmFja19wcmVmc19wcm92aWRlci5kYXJ0JzsK
-aW1wb3J0ICdwYWNrYWdlOnNvdW5kd2F2ZS9zaGFyZWQvcHJvdmlkZXJzL3RoZW1lX3Byb3ZpZGVy
-LmRhcnQnOwoKY2xhc3MgQXBwQmFja2dyb3VuZCBleHRlbmRzIENvbnN1bWVyV2lkZ2V0IHsKICBm
-aW5hbCBXaWRnZXQgY2hpbGQ7CiAgZmluYWwgYm9vbCBzaG93R2xvdzsKCiAgY29uc3QgQXBwQmFj
-a2dyb3VuZCh7CiAgICBzdXBlci5rZXksCiAgICByZXF1aXJlZCB0aGlzLmNoaWxkLAogICAgdGhp
-cy5zaG93R2xvdyA9IHRydWUsCiAgfSk7CgogIEBvdmVycmlkZQogIFdpZGdldCBidWlsZChCdWls
-ZENvbnRleHQgY29udGV4dCwgV2lkZ2V0UmVmIHJlZikgewogICAgZmluYWwgdGhlbWUgPSByZWYu
-d2F0Y2godGhlbWVQcm92aWRlcik7CiAgICBmaW5hbCBiYXR0ZXJ5U2F2ZXIgPSByZWYud2F0Y2go
-YmF0dGVyeVNhdmVyUHJvdmlkZXIpOwogICAgZmluYWwgbGlxdWlkR2xhc3MgPSByZWYud2F0Y2go
-bGlxdWlkR2xhc3NQcm92aWRlcik7CgogICAgcmV0dXJuIEFuaW1hdGVkQ29udGFpbmVyKAogICAg
-ICBkdXJhdGlvbjogY29uc3QgRHVyYXRpb24obWlsbGlzZWNvbmRzOiAzNTApLAogICAgICBjdXJ2
-ZTogQ3VydmVzLmVhc2VJbk91dCwKICAgICAgZGVjb3JhdGlvbjogQm94RGVjb3JhdGlvbigKICAg
-ICAgICBjb2xvcjogdGhlbWUuZGVlcEJhY2tncm91bmQsCiAgICAgICAgZ3JhZGllbnQ6IHRoZW1l
-LmJhY2tncm91bmRHcmFkaWVudCwKICAgICAgKSwKICAgICAgY2hpbGQ6IFN0YWNrKAogICAgICAg
-IGNoaWxkcmVuOiBbCiAgICAgICAgICBpZiAoc2hvd0dsb3cgJiYgIWJhdHRlcnlTYXZlcikgLi4u
-WwogICAgICAgICAgICAvLyBUb3AtY2VudGVyIFRoZW1lIEdsb3cKICAgICAgICAgICAgUG9zaXRp
-b25lZCgKICAgICAgICAgICAgICB0b3A6IC04MCwKICAgICAgICAgICAgICBsZWZ0OiAwLAogICAg
-ICAgICAgICAgIHJpZ2h0OiAwLAogICAgICAgICAgICAgIGhlaWdodDogMzQwLAogICAgICAgICAg
-ICAgIGNoaWxkOiBJZ25vcmVQb2ludGVyKAogICAgICAgICAgICAgICAgY2hpbGQ6IEFuaW1hdGVk
-Q29udGFpbmVyKAogICAgICAgICAgICAgICAgICBkdXJhdGlvbjogY29uc3QgRHVyYXRpb24obWls
-bGlzZWNvbmRzOiAzNTApLAogICAgICAgICAgICAgICAgICBkZWNvcmF0aW9uOiBCb3hEZWNvcmF0
-aW9uKAogICAgICAgICAgICAgICAgICAgIHNoYXBlOiBCb3hTaGFwZS5jaXJjbGUsCiAgICAgICAg
-ICAgICAgICAgICAgZ3JhZGllbnQ6IFJhZGlhbEdyYWRpZW50KAogICAgICAgICAgICAgICAgICAg
-ICAgY29sb3JzOiBbCiAgICAgICAgICAgICAgICAgICAgICAgIHRoZW1lLnByaW1hcnlBY2NlbnQu
-d2l0aFZhbHVlcyhhbHBoYTogMC4yNCksCiAgICAgICAgICAgICAgICAgICAgICAgIHRoZW1lLnNl
-Y29uZGFyeUFjY2VudC53aXRoVmFsdWVzKGFscGhhOiAwLjA5KSwKICAgICAgICAgICAgICAgICAg
-ICAgICAgQ29sb3JzLnRyYW5zcGFyZW50LAogICAgICAgICAgICAgICAgICAgICAgXSwKICAgICAg
-ICAgICAgICAgICAgICAgIHN0b3BzOiBjb25zdCBbMC4wLCAwLjQ1LCAxLjBdLAogICAgICAgICAg
-ICAgICAgICAgICksCiAgICAgICAgICAgICAgICAgICksCiAgICAgICAgICAgICAgICApLAogICAg
-ICAgICAgICAgICksCiAgICAgICAgICAgICksCiAgICAgICAgICAgIC8vIEJvdHRvbS1yaWdodCBT
-ZWNvbmRhcnkgQWNjZW50IEFtYmllbnQgR2xvdwogICAgICAgICAgICBQb3NpdGlvbmVkKAogICAg
-ICAgICAgICAgIGJvdHRvbTogNjAsCiAgICAgICAgICAgICAgcmlnaHQ6IC0xMDAsCiAgICAgICAg
-ICAgICAgd2lkdGg6IDMwMCwKICAgICAgICAgICAgICBoZWlnaHQ6IDMwMCwKICAgICAgICAgICAg
-ICBjaGlsZDogSWdub3JlUG9pbnRlcigKICAgICAgICAgICAgICAgIGNoaWxkOiBBbmltYXRlZENv
-bnRhaW5lcigKICAgICAgICAgICAgICAgICAgZHVyYXRpb246IGNvbnN0IER1cmF0aW9uKG1pbGxp
-c2Vjb25kczogMzUwKSwKICAgICAgICAgICAgICAgICAgZGVjb3JhdGlvbjogQm94RGVjb3JhdGlv
-bigKICAgICAgICAgICAgICAgICAgICBzaGFwZTogQm94U2hhcGUuY2lyY2xlLAogICAgICAgICAg
-ICAgICAgICAgIGdyYWRpZW50OiBSYWRpYWxHcmFkaWVudCgKICAgICAgICAgICAgICAgICAgICAg
-IGNvbG9yczogWwogICAgICAgICAgICAgICAgICAgICAgICB0aGVtZS5oaWdobGlnaHRDb2xvci53
-aXRoVmFsdWVzKGFscGhhOiAwLjE4KSwKICAgICAgICAgICAgICAgICAgICAgICAgQ29sb3JzLnRy
-YW5zcGFyZW50LAogICAgICAgICAgICAgICAgICAgICAgXSwKICAgICAgICAgICAgICAgICAgICAp
-LAogICAgICAgICAgICAgICAgICApLAogICAgICAgICAgICAgICAgKSwKICAgICAgICAgICAgICAp
-LAogICAgICAgICAgICApLAogICAgICAgICAgICAvLyBTdWJ0bGUgYW1iaWVudCBwYXJ0aWNsZXMv
-bGlnaHQgcG9pbnRzCiAgICAgICAgICAgIFBvc2l0aW9uZWQuZmlsbCgKICAgICAgICAgICAgICBj
-aGlsZDogSWdub3JlUG9pbnRlcigKICAgICAgICAgICAgICAgIGNoaWxkOiBDdXN0b21QYWludCgK
-ICAgICAgICAgICAgICAgICAgcGFpbnRlcjogX1N1YnRsZVN0YXJkdXN0UGFpbnRlcigpLAogICAg
-ICAgICAgICAgICAgKSwKICAgICAgICAgICAgICApLAogICAgICAgICAgICApLAogICAgICAgICAg
-XSwKICAgICAgICAgIGlmIChsaXF1aWRHbGFzcykgLi4uWwogICAgICAgICAgICBQb3NpdGlvbmVk
-LmZpbGwoCiAgICAgICAgICAgICAgY2hpbGQ6IElnbm9yZVBvaW50ZXIoCiAgICAgICAgICAgICAg
-ICBjaGlsZDogRGVjb3JhdGVkQm94KAogICAgICAgICAgICAgICAgICBkZWNvcmF0aW9uOiBCb3hE
-ZWNvcmF0aW9uKAogICAgICAgICAgICAgICAgICAgIGdyYWRpZW50OiBjb25zdCBMaW5lYXJHcmFk
-aWVudCgKICAgICAgICAgICAgICAgICAgICAgIGJlZ2luOiBBbGlnbm1lbnQudG9wTGVmdCwKICAg
-ICAgICAgICAgICAgICAgICAgIGVuZDogQWxpZ25tZW50LmJvdHRvbVJpZ2h0LAogICAgICAgICAg
-ICAgICAgICAgICAgY29sb3JzOiBbCiAgICAgICAgICAgICAgICAgICAgICAgIENvbG9yKDB4MEZG
-RkZGRkYpLCAvLyB3aGl0ZSBAIH42JSBhbHBoYQogICAgICAgICAgICAgICAgICAgICAgICBDb2xv
-cigweDAwMDAwMDAwKSwgLy8gdHJhbnNwYXJlbnQKICAgICAgICAgICAgICAgICAgICAgICAgQ29s
-b3IoMHgwOEZGRkZGRiksIC8vIHdoaXRlIEAgfjMlIGFscGhhCiAgICAgICAgICAgICAgICAgICAg
-ICBdLAogICAgICAgICAgICAgICAgICAgICksCiAgICAgICAgICAgICAgICAgICksCiAgICAgICAg
-ICAgICAgICApLAogICAgICAgICAgICAgICksCiAgICAgICAgICAgICksCiAgICAgICAgICBdLAog
-ICAgICAgICAgU2FmZUFyZWEoY2hpbGQ6IGNoaWxkKSwKICAgICAgICBdLAogICAgICApLAogICAg
-KTsKICB9Cn0KCmNsYXNzIF9TdWJ0bGVTdGFyZHVzdFBhaW50ZXIgZXh0ZW5kcyBDdXN0b21QYWlu
-dGVyIHsKICBAb3ZlcnJpZGUKICB2b2lkIHBhaW50KENhbnZhcyBjYW52YXMsIFNpemUgc2l6ZSkg
-ewogICAgZmluYWwgcGFpbnQgPSBQYWludCgpCiAgICAgIC4uY29sb3IgPSBDb2xvcnMud2hpdGUu
-d2l0aFZhbHVlcyhhbHBoYTogMC4wNikKICAgICAgLi5zdHlsZSA9IFBhaW50aW5nU3R5bGUuZmls
-bDsKCiAgICAvLyBEZXRlcm1pbmlzdGljIHN1YnRsZSBtaWNyby1zdGFycwogICAgZmluYWwgcG9p
-bnRzID0gWwogICAgICBPZmZzZXQoc2l6ZS53aWR0aCAqIDAuMTUsIHNpemUuaGVpZ2h0ICogMC4x
-MiksCiAgICAgIE9mZnNldChzaXplLndpZHRoICogMC44Miwgc2l6ZS5oZWlnaHQgKiAwLjA4KSwK
-ICAgICAgT2Zmc2V0KHNpemUud2lkdGggKiAwLjQ1LCBzaXplLmhlaWdodCAqIDAuMjIpLAogICAg
-ICBPZmZzZXQoc2l6ZS53aWR0aCAqIDAuODgsIHNpemUuaGVpZ2h0ICogMC4zNSksCiAgICAgIE9m
-ZnNldChzaXplLndpZHRoICogMC4xMiwgc2l6ZS5oZWlnaHQgKiAwLjQ4KSwKICAgICAgT2Zmc2V0
-KHNpemUud2lkdGggKiAwLjcwLCBzaXplLmhlaWdodCAqIDAuNjUpLAogICAgICBPZmZzZXQoc2l6
-ZS53aWR0aCAqIDAuMjgsIHNpemUuaGVpZ2h0ICogMC43OCksCiAgICAgIE9mZnNldChzaXplLndp
-ZHRoICogMC44NSwgc2l6ZS5oZWlnaHQgKiAwLjg1KSwKICAgIF07CgogICAgZm9yIChmaW5hbCBw
-dCBpbiBwb2ludHMpIHsKICAgICAgY2FudmFzLmRyYXdDaXJjbGUocHQsIDEuNSwgcGFpbnQpOwog
-ICAgfQogIH0KCiAgQG92ZXJyaWRlCiAgYm9vbCBzaG91bGRSZXBhaW50KGNvdmFyaWFudCBDdXN0
-b21QYWludGVyIG9sZERlbGVnYXRlKSA9PiBmYWxzZTsKfQo=
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:soundwave/shared/providers/playback_prefs_provider.dart';
+import 'package:soundwave/shared/providers/theme_provider.dart';
+
+class AppBackground extends ConsumerWidget {
+  final Widget child;
+  final bool showGlow;
+
+  const AppBackground({
+    super.key,
+    required this.child,
+    this.showGlow = true,
+  });
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final theme = ref.watch(themeProvider);
+    final batterySaver = ref.watch(batterySaverProvider);
+    final liquidGlass = ref.watch(liquidGlassProvider);
+
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 350),
+      curve: Curves.easeInOut,
+      decoration: BoxDecoration(
+        color: theme.deepBackground,
+        gradient: theme.backgroundGradient,
+      ),
+      child: Stack(
+        children: [
+          if (showGlow && !batterySaver) ...[
+            // Top-center Theme Glow
+            Positioned(
+              top: -80,
+              left: 0,
+              right: 0,
+              height: 340,
+              child: IgnorePointer(
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 350),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: RadialGradient(
+                      colors: [
+                        theme.primaryAccent.withValues(alpha: 0.24),
+                        theme.secondaryAccent.withValues(alpha: 0.09),
+                        Colors.transparent,
+                      ],
+                      stops: const [0.0, 0.45, 1.0],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            // Bottom-right Secondary Accent Ambient Glow
+            Positioned(
+              bottom: 60,
+              right: -100,
+              width: 300,
+              height: 300,
+              child: IgnorePointer(
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 350),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: RadialGradient(
+                      colors: [
+                        theme.highlightColor.withValues(alpha: 0.18),
+                        Colors.transparent,
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            // Subtle ambient particles/light points
+            Positioned.fill(
+              child: IgnorePointer(
+                child: CustomPaint(
+                  painter: _SubtleStardustPainter(),
+                ),
+              ),
+            ),
+          ],
+          if (liquidGlass) ...[
+            Positioned.fill(
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        Color(0x0FFFFFFF), // white @ ~6% alpha
+                        Color(0x00000000), // transparent
+                        Color(0x08FFFFFF), // white @ ~3% alpha
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+          SafeArea(child: child),
+        ],
+      ),
+    );
+  }
+}
+
+class _SubtleStardustPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = Colors.white.withValues(alpha: 0.06)
+      ..style = PaintingStyle.fill;
+
+    // Deterministic subtle micro-stars
+    final points = [
+      Offset(size.width * 0.15, size.height * 0.12),
+      Offset(size.width * 0.82, size.height * 0.08),
+      Offset(size.width * 0.45, size.height * 0.22),
+      Offset(size.width * 0.88, size.height * 0.35),
+      Offset(size.width * 0.12, size.height * 0.48),
+      Offset(size.width * 0.70, size.height * 0.65),
+      Offset(size.width * 0.28, size.height * 0.78),
+      Offset(size.width * 0.85, size.height * 0.85),
+    ];
+
+    for (final pt in points) {
+      canvas.drawCircle(pt, 1.5, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
