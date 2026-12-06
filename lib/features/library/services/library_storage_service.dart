@@ -33,6 +33,7 @@ class LibraryStorageService {
   static const String _keyLastIndex = 'sw_last_index';
   static const String _keyLastPositionMs = 'sw_last_position_ms';
   static const String _keyPlaybackSpeed = 'sw_playback_speed';
+  static const String _keySkipSilence = 'sw_skip_silence';
   static const String _keyPlaybackVolume = 'sw_playback_volume';
   static const String _keyAudioFadeMs = 'sw_audio_fade_ms';
   static const String _keyDownloadDestination = 'sw_download_destination';
@@ -208,6 +209,16 @@ class LibraryStorageService {
 
   Future<void> savePlaybackSpeed(double speed) async {
     await _prefs.setDouble(_keyPlaybackSpeed, speed.clamp(0.5, 2.5));
+  }
+
+  /// Whether ExoPlayer should jump over silent passages during playback.
+  /// Android-only effect; defaults to off.
+  bool getSkipSilenceEnabled() {
+    return _prefs.getBool(_keySkipSilence) ?? false;
+  }
+
+  Future<void> setSkipSilenceEnabled(bool value) async {
+    await _prefs.setBool(_keySkipSilence, value);
   }
 
   // --- PLAYBACK VOLUME ---
