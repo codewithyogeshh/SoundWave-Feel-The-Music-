@@ -8,7 +8,11 @@ enum AppThemeType {
   crimsonEclipse,
   solarFlare,
   arcticPulse,
-  voltageLime;
+  voltageLime,
+  oceanDeep,
+  sunsetEmber,
+  forestMoss,
+  roseQuartz;
 
   String get label {
     switch (this) {
@@ -28,6 +32,14 @@ enum AppThemeType {
         return 'Arctic Pulse';
       case AppThemeType.voltageLime:
         return 'Voltage Lime';
+      case AppThemeType.oceanDeep:
+        return 'Ocean Deep';
+      case AppThemeType.sunsetEmber:
+        return 'Sunset Ember';
+      case AppThemeType.forestMoss:
+        return 'Forest Moss';
+      case AppThemeType.roseQuartz:
+        return 'Rose Quartz';
     }
   }
 
@@ -49,6 +61,14 @@ enum AppThemeType {
         return 'Glacier navy with ice cyan and frozen periwinkle light';
       case AppThemeType.voltageLime:
         return 'Blackout olive with acid lime and ultraviolet voltage';
+      case AppThemeType.oceanDeep:
+        return 'Abyssal navy with cyan teal and bioluminescent glow';
+      case AppThemeType.sunsetEmber:
+        return 'Dark ember with burnt orange and rose heat';
+      case AppThemeType.forestMoss:
+        return 'Deep forest with moss green and lime glow';
+      case AppThemeType.roseQuartz:
+        return 'Dark rose with pink and blush glow';
     }
   }
 
@@ -70,6 +90,14 @@ enum AppThemeType {
         return const Color(0xFF071320);
       case AppThemeType.voltageLime:
         return const Color(0xFF0C0F05);
+      case AppThemeType.oceanDeep:
+        return const Color(0xFF061428);
+      case AppThemeType.sunsetEmber:
+        return const Color(0xFF1A0F0A);
+      case AppThemeType.forestMoss:
+        return const Color(0xFF0A1408);
+      case AppThemeType.roseQuartz:
+        return const Color(0xFF1A0A14);
     }
   }
 
@@ -91,6 +119,14 @@ enum AppThemeType {
         return const Color(0xFF0D2033);
       case AppThemeType.voltageLime:
         return const Color(0xFF161B0A);
+      case AppThemeType.oceanDeep:
+        return const Color(0xFF0D2240);
+      case AppThemeType.sunsetEmber:
+        return const Color(0xFF2E1A12);
+      case AppThemeType.forestMoss:
+        return const Color(0xFF142210);
+      case AppThemeType.roseQuartz:
+        return const Color(0xFF2E1224);
     }
   }
 
@@ -112,6 +148,14 @@ enum AppThemeType {
         return const Color(0xFF030A12);
       case AppThemeType.voltageLime:
         return const Color(0xFF050701);
+      case AppThemeType.oceanDeep:
+        return const Color(0xFF020A18);
+      case AppThemeType.sunsetEmber:
+        return const Color(0xFF100604);
+      case AppThemeType.forestMoss:
+        return const Color(0xFF050A04);
+      case AppThemeType.roseQuartz:
+        return const Color(0xFF10050C);
     }
   }
 
@@ -133,6 +177,14 @@ enum AppThemeType {
         return const Color(0xFF64F4FF);
       case AppThemeType.voltageLime:
         return const Color(0xFFC6FF00);
+      case AppThemeType.oceanDeep:
+        return const Color(0xFF00B4D8);
+      case AppThemeType.sunsetEmber:
+        return const Color(0xFFFF6B35);
+      case AppThemeType.forestMoss:
+        return const Color(0xFF4CAF50);
+      case AppThemeType.roseQuartz:
+        return const Color(0xFFE91E63);
     }
   }
 
@@ -154,6 +206,14 @@ enum AppThemeType {
         return const Color(0xFF5B8CFF);
       case AppThemeType.voltageLime:
         return const Color(0xFF8A5CFF);
+      case AppThemeType.oceanDeep:
+        return const Color(0xFF0077B6);
+      case AppThemeType.sunsetEmber:
+        return const Color(0xFFFF8C42);
+      case AppThemeType.forestMoss:
+        return const Color(0xFF8BC34A);
+      case AppThemeType.roseQuartz:
+        return const Color(0xFFF06292);
     }
   }
 
@@ -175,6 +235,14 @@ enum AppThemeType {
         return const Color(0xFFD8FBFF);
       case AppThemeType.voltageLime:
         return const Color(0xFFE8FF8A);
+      case AppThemeType.oceanDeep:
+        return const Color(0xFF90E0EF);
+      case AppThemeType.sunsetEmber:
+        return const Color(0xFFFFB347);
+      case AppThemeType.forestMoss:
+        return const Color(0xFFC5E1A5);
+      case AppThemeType.roseQuartz:
+        return const Color(0xFFF8BBD0);
     }
   }
 
@@ -260,6 +328,46 @@ enum AppThemeType {
             Color(0xFF050701),
           ],
         );
+      case AppThemeType.oceanDeep:
+        return const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Color(0xFF0D2B52),
+            Color(0xFF061428),
+            Color(0xFF020A18),
+          ],
+        );
+      case AppThemeType.sunsetEmber:
+        return const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Color(0xFF2B1408),
+            Color(0xFF1A0F0A),
+            Color(0xFF100604),
+          ],
+        );
+      case AppThemeType.forestMoss:
+        return const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Color(0xFF14260C),
+            Color(0xFF0A1408),
+            Color(0xFF050A04),
+          ],
+        );
+      case AppThemeType.roseQuartz:
+        return const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Color(0xFF2B0E1B),
+            Color(0xFF1A0A14),
+            Color(0xFF10050C),
+          ],
+        );
     }
   }
 
@@ -319,4 +427,3 @@ enum AppThemeType {
         highlightColor,
       ];
 }
-
