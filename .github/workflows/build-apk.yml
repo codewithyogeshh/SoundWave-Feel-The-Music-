@@ -19,11 +19,11 @@ on:
     branches:
       - main
     paths:
-      - "lib/**"
-      - "assets/**"
-      - "android/**"
-      - "web/**"
-      - "pubspec.yaml"
+      - "SoundWave/lib/**"
+      - "SoundWave/assets/**"
+      - "SoundWave/android/**"
+      - "SoundWave/web/**"
+      - "SoundWave/pubspec.yaml"
     tags:
       - "v*"
 
@@ -33,6 +33,10 @@ permissions:
 concurrency:
   group: build-apk-${{ github.ref }}
   cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: SoundWave
 
 jobs:
   ci:

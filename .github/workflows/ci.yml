@@ -17,6 +17,10 @@ concurrency:
 permissions:
   contents: read
 
+defaults:
+  run:
+    working-directory: SoundWave
+
 jobs:
   quality:
     name: Analyze and test
