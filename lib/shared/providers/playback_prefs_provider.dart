@@ -217,18 +217,14 @@ class SkipSilenceNotifier extends Notifier<bool> {
     bool saved = false;
     try {
       saved = ref.read(storageServiceProvider).getSkipSilenceEnabled();
-      ref.read(audioHandlerProvider).setSkipSilenceEnabled(saved);
     } catch (_) {
-      // Storage or the audio engine is not available (isolated tests).
+      // Storage is not available (isolated tests).
     }
     return saved;
   }
 
   Future<void> setEnabled(bool value) async {
     state = value;
-    try {
-      ref.read(audioHandlerProvider).setSkipSilenceEnabled(value);
-    } catch (_) {}
     try {
       await ref.read(storageServiceProvider).setSkipSilenceEnabled(value);
     } catch (_) {}
