@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:soundwave/app/theme/theme_model.dart';
 import 'package:soundwave/shared/providers/library_provider.dart';
+import 'package:soundwave/shared/providers/playback_prefs_provider.dart';
 
 final themeProvider = NotifierProvider<ThemeNotifier, AppThemeType>(ThemeNotifier.new);
 
@@ -28,5 +29,12 @@ class ThemeNotifier extends Notifier<AppThemeType> {
     state = theme;
     final storage = ref.read(storageServiceProvider);
     await storage.prefs.setString(_themePrefKey, theme.name);
+    // Choosing the Liquid Glass theme enables the translucent surface material;
+    // any other theme returns to the standard surfaces.
+    try {
+      await ref
+          .read(liquidGlassProvider.notifier)
+          .setEnabled(theme == AppThemeType.liquidGlass);
+    } catch (_) {}
   }
 }
