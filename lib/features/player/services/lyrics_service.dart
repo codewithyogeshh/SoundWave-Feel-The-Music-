@@ -517,7 +517,7 @@ class LyricsDisplayModeNotifier extends Notifier<LyricsDisplayMode> {
 }
 
 /// Romanized lyrics for the current song, fetched on demand and cached.
-final romanizedLyricsProvider = FutureProvider<List<String>?>((ref) async {
+final romanizedLyricsProvider = FutureProvider<List<String?>>((ref) async {
   final mode = ref.watch(lyricsDisplayModeProvider);
   if (mode != LyricsDisplayMode.romanized) return null;
   final song = ref.watch(playerProvider.select((s) => s.currentSong));
@@ -537,7 +537,7 @@ final romanizedLyricsProvider = FutureProvider<List<String>?>((ref) async {
 });
 
 /// Translated lyrics for the current song, fetched on demand and cached.
-final translatedLyricsProvider = FutureProvider<List<String>?>((ref) async {
+final translatedLyricsProvider = FutureProvider<List<String?>>((ref) async {
   final mode = ref.watch(lyricsDisplayModeProvider);
   if (mode != LyricsDisplayMode.translated) return null;
   final song = ref.watch(playerProvider.select((s) => s.currentSong));
