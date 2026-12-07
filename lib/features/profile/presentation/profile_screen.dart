@@ -92,6 +92,48 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   ],
                 ),
               ),
+              const SizedBox(height: 24),
+              Text(
+                'Activity',
+                style: AppTextStyles.sectionTitle.copyWith(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 12),
+              GlassCard(
+                borderRadius: 20,
+                blur: 0,
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+                color: AppColors.glassWhiteMedium,
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.insights_rounded,
+                      color: currentTheme.highlightColor,
+                    ),
+                    const SizedBox(width: 14),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Listening Statistics',
+                            style: AppTextStyles.songTitle.copyWith(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          Text(
+                            'Your top tracks, artists and listening time',
+                            style: AppTextStyles.subtitle.copyWith(fontSize: 11.5),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ],
           ),
         ),
