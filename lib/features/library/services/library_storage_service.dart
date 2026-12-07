@@ -393,7 +393,383 @@ class LibraryStorageService {
     final raw = _prefs.getString(key);
     if (raw == null || raw.isEmpty) return {};
     try {
-      final decoded = json.decode(raw);
+      final decoded = jsonDecode(raw);
       if (decoded is Map) {
         return decoded.map(
-          ¡¬°Ø¤€ôø5…Á¹ÑÉä¡¬¹Ñ½MÑÉ¥¹œ ¤°€¡Ø…Ì¹Õ´¤¹Ñ½%¹Ğ ¤¤°(€€€€€€€€¤ì(€€€€€ô(€€€ô…Ñ €¡|¤íô(€€€É•ÑÕÉ¸íôì(€ô((€ÕÑÕÉ”ñÙ½¥ø¥¹É•µ•¹ÑM­¥Á½Õ¹Ğ¡ì(€€€É•ÅÕ¥É•MÑÉ¥¹œÍ½¹%°(€€€É•ÅÕ¥É•MÑÉ¥¹œ…ÉÑ¥ÍĞ°(€€€É•ÅÕ¥É•MÑÉ¥¹œ•¹É”°(€ô¤…Íå¹Œì(€€€¥˜€¡Í½¹%¹¥Í9½ÑµÁÑä¤ì(€€€€€…İ…¥Ğ}¥¹É•µ•¹ÑM­¥Á½Õ¹Ğ¡}­•åM­¥Á½Õ¹ÑÍM½¹Ì°Í½¹%¤ì(€€€ô(€€€™¥¹…°…ÉÑ¥ÍÑ-•ä€ô…ÉÑ¥ÍĞ¹ÍÁ±¥Ğ œ°œ¤¹™¥ÉÍĞ¹ÍÁ±¥Ğ œ˜œ¤¹™¥ÉÍĞ¹ÑÉ¥´ ¤¹Ñ½1½İ•É…Í” ¤ì(€€€¥˜€¡…ÉÑ¥ÍÑ-•ä¹¥Í9½ÑµÁÑä¤ì(€€€€€…İ…¥Ğ}¥¹É•µ•¹ÑM­¥Á½Õ¹Ğ¡}­•åM­¥Á½Õ¹ÑÍÉÑ¥ÍÑÌ°…ÉÑ¥ÍÑ-•ä¤ì(€€€ô(€€€™¥¹…°•¹É•-•ä€ô•¹É”¹ÑÉ¥´ ¤¹Ñ½1½İ•É…Í” ¤ì(€€€¥˜€¡•¹É•-•ä¹¥Í9½ÑµÁÑä¤ì(€€€€€…İ…¥Ğ}¥¹É•µ•¹ÑM­¥Á½Õ¹Ğ¡}­•åM­¥Á½Õ¹ÑÍ•¹É•Ì°•¹É•-•ä¤ì(€€€ô(€ô((€ÕÑÕÉ”ñÙ½¥ø}¥¹É•µ•¹ÑM­¥Á½Õ¹Ğ¡MÑÉ¥¹œ­•ä°MÑÉ¥¹œ¥¤…Íå¹Œì(€€€™¥¹…°½Õ¹ÑÌ€ô}É•…‘M­¥Á½Õ¹ÑÌ¡­•ä¤ì(€€€½Õ¹ÑÍm¥‘t€ô€¡½Õ¹ÑÍm¥‘t€üü€À¤€¬€Äì(€€€…İ…¥Ğ}ÁÉ•™Ì¹Í•ÑMÑÉ¥¹œ¡­•ä°©Í½¹¹½‘”¡½Õ¹ÑÌ¤¤ì(€ô((€€¼¼€´´´I9PMI!L€´´´(€1¥ÍĞñMÑÉ¥¹œø•ÑI••¹ÑM•…É¡•Ì ¤ì(€€€É•ÑÕÉ¸}ÁÉ•™Ì¹•ÑMÑÉ¥¹1¥ÍĞ¡}­•åI••¹ÑM•…É¡•Ì¤€üümtì(€ô((€ÕÑÕÉ”ñÙ½¥ø…‘‘I••¹ÑM•…É ¡MÑÉ¥¹œÅÕ•Éä¤…Íå¹Œì(€€€™¥¹…°ÑÉ¥µµ•€ôÅÕ•Éä¹ÑÉ¥´ ¤ì(€€€¥˜€¡ÑÉ¥µµ•¹¥ÍµÁÑä¤É•ÑÕÉ¸ì(€€€1¥ÍĞñMÑÉ¥¹œøÍ•…É¡•Ì€ô1¥ÍĞ¹™É½´¡•ÑI••¹ÑM•…É¡•Ì ¤¤ì(€€€Í•…É¡•Ì¹É•µ½Ù”¡ÑÉ¥µµ•¤ì(€€€Í•…É¡•Ì¹¥¹Í•ÉĞ À°ÑÉ¥µµ•¤ì(€€€¥˜€¡Í•…É¡•Ì¹±•¹Ñ €ø€ÈÀ¤ì(€€€€€Í•…É¡•Ì€ôÍ•…É¡•Ì¹ÍÕ‰±¥ÍĞ À°€ÈÀ¤ì(€€€ô(€€€…İ…¥Ğ}ÁÉ•™Ì¹Í•ÑMÑÉ¥¹1¥ÍĞ¡}­•åI••¹ÑM•…É¡•Ì°Í•…É¡•Ì¤ì(€ô((€ÕÑÕÉ”ñÙ½¥ø±•…ÉI••¹ÑM•…É¡•Ì ¤…Íå¹Œì(€€€…İ…¥Ğ}ÁÉ•™Ì¹É•µ½Ù”¡}­•åI••¹ÑM•…É¡•Ì¤ì(€ô((€€¼¼€´´´MQQL€´´´(€¥¹Ğ•ÑQ½Ñ…±M½¹ÍA±…å• ¤ì(€€€É•ÑÕÉ¸}ÁÉ•™Ì¹•Ñ%¹Ğ¡}­•åQ½Ñ…±M½¹ÍA±…å•¤€üü€Àì(€ô((€ÕÑÕÉ”ñÙ½¥ø¥¹É•µ•¹ÑQ½Ñ…±M½¹ÍA±…å• ¤…Íå¹Œì(€€€™¥¹…°ÕÉÉ•¹Ğ€ô•ÑQ½Ñ…±M½¹ÍA±…å• ¤ì(€€€…İ…¥Ğ}ÁÉ•™Ì¹Í•Ñ%¹Ğ¡}­•åQ½Ñ…±M½¹ÍA±…å•°ÕÉÉ•¹Ğ€¬€Ä¤ì(€ô((€€¼¼¼Q½Ñ…°Ñ¥µ”µÕÍ¥Œ¡…Ì…ÑÕ…±±ä‰••¸Á±…å¥¹œ°­•ÁĞ…É½ÍÌ±…Õ¹¡•Ì¸(€¥¹Ğ•Ñ1¥ÍÑ•¹•‘M•½¹‘Ì ¤ì(€€€É•ÑÕÉ¸}ÁÉ•™Ì¹•Ñ%¹Ğ¡}­•å1¥ÍÑ•¹•‘M•½¹‘Ì¤€üü€Àì(€ô((€ÕÑÕÉ”ñÙ½¥ø…‘‘1¥ÍÑ•¹•‘M•½¹‘Ì¡¥¹ĞÍ•½¹‘Ì¤…Íå¹Œì(€€€¥˜€¡Í•½¹‘Ì€ğô€À¤É•ÑÕÉ¸ì(€€€…İ…¥Ğ}ÁÉ•™Ì¹Í•Ñ%¹Ğ (€€€€€}­•å1¥ÍÑ•¹•‘M•½¹‘Ì°(€€€€€•Ñ1¥ÍÑ•¹•‘M•½¹‘Ì ¤€¬Í•½¹‘Ì°(€€€€¤ì(€ô((€€¼¼€´´´A1e	,€˜	QQIdAII9L€´´´((€€¼¼¼•™…Õ±ÑÌÑ¼ÑÉÕ”èÕ¹Á±Õ¥¹œ¡•…‘Á¡½¹•Ì¡…Ì…±İ…åÌÁ…ÕÍ•Á±…å‰…¬¸(€‰½½°•ÑA…ÕÍ•=¹!•…‘Á¡½¹•U¹Á±Õœ ¤ì(€€€É•ÑÕÉ¸}ÁÉ•™Ì¹•Ñ	½½°¡}­•åA…ÕÍ•=¹U¹Á±Õœ¤€üüÑÉÕ”ì(€ô((€ÕÑÕÉ”ñÙ½¥øÍ•ÑA…ÕÍ•=¹!•…‘Á¡½¹•U¹Á±Õœ¡‰½½°Ù…±Õ”¤…Íå¹Œì(€€€…İ…¥Ğ}ÁÉ•™Ì¹Í•Ñ	½½°¡}­•åA…ÕÍ•=¹U¹Á±Õœ°Ù…±Õ”¤ì(€ô((€€¼¼¼!½Ü±½¹œÑ¡”Ù½±Õµ”Ñ…­•ÌÑ¼É¥Í”½™…±°…É½Õ¹Á±…å‰…¬°¥¸µ¥±±¥Í•½¹‘Ì¸(€€¼¼¼€ÀÑÕÉ¹ÌÑ¡”™…‘”½™˜ìÑ¡”Í¡¥ÁÁ•‘•™…Õ±Ğ¥Ì€ÜÀÀµÌ¸(€¥¹Ğ•ÑÕ‘¥½…‘•5Ì ¤ì(€€€É•ÑÕÉ¸€¡}ÁÉ•™Ì¹•Ñ%¹Ğ¡}­•åÕ‘¥½…‘•5Ì¤€üü€ÜÀÀ¤¹±…µÀ À°€ÔÀÀÀ¤ì(€ô((€ÕÑÕÉ”ñÙ½¥øÍ•ÑÕ‘¥½…‘•5Ì¡¥¹ĞÙ…±Õ”¤…Íå¹Œì(€€€…İ…¥Ğ}ÁÉ•™Ì¹Í•Ñ%¹Ğ¡}­•åÕ‘¥½…‘•5Ì°Ù…±Õ”¹±…µÀ À°€ÔÀÀÀ¤¤ì(€ô((€€¼¼¼]¡•É”‘½İ¹±½…‘Ì¼è€¥¹ÁÀœ€¡M½Õ¹‘]…Ù”Ì½İ¸½™™±¥¹”ÍÑ½É”¤½È€Á¡½¹”œ(€€¼¼¼€ ½5ÕÍ¥Œ½M½Õ¹‘]…Ù”¤¸¡½Í•¸½¹”¥¸M•ÑÑ¥¹Ì°Í¼•Ù•Éä‘½İ¹±½…¥Ì‘¥É•Ğ¸(€MÑÉ¥¹œ•Ñ½İ¹±½…‘•ÍÑ¥¹…Ñ¥½¸ ¤ì(€€€™¥¹…°Í…Ù•€ô}ÁÉ•™Ì¹•ÑMÑÉ¥¹œ¡}­•å½İ¹±½…‘•ÍÑ¥¹…Ñ¥½¸¤ì(€€€É•ÑÕÉ¸Í…Ù•€ôô€Á¡½¹”œ€ü€Á¡½¹”œ€è€¥¹ÁÀœì(€ô((€ÕÑÕÉ”ñÙ½¥øÍ•Ñ½İ¹±½…‘•ÍÑ¥¹…Ñ¥½¸¡MÑÉ¥¹œÙ…±Õ”¤…Íå¹Œì(€€€…İ…¥Ğ}ÁÉ•™Ì¹Í•ÑMÑÉ¥¹œ¡}­•å½İ¹±½…‘•ÍÑ¥¹…Ñ¥½¸°Ù…±Õ”€ôô€Á¡½¹”œ€ü€Á¡½¹”œ€è€¥¹ÁÀœ¤ì(€ô((€‰½½°•Ñ	…ÑÑ•ÉåM…Ù•È ¤ì(€€€É•ÑÕÉ¸}ÁÉ•™Ì¹•Ñ	½½°¡}­•å	…ÑÑ•ÉåM…Ù•È¤€üü™…±Í”ì(€ô((€ÕÑÕÉ”ñÙ½¥øÍ•Ñ	…ÑÑ•ÉåM…Ù•È¡‰½½°Ù…±Õ”¤…Íå¹Œì(€€€…İ…¥Ğ}ÁÉ•™Ì¹Í•Ñ	½½°¡}­•å	…ÑÑ•ÉåM…Ù•È°Ù…±Õ”¤ì(€ô((€€¼¼¼=¹±¥¹”ÑÉ…­ÌÍÑÉ•…´…Ğ€ÌÈÀ­‰ÁÌÕ¹±•ÍÌÑ¡”ÕÍ•ÈÁ¥­Ì‘…Ñ„Í…Ù•È¸(€‰½½°•Ñ!¥¡EÕ…±¥ÑåMÑÉ•…µÌ ¤ì(€€€É•ÑÕÉ¸}ÁÉ•™Ì¹•Ñ	½½°¡}­•å!¥¡EÕ…±¥ÑåMÑÉ•…µÌ¤€üüÑÉÕ”ì(€ô((€ÕÑÕÉ”ñÙ½¥øÍ•Ñ!¥¡EÕ…±¥ÑåMÑÉ•…µÌ¡‰½½°Ù…±Õ”¤…Íå¹Œì(€€€…İ…¥Ğ}ÁÉ•™Ì¹Í•Ñ	½½°¡}­•å!¥¡EÕ…±¥ÑåMÑÉ•…µÌ°Ù…±Õ”¤ì(€ô((€€¼¼¼]¡•¸ÑÉÕ”°Ñ¡”…ÁÀ¹•Ù•ÈÑ½Õ¡•ÌÑ¡”¹•Ñİ½É¬è½¹±ä±½…°…¹‘½İ¹±½…‘•(€€¼¼¼…Õ‘¥¼¥ÌÕÍ•°…¹½¹±¥¹”Í•…É ½ÑÉ•¹‘¥¹œ…É”‘¥Í…‰±•¸(€‰½½°•Ñ=™™±¥¹•5½‘” ¤ì(€€€É•ÑÕÉ¸}ÁÉ•™Ì¹•Ñ	½½°¡}­•å=™™±¥¹•5½‘”¤€üü™…±Í”ì(€ô((€ÕÑÕÉ”ñÙ½¥øÍ•Ñ=™™±¥¹•5½‘”¡‰½½°Ù…±Õ”¤…Íå¹Œì(€€€…İ…¥Ğ}ÁÉ•™Ì¹Í•Ñ	½½°¡}­•å=™™±¥¹•5½‘”°Ù…±Õ”¤ì(€ô((€€¼¼¼•™…Õ±ÑÌÑ¼ÑÉÕ”èÍÑ½À…Ğ€ÄÔ”Í¼Ñ¡”±…ÍĞÁ•É•¹Ğ¥Ì¹½ĞÍÁ•¹Ğ½¸µÕÍ¥Œ¸(€‰½½°•ÑA…ÕÍ•=¹1½İ	…ÑÑ•Éä ¤ì(€€€É•ÑÕÉ¸}ÁÉ•™Ì¹•Ñ	½½°¡}­•åA…ÕÍ•=¹1½İ	…ÑÑ•Éä¤€üüÑÉÕ”ì(€ô((€ÕÑÕÉ”ñÙ½¥øÍ•ÑA…ÕÍ•=¹1½İ	…ÑÑ•Éä¡‰½½°Ù…±Õ”¤…Íå¹Œì(€€€…İ…¥Ğ}ÁÉ•™Ì¹Í•Ñ	½½°¡}­•åA…ÕÍ•=¹1½İ	…ÑÑ•Éä°Ù…±Õ”¤ì(€ô((€€¼¼¼•™…Õ±ÑÌÑ¼™…±Í”èÍİ¥Á¥¹œÑ¡”…ÁÀ…İ…ä­••ÁÌ‰…­É½Õ¹µÕÍ¥ŒÁ±…å¥¹œ¸(€‰½½°•ÑMÑ½Á]¡•¹Mİ¥Á•‘İ…ä ¤ì(€€€É•ÑÕÉ¸}ÁÉ•™Ì¹•Ñ	½½°¡}­•åMÑ½Á]¡•¹Mİ¥Á•‘İ…ä¤€üü™…±Í”ì(€ô((€ÕÑÕÉ”ñÙ½¥øÍ•ÑMÑ½Á]¡•¹Mİ¥Á•‘İ…ä¡‰½½°Ù…±Õ”¤…Íå¹Œì(€€€…İ…¥Ğ}ÁÉ•™Ì¹Í•Ñ	½½°¡}­•åMÑ½Á]¡•¹Mİ¥Á•‘İ…ä°Ù…±Õ”¤ì(€ô((€€¼¼¼M±••ÀµÑ¥µ•È±•¹Ñ Ñ¡”ÕÍ•ÈÁ¥­•±…ÍĞ°½™™•É•™¥ÉÍĞ¹•áĞÑ¥µ”¸(€¥¹Ğ•ÑM±••ÁQ¥µ•É5¥¹ÕÑ•Ì ¤ì(€€€É•ÑÕÉ¸}ÁÉ•™Ì¹•Ñ%¹Ğ¡}­•åM±••ÁQ¥µ•É5¥¹ÕÑ•Ì¤€üü€ÌÀì(€ô((€ÕÑÕÉ”ñÙ½¥øÍ•ÑM±••ÁQ¥µ•É5¥¹ÕÑ•Ì¡¥¹Ğµ¥¹ÕÑ•Ì¤…Íå¹Œì(€€€¥˜€¡µ¥¹ÕÑ•Ì€ğô€À¤É•ÑÕÉ¸ì(€€€…İ…¥Ğ}ÁÉ•™Ì¹Í•Ñ%¹Ğ¡}­•åM±••ÁQ¥µ•É5¥¹ÕÑ•Ì°µ¥¹ÕÑ•Ì¤ì(€ô((€€¼¼¼M¡Õ™™±”…¹É•Á•…Ğ…É”É•µ•µ‰•É•Í¼Ñ¡”¹•áĞ±…Õ¹ ­••ÁÌÑ¡”Í…µ”µ½½¸(€‰½½°•ÑM¡Õ™™±•¹…‰±• ¤ì(€€€É•ÑÕÉ¸}ÁÉ•™Ì¹•Ñ	½½°¡}­•åM¡Õ™™±•¹…‰±•¤€üü™…±Í”ì(€ô((€ÕÑÕÉ”ñÙ½¥øÍ•ÑM¡Õ™™±•¹…‰±•¡‰½½°Ù…±Õ”¤…Íå¹Œì(€€€…İ…¥Ğ}ÁÉ•™Ì¹Í•Ñ	½½°¡}­•åM¡Õ™™±•¹…‰±•°Ù…±Õ”¤ì(€ô((€€¼¼¼=¹”½˜¹½¹•€°…±±€½È½¹•€¸(€MÑÉ¥¹œ•ÑI•Á•…Ñ5½‘” ¤ì(€€€É•ÑÕÉ¸}ÁÉ•™Ì¹•ÑMÑÉ¥¹œ¡}­•åI•Á•…Ñ5½‘”¤€üü€¹½¹”œì(€ô((€ÕÑÕÉ”ñÙ½¥øÍ•ÑI•Á•…Ñ5½‘”¡MÑÉ¥¹œµ½‘”¤…Íå¹Œì(€€€…İ…¥Ğ}ÁÉ•™Ì¹Í•ÑMÑÉ¥¹œ¡}­•åI•Á•…Ñ5½‘”°µ½‘”¤ì(€ô((€€¼¼€´´´=1%91eI%L!€´´´(€€¼¼(€€¼¼1åÉ¥ÌÕÍ•Ñ¼‰”™•Ñ¡•™É½´1I1%½¸•Ù•ÉäÁ±…å•È½Á•¸°İ¡¥ µ•…¹Ğ„(€€¼¼‰±…¹¬­…É…½­”Á…¹”Ñ¡”µ½µ•¹ĞÑ¡”Á¡½¹”±½ÍĞÍ¥¹…°¸Ù•ÉäÍÕ•ÍÍ™Õ°(€€¼¼™•Ñ ¥Ì¹½Ü…¡•‰äÍ½¹œ¥Í¼±åÉ¥Ì½Á•¸¥¹ÍÑ…¹Ñ±ä…¹İ½É¬½™™±¥¹”¸(€5…ÀñMÑÉ¥¹œ°‘å¹…µ¥Œø}É•…‘)Í½¹=‰©•Ğ¡MÑÉ¥¹œ­•ä¤ì(€€€™¥¹…°É…Ü€ô}ÁÉ•™Ì¹•ÑMÑÉ¥¹œ¡­•ä¤ì(€€€¥˜€¡É…Ü€ôô¹Õ±°ñğÉ…Ü¹¥ÍµÁÑä¤É•ÑÕÉ¸€ñMÑÉ¥¹œ°‘å¹…µ¥Œùíôì(€€€ÑÉäì(€€€€€™¥¹…°‘•½‘•€ô©Í½¸¹‘•½‘”¡É…Ü¤ì(€€€€€É•ÑÕÉ¸‘•½‘•¥Ì5…ÀñMÑÉ¥¹œ°‘å¹…µ¥Œø€ü‘•½‘•€è€ñMÑÉ¥¹œ°‘å¹…µ¥Œùíôì(€€€ô…Ñ €¡|¤ì(€€€€€É•ÑÕÉ¸€ñMÑÉ¥¹œ°‘å¹…µ¥Œùíôì(€€€ô(€ô((€MÑÉ¥¹œü•Ñ…¡•‘1åÉ¥Ì¡MÑÉ¥¹œ…¡•-•ä¤ì(€€€™¥¹…°•¹ÑÉä€ô}É•…‘)Í½¹=‰©•Ğ¡}­•å1åÉ¥Í…¡”¥m…¡•-•åtì(€€€¥˜€¡•¹ÑÉä¥ÌMÑÉ¥¹œ¤ì(€€€€€É•ÑÕÉ¸•¹ÑÉä¹¥ÍµÁÑä€ü¹Õ±°€è•¹ÑÉäì(€€€ô(€€€€¼¼1•…ä•¹ÑÉ¥•Ìİ•É”ÍÑ½É•…Ìì‰±ÉŒˆè€¸¸¸°€‰…Ğˆè€¸¸¹ô¸(€€€¥˜€¡•¹ÑÉä¥Ì5…À€˜˜•¹ÑÉål±ÉŒt¥ÌMÑÉ¥¹œ¤ì(€€€€€™¥¹…°±ÉŒ€ô•¹ÑÉål±ÉŒt…ÌMÑÉ¥¹œì(€€€€€É•ÑÕÉ¸±ÉŒ¹¥ÍµÁÑä€ü¹Õ±°€è±ÉŒì(€€€ô(€€€É•ÑÕÉ¸¹Õ±°ì(€ô((€¥¹Ğ•Ñ…¡•‘1åÉ¥Í½Õ¹Ğ ¤€ôø}É•…‘)Í½¹=‰©•Ğ¡}­•å1åÉ¥Í…¡”¤¹±•¹Ñ ì((€€¼¼¼=¸µ‘•Ù¥”Í¥é”½˜Ñ¡”…¡•±åÉ¥ÌÁ…å±½…°Í¡½İ¸¥¸AÉ½™¥±”¸(€¥¹Ğ•Ñ…¡•‘1åÉ¥Í	åÑ•Ì ¤ì(€€€™¥¹…°É…Ü€ô}ÁÉ•™Ì¹•ÑMÑÉ¥¹œ¡}­•å1åÉ¥Í…¡”¤ì(€€€¥˜€¡É…Ü€ôô¹Õ±°ñğÉ…Ü¹¥ÍµÁÑä¤É•ÑÕÉ¸€Àì(€€€É•ÑÕÉ¸ÕÑ˜à¹•¹½‘”¡É…Ü¤¹±•¹Ñ ì(€ô((€ÕÑÕÉ”ñÙ½¥øÁÕÑ…¡•‘1åÉ¥Ì¡MÑÉ¥¹œ…¡•-•ä°MÑÉ¥¹œ±ÉŒ¤…Íå¹Œì(€€€¥˜€¡…¡•-•ä¹¥ÍµÁÑäñğ±ÉŒ¹ÑÉ¥´ ¤¹¥ÍµÁÑä¤É•ÑÕÉ¸ì(€€€™¥¹…°…¡”€ô}É•…‘)Í½¹=‰©•Ğ¡}­•å1åÉ¥Í…¡”¤ì(€€€€¼¼I”µ¥¹Í•ÉÑ¥¹œ­••ÁÌµ…À½É‘•È°Í¼É•µ½Ù”™¥ÉÍĞÑ¼µ…É¬Ñ¡¥Ì•¹ÑÉä¹•İ•ÍĞ¸(€€€…¡”¹É•µ½Ù”¡…¡•-•ä¤ì(€€€…¡•m…¡•-•åt€ô±ÉŒì((€€€€¼¼)M=8½‰©•Ğ½É‘•È¥Ì¥¹Í•ÉÑ¥½¸½É‘•È¥¸…ÉĞ°Í¼Ñ¡”™¥ÉÍĞ­•åÌ…É”Ñ¡”(€€€€¼¼½±‘•ÍĞ±åÉ¥Ì…¹…É”‘É½ÁÁ•™¥ÉÍĞ½¹”Ñ¡”…¡”¥Ì™Õ±°¸(€€€¥˜€¡…¡”¹±•¹Ñ €ø}±åÉ¥Í…¡•1¥µ¥Ğ¤ì(€€€€€™¥¹…°•á•ÍÌ€ô…¡”¹±•¹Ñ €´}±åÉ¥Í…¡•1¥µ¥Ğì(€€€€€™½È€¡™¥¹…°­•ä¥¸…¡”¹­•åÌ¹Ñ…­”¡•á•ÍÌ¤¹Ñ½1¥ÍĞ ¤¤ì(€€€€€€€…¡”¹É•µ½Ù”¡­•ä¤ì(€€€€€ô(€€€ô((€€€…İ…¥Ğ}ÁÉ•™Ì¹Í•ÑMÑÉ¥¹œ¡}­•å1åÉ¥Í…¡”°©Í½¸¹•¹½‘”¡…¡”¤¤ì(€ô((€ÕÑÕÉ”ñÙ½¥ø±•…É…¡•‘1åÉ¥Ì ¤…Íå¹Œì(€€€…İ…¥Ğ}ÁÉ•™Ì¹É•µ½Ù”¡}­•å1åÉ¥Í…¡”¤ì(€ô((€€¼¼€´´´I=59%i1eI%L!€´´´(€€¼¼(€€¼¼I½µ…¹¥é•€¡1…Ñ¥¸µÍÉ¥ÁĞ¤É•¹‘•É¥¹œ½˜¹½¸µ1…Ñ¥¸±åÉ¥Ì°­•å•‰äÑÉ…¬¥¸(€€¼¼MÑ½É•…Ì„)M=8…ÉÉ…ä…±¥¹•İ¥Ñ Ñ¡”½É¥¥¹…°±åÉ¥Œ±¥¹•Ìì¹Õ±°•¹ÑÉ¥•Ì(€€¼¼µ•…¸€‰¹¼É½µ…¹¥é…Ñ¥½¸™½ÈÑ¡¥Ì±¥¹”ˆ¸(€1¥ÍĞñMÑÉ¥¹œüøü•Ñ…¡•‘I½µ…¹¥é…Ñ¥½¸¡MÑÉ¥¹œÑÉ…­%¤ì(€€€¥˜€¡ÑÉ…­%¹¥ÍµÁÑä¤É•ÑÕÉ¸¹Õ±°ì(€€€™¥¹…°É…Ü€ô}ÁÉ•™Ì¹•ÑMÑÉ¥¹œ œ‘}­•åI½µ…¹¥é•‘1åÉ¥Í…¡”èè‘ÑÉ…­%œ¤ì(€€€¥˜€¡É…Ü€ôô¹Õ±°ñğÉ…Ü¹¥ÍµÁÑä¤É•ÑÕÉ¸¹Õ±°ì(€€€ÑÉäì(€€€€€™¥¹…°‘•½‘•€ô©Í½¸¹‘•½‘”¡É…Ü¤ì(€€€€€¥˜€¡‘•½‘•¥Ì1¥ÍĞ¤ì(€€€€€€€É•ÑÕÉ¸‘•½‘•¹µ…À ¡”¤€ôø”¥ÌMÑÉ¥¹œ€ü”€è¹Õ±°¤¹Ñ½1¥ÍĞ ¤ì(€€€€€ô(€€€ô…Ñ €¡|¤íô(€€€É•ÑÕÉ¸¹Õ±°ì(€ô((€ÕÑÕÉ”ñÙ½¥øÁÕÑ…¡•‘I½µ…¹¥é…Ñ¥½¸ (€€€MÑÉ¥¹œÑÉ…­%°(€€€1¥ÍĞñMÑÉ¥¹œüø±¥¹•Ì°(€€¤…Íå¹Œì(€€€¥˜€¡ÑÉ…­%¹¥ÍµÁÑä¤É•ÑÕÉ¸ì(€€€™¥¹…°¡…Í¹ä€ô±¥¹•Ì¹…¹ä ¡°¤€ôø°€„ô¹Õ±°€˜˜°¹ÑÉ¥´ ¤¹¥Í9½ÑµÁÑä¤ì(€€€¥˜€ …¡…Í¹ä¤É•ÑÕÉ¸ì(€€€ÑÉäì(€€€€€…İ…¥Ğ}ÁÉ•™Ì¹Í•ÑMÑÉ¥¹œ (€€€€€€€€œ‘}­•åI½µ…¹¥é•‘1åÉ¥Í…¡”èè‘ÑÉ…­%œ°(€€€€€€€©Í½¸¹•¹½‘”¡±¥¹•Ì¤°(€€€€€€¤ì(€€€ô…Ñ €¡|¤íô(€ô((€€¼¼€´´´QI9M1Q1eI%L!€´´´(€€¼¼(€€¼¼QÉ…¹Í±…Ñ•±åÉ¥Œ±¥¹•Ì™½È„¡½Í•¸Ñ…É•Ğ±…¹Õ…”°­•å•‰äÑÉ…¬¥€¬(€€¼¼±…¹Õ…”½‘”¸MÑ½É•…Ì„)M=8…ÉÉ…ä…±¥¹•İ¥Ñ Ñ¡”½É¥¥¹…°±åÉ¥Œ(€€¼¼±¥¹•Ìì¹Õ±°•¹ÑÉ¥•Ìµ•…¸€‰¹¼ÑÉ…¹Í±…Ñ¥½¸™½ÈÑ¡¥Ì±¥¹”ˆ¸(€1¥ÍĞñMÑÉ¥¹œüøü•Ñ…¡•‘QÉ…¹Í±…Ñ¥½¸¡MÑÉ¥¹œÑÉ…­%°MÑÉ¥¹œ±…¹Õ…•½‘”¤ì(€€€¥˜€¡ÑÉ…­%¹¥ÍµÁÑäñğ±…¹Õ…•½‘”¹¥ÍµÁÑä¤É•ÑÕÉ¸¹Õ±°ì(€€€™¥¹…°É…Ü€ô}ÁÉ•™Ì¹•ÑMÑÉ¥¹œ (€€€€€€œ‘}­•åQÉ…¹Í±…Ñ•‘1åÉ¥Í…¡”èè‘ÑÉ…­%èè‘±…¹Õ…•½‘”œ°(€€€€¤ì(€€€¥˜€¡É…Ü€ôô¹Õ±°ñğÉ…Ü¹¥ÍµÁÑä¤É•ÑÕÉ¸¹Õ±°ì(€€€ÑÉäì(€€€€€™¥¹…°‘•½‘•€ô©Í½¸¹‘•½‘”¡É…Ü¤ì(€€€€€¥˜€¡‘•½‘•¥Ì1¥ÍĞ¤ì(€€€€€€€É•ÑÕÉ¸‘•½‘•¹µ…À ¡”¤€ôø”¥ÌMÑÉ¥¹œ€ü”€è¹Õ±°¤¹Ñ½1¥ÍĞ ¤ì(€€€€€ô(€€€ô…Ñ €¡|¤íô(€€€É•ÑÕÉ¸¹Õ±°ì(€ô((€ÕÑÕÉ”ñÙ½¥øÁÕÑ…¡•‘QÉ…¹Í±…Ñ¥½¸ (€€€MÑÉ¥¹œÑÉ…­%°(€€€MÑÉ¥¹œ±…¹Õ…•½‘”°(€€€1¥ÍĞñMÑÉ¥¹œüø±¥¹•Ì°(€€¤…Íå¹Œì(€€€¥˜€¡ÑÉ…­%¹¥ÍµÁÑäñğ±…¹Õ…•½‘”¹¥ÍµÁÑä¤É•ÑÕÉ¸ì(€€€™¥¹…°¡…Í¹ä€ô±¥¹•Ì¹…¹ä ¡°¤€ôø°€„ô¹Õ±°€˜˜°¹ÑÉ¥´ ¤¹¥Í9½ÑµÁÑä¤ì(€€€¥˜€ …¡…Í¹ä¤É•ÑÕÉ¸ì(€€€ÑÉäì(€€€€€…İ…¥Ğ}ÁÉ•™Ì¹Í•ÑMÑÉ¥¹œ (€€€€€€€€œ‘}­•åQÉ…¹Í±…Ñ•‘1åÉ¥Í…¡”èè‘ÑÉ…­%èè‘±…¹Õ…•½‘”œ°(€€€€€€€©Í½¸¹•¹½‘”¡±¥¹•Ì¤°(€€€€€€¤ì(€€€ô…Ñ €¡|¤íô(€ô((€€¼¼€´´´1eI%LQI9M1Q%=819U€´´´(€MÑÉ¥¹œ•Ñ1åÉ¥ÍQÉ…¹Í±…Ñ¥½¹1…¹Õ…” ¤ì(€€€™¥¹…°Í…Ù•€ô}ÁÉ•™Ì¹•ÑMÑÉ¥¹œ¡}­•å1åÉ¥ÍQÉ…¹Í±…Ñ¥½¹1…¹Õ…”¤ì(€€€É•ÑÕÉ¸€¡Í…Ù•€ôô¹Õ±°ñğÍ…Ù•¹¥ÍµÁÑä¤€ü€•¸œ€èÍ…Ù•ì(€ô((€ÕÑÕÉ”ñÙ½¥øÍ•Ñ1åÉ¥ÍQÉ…¹Í±…Ñ¥½¹1…¹Õ…”¡MÑÉ¥¹œ½‘”¤…Íå¹Œì(€€€¥˜€¡½‘”¹¥ÍµÁÑä¤É•ÑÕÉ¸ì(€€€…İ…¥Ğ}ÁÉ•™Ì¹Í•ÑMÑÉ¥¹œ¡}­•å1åÉ¥ÍQÉ…¹Í±…Ñ¥½¹1…¹Õ…”°½‘”¤ì(€ô((€€¼¼€´´´1eI%LMe9=MP€´´´(€€¼¼(€€¼¼MÑÉ•…µ¥¹œÍ•ÉÙ¥•Ìµ…ÍÑ•È±åÉ¥ÌÍ±¥¡Ñ±ä‘¥™™•É•¹Ñ±ä™É½´•… É•±•…Í”°(€€¼¼Í¼Ñ¡”ÕÍ•È…¸¹Õ‘”Ñ¡”-…É…½­”Ñ¥µ¥¹œÁ•ÈÍ½¹œ¸-•ÁĞ‰•Ñİ••¸±…Õ¹¡•Ì¸(€¥¹Ğ•Ñ1åÉ¥Í=™™Í•Ñ5Ì¡MÑÉ¥¹œÍ½¹%¤ì(€€€™¥¹…°Ù…±Õ”€ô}É•…‘)Í½¹=‰©•Ğ¡}­•å1åÉ¥Í=™™Í•ÑÌ¥mÍ½¹%‘tì(€€€™¥¹…°½™™Í•Ğ€ôÙ…±Õ”¥Ì¥¹Ğ€üÙ…±Õ”€è¥¹Ğ¹ÑÉåA…ÉÍ” œ‘Ù…±Õ”œ¤€üü€Àì(€€€É•ÑÕÉ¸½™™Í•Ğ¹±…µÀ ´ÄÀÀÀÀ°€ÄÀÀÀÀ¤ì(€ô((€ÕÑÕÉ”ñÙ½¥øÍ•Ñ1åÉ¥Í=™™Í•Ñ5Ì¡MÑÉ¥¹œÍ½¹%°¥¹Ğ½™™Í•Ñ5Ì¤…Íå¹Œì(€€€¥˜€¡Í½¹%¹¥ÍµÁÑä¤É•ÑÕÉ¸ì(€€€™¥¹…°½™™Í•ÑÌ€ô}É•…‘)Í½¹=‰©•Ğ¡}­•å1åÉ¥Í=™™Í•ÑÌ¤ì(€€€™¥¹…°±…µÁ•€ô½™™Í•Ñ5Ì¹±…µÀ ´ÄÀÀÀÀ°€ÄÀÀÀÀ¤ì(€€€¥˜€¡±…µÁ•€ôô€À¤ì(€€€€€½™™Í•ÑÌ¹É•µ½Ù”¡Í½¹%¤ì(€€€ô•±Í”ì(€€€€€½™™Í•ÑÍmÍ½¹%‘t€ô±…µÁ•ì(€€€ô(€€€…İ…¥Ğ}ÁÉ•™Ì¹Í•ÑMÑÉ¥¹œ¡}­•å1åÉ¥Í=™™Í•ÑÌ°©Í½¸¹•¹½‘”¡½™™Í•ÑÌ¤¤ì(€ô((€€¼¼€´´´UMHAI=%1€´´´(€5…ÀñMÑÉ¥¹œ°‘å¹…µ¥Œø•ÑUÍ•ÉAÉ½™¥±” ¤ì(€€€™¥¹…°É…Ü€ô}ÁÉ•™Ì¹•ÑMÑÉ¥¹œ¡}­•åUÍ•ÉAÉ½™¥±”¤ì(€€€¥˜€¡É…Ü€„ô¹Õ±°¤ì(€€€€€ÑÉäì(€€€€€€€™¥¹…°ÁÉ½™¥±”€ô©Í½¸¹‘•½‘”¡É…Ü¤…Ì5…ÀñMÑÉ¥¹œ°‘å¹…µ¥Œøì(€€€€€€€¥˜€¡ÁÉ½™¥±•lÕÍ•É¹…µ”t€ôô€±•àY…¹”œ¤ì(€€€€€€€€€ÁÉ½™¥±•lÕÍ•É¹…µ”t€ô€5ä5ÕÍ¥Œœì(€€€€€€€€€Í…Ù•UÍ•ÉAÉ½™¥±”¡ÁÉ½™¥±”¤ì(€€€€€€€ô(€€€€€€€É•ÑÕÉ¸ÁÉ½™¥±”ì(€€€€€ô…Ñ €¡|¤íô(€€€ô(€€€É•ÑÕÉ¸ì(€€€€€€ÕÍ•É¹…µ”œè€5ä5ÕÍ¥Œœ°(€€€€€€•µ…¥°œè€•Ù¥”=™™±¥¹”1¥‰É…Éäœ°(€€€€€€…Ù…Ñ…ÉUÉ°œè€œœ°(€€€€€€•ÅÕ…±¥é•ÉAÉ•Í•Ğœè€Y¥‰É…¹Ğ	…ÍÌ	½½ÍĞœ°(€€€ôì(€ô((€ÕÑÕÉ”ñÙ½¥øÍ…Ù•UÍ•ÉAÉ½™¥±”¡5…ÀñMÑÉ¥¹œ°‘å¹…µ¥ŒøÁÉ½™¥±”¤…Íå¹Œì(€€€…İ…¥Ğ}ÁÉ•™Ì¹Í•ÑMÑÉ¥¹œ¡}­•åUÍ•ÉAÉ½™¥±”°©Í½¸¹•¹½‘”¡ÁÉ½™¥±”¤¤ì(€ô((€€¼¼€´´´U%<AI5%MM%=8=9	=I%9AI=5AP€´´´(€‰½½°¡…ÍAÉ½µÁÑ•‘Õ‘¥½A•Éµ¥ÍÍ¥½¸ ¤ì(€€€É•ÑÕÉ¸}ÁÉ•™Ì¹•Ñ	½½°¡}­•åÕ‘¥½AÉ½µÁÑ•¤€üü™…±Í”ì(€ô((€ÕÑÕÉ”ñÙ½¥øÍ•ÑAÉ½µÁÑ•‘Õ‘¥½A•Éµ¥ÍÍ¥½¸¡‰½½°Ù…±Õ”¤…Íå¹Œì(€€€…İ…¥Ğ}ÁÉ•™Ì¹Í•Ñ	½½°¡}­•åÕ‘¥½AÉ½µÁÑ•°Ù…±Õ”¤ì(€ô)ô
+          (k, v) => MapEntry(k.toString(), (v as num).toInt()),
+        );
+      }
+    } catch (_) {}
+    return {};
+  }
+
+  Future<void> incrementSkipCount({
+    required String songId,
+    required String artist,
+    required String genre,
+  }) async {
+    if (songId.isNotEmpty) {
+      await _incrementSkipCount(_keySkipCountsSongs, songId);
+    }
+    final artistKey = artist.split(',').first.split('&').first.trim().toLowerCase();
+    if (artistKey.isNotEmpty) {
+      await _incrementSkipCount(_keySkipCountsArtists, artistKey);
+    }
+    final genreKey = genre.trim().toLowerCase();
+    if (genreKey.isNotEmpty) {
+      await _incrementSkipCount(_keySkipCountsGenres, genreKey);
+    }
+  }
+
+  Future<void> _incrementSkipCount(String key, String id) async {
+    final counts = _readSkipCounts(key);
+    counts[id] = (counts[id] ?? 0) + 1;
+    await _prefs.setString(key, jsonEncode(counts));
+  }
+
+  // --- RECENT SEARCHES ---
+  List<String> getRecentSearches() {
+    return _prefs.getStringList(_keyRecentSearches) ?? [];
+  }
+
+  Future<void> addRecentSearch(String query) async {
+    final trimmed = query.trim();
+    if (trimmed.isEmpty) return;
+    List<String> searches = List.from(getRecentSearches());
+    searches.remove(trimmed);
+    searches.insert(0, trimmed);
+    if (searches.length > 20) {
+      searches = searches.sublist(0, 20);
+    }
+    await _prefs.setStringList(_keyRecentSearches, searches);
+  }
+
+  Future<void> clearRecentSearches() async {
+    await _prefs.remove(_keyRecentSearches);
+  }
+
+  // --- STATS ---
+  int getTotalSongsPlayed() {
+    return _prefs.getInt(_keyTotalSongsPlayed) ?? 0;
+  }
+
+  Future<void> incrementTotalSongsPlayed() async {
+    final current = getTotalSongsPlayed();
+    await _prefs.setInt(_keyTotalSongsPlayed, current + 1);
+  }
+
+  /// Total time music has actually been playing, kept across launches.
+  int getListenedSeconds() {
+    return _prefs.getInt(_keyListenedSeconds) ?? 0;
+  }
+
+  Future<void> addListenedSeconds(int seconds) async {
+    if (seconds <= 0) return;
+    await _prefs.setInt(
+      _keyListenedSeconds,
+      getListenedSeconds() + seconds,
+    );
+  }
+
+  // --- PLAYBACK & BATTERY PREFERENCES ---
+
+  /// Defaults to true: unplugging headphones has always paused playback.
+  bool getPauseOnHeadphoneUnplug() {
+    return _prefs.getBool(_keyPauseOnUnplug) ?? true;
+  }
+
+  Future<void> setPauseOnHeadphoneUnplug(bool value) async {
+    await _prefs.setBool(_keyPauseOnUnplug, value);
+  }
+
+  /// How long the volume takes to rise/fall around playback, in milliseconds.
+  /// 0 turns the fade off; the shipped default is 700 ms.
+  int getAudioFadeMs() {
+    return (_prefs.getInt(_keyAudioFadeMs) ?? 700).clamp(0, 5000);
+  }
+
+  Future<void> setAudioFadeMs(int value) async {
+    await _prefs.setInt(_keyAudioFadeMs, value.clamp(0, 5000));
+  }
+
+  /// Where downloads go: 'inApp' (SoundWave's own offline store) or 'phone'
+  /// (/Music/SoundWave). Chosen once in Settings, so every download is direct.
+  String getDownloadDestination() {
+    final saved = _prefs.getString(_keyDownloadDestination);
+    return saved == 'phone' ? 'phone' : 'inApp';
+  }
+
+  Future<void> setDownloadDestination(String value) async {
+    await _prefs.setString(_keyDownloadDestination, value == 'phone' ? 'phone' : 'inApp');
+  }
+
+  bool getBatterySaver() {
+    return _prefs.getBool(_keyBatterySaver) ?? false;
+  }
+
+  Future<void> setBatterySaver(bool value) async {
+    await _prefs.setBool(_keyBatterySaver, value);
+  }
+
+  /// Online tracks stream at 320 kbps unless the user picks data saver.
+  bool getHighQualityStreams() {
+    return _prefs.getBool(_keyHighQualityStreams) ?? true;
+  }
+
+  Future<void> setHighQualityStreams(bool value) async {
+    await _prefs.setBool(_keyHighQualityStreams, value);
+  }
+
+  /// When true, the app never touches the network: only local and downloaded
+  /// audio is used, and online search/trending are disabled.
+  bool getOfflineMode() {
+    return _prefs.getBool(_keyOfflineMode) ?? false;
+  }
+
+  Future<void> setOfflineMode(bool value) async {
+    await _prefs.setBool(_keyOfflineMode, value);
+  }
+
+  /// Defaults to true: stop at 15% so the last percent is not spent on music.
+  bool getPauseOnLowBattery() {
+    return _prefs.getBool(_keyPauseOnLowBattery) ?? true;
+  }
+
+  Future<void> setPauseOnLowBattery(bool value) async {
+    await _prefs.setBool(_keyPauseOnLowBattery, value);
+  }
+
+  /// Defaults to false: swiping the app away keeps background music playing.
+  bool getStopWhenSwipedAway() {
+    return _prefs.getBool(_keyStopWhenSwipedAway) ?? false;
+  }
+
+  Future<void> setStopWhenSwipedAway(bool value) async {
+    await _prefs.setBool(_keyStopWhenSwipedAway, value);
+  }
+
+  /// Sleep-timer length the user picked last, offered first next time.
+  int getSleepTimerMinutes() {
+    return _prefs.getInt(_keySleepTimerMinutes) ?? 30;
+  }
+
+  Future<void> setSleepTimerMinutes(int minutes) async {
+    if (minutes <= 0) return;
+    await _prefs.setInt(_keySleepTimerMinutes, minutes);
+  }
+
+  /// Shuffle and repeat are remembered so the next launch keeps the same mood.
+  bool getShuffleEnabled() {
+    return _prefs.getBool(_keyShuffleEnabled) ?? false;
+  }
+
+  Future<void> setShuffleEnabled(bool value) async {
+    await _prefs.setBool(_keyShuffleEnabled, value);
+  }
+
+  /// One of `none`, `all` or `one`.
+  String getRepeatMode() {
+    return _prefs.getString(_keyRepeatMode) ?? 'none';
+  }
+
+  Future<void> setRepeatMode(String mode) async {
+    await _prefs.setString(_keyRepeatMode, mode);
+  }
+
+  // --- OFFLINE LYRICS CACHE ---
+  //
+  // Lyrics used to be fetched from LRCLIB on every player open, which meant a
+  // blank karaoke pane the moment the phone lost signal. Every successful
+  // fetch is now cached by song id so lyrics open instantly and work offline.
+  Map<String, dynamic> _readJsonObject(String key) {
+    final raw = _prefs.getString(key);
+    if (raw == null || raw.isEmpty) return <String, dynamic>{};
+    try {
+      final decoded = json.decode(raw);
+      return decoded is Map<String, dynamic> ? decoded : <String, dynamic>{};
+    } catch (_) {
+      return <String, dynamic>{};
+    }
+  }
+
+  String? getCachedLyrics(String cacheKey) {
+    final entry = _readJsonObject(_keyLyricsCache)[cacheKey];
+    if (entry is String) {
+      return entry.isEmpty ? null : entry;
+    }
+    // Legacy entries were stored as {"lrc": ..., "at": ...}.
+    if (entry is Map && entry['lrc'] is String) {
+      final lrc = entry['lrc'] as String;
+      return lrc.isEmpty ? null : lrc;
+    }
+    return null;
+  }
+
+  int getCachedLyricsCount() => _readJsonObject(_keyLyricsCache).length;
+
+  /// On-device size of the cached lyrics payload, shown in Profile.
+  int getCachedLyricsBytes() {
+    final raw = _prefs.getString(_keyLyricsCache);
+    if (raw == null || raw.isEmpty) return 0;
+    return utf8.encode(raw).length;
+  }
+
+  Future<void> putCachedLyrics(String cacheKey, String lrc) async {
+    if (cacheKey.isEmpty || lrc.trim().isEmpty) return;
+    final cache = _readJsonObject(_keyLyricsCache);
+    // Re-inserting keeps map order, so remove first to mark this entry newest.
+    cache.remove(cacheKey);
+    cache[cacheKey] = lrc;
+
+    // JSON object order is insertion order in Dart, so the first keys are the
+    // oldest lyrics and are dropped first once the cache is full.
+    if (cache.length > _lyricsCacheLimit) {
+      final excess = cache.length - _lyricsCacheLimit;
+      for (final key in cache.keys.take(excess).toList()) {
+        cache.remove(key);
+      }
+    }
+
+    await _prefs.setString(_keyLyricsCache, json.encode(cache));
+  }
+
+  Future<void> clearCachedLyrics() async {
+    await _prefs.remove(_keyLyricsCache);
+  }
+
+  // --- ROMANIZED LYRICS CACHE ---
+  //
+  // Romanized (Latin-script) rendering of non-Latin lyrics, keyed by track id.
+  // Stored as a JSON array aligned with the original lyric lines; null entries
+  // mean "no romanization for this line".
+  List<String?>? getCachedRomanization(String trackId) {
+    if (trackId.isEmpty) return null;
+    final raw = _prefs.getString('$_keyRomanizedLyricsCache::$trackId');
+    if (raw == null || raw.isEmpty) return null;
+    try {
+      final decoded = json.decode(raw);
+      if (decoded is List) {
+        return decoded.map((e) => e is String ? e : null).toList();
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  Future<void> putCachedRomanization(
+    String trackId,
+    List<String?> lines,
+  ) async {
+    if (trackId.isEmpty) return;
+    final hasAny = lines.any((l) => l != null && l.trim().isNotEmpty);
+    if (!hasAny) return;
+    try {
+      await _prefs.setString(
+        '$_keyRomanizedLyricsCache::$trackId',
+        json.encode(lines),
+      );
+    } catch (_) {}
+  }
+
+  // --- TRANSLATED LYRICS CACHE ---
+  //
+  // Translated lyric lines for a chosen target language, keyed by track id +
+  // language code. Stored as a JSON array aligned with the original lyric
+  // lines; null entries mean "no translation for this line".
+  List<String?>? getCachedTranslation(String trackId, String languageCode) {
+    if (trackId.isEmpty || languageCode.isEmpty) return null;
+    final raw = _prefs.getString(
+      '$_keyTranslatedLyricsCache::$trackId::$languageCode',
+    );
+    if (raw == null || raw.isEmpty) return null;
+    try {
+      final decoded = json.decode(raw);
+      if (decoded is List) {
+        return decoded.map((e) => e is String ? e : null).toList();
+      }
+    } catch (_) {}
+    return null;
+  }
+
+  Future<void> putCachedTranslation(
+    String trackId,
+    String languageCode,
+    List<String?> lines,
+  ) async {
+    if (trackId.isEmpty || languageCode.isEmpty) return;
+    final hasAny = lines.any((l) => l != null && l.trim().isNotEmpty);
+    if (!hasAny) return;
+    try {
+      await _prefs.setString(
+        '$_keyTranslatedLyricsCache::$trackId::$languageCode',
+        json.encode(lines),
+      );
+    } catch (_) {}
+  }
+
+  // --- LYRICS TRANSLATION LANGUAGE ---
+  String getLyricsTranslationLanguage() {
+    final saved = _prefs.getString(_keyLyricsTranslationLanguage);
+    return (saved == null || saved.isEmpty) ? 'en' : saved;
+  }
+
+  Future<void> setLyricsTranslationLanguage(String code) async {
+    if (code.isEmpty) return;
+    await _prefs.setString(_keyLyricsTranslationLanguage, code);
+  }
+
+  // --- LYRICS SYNC OFFSET ---
+  //
+  // Streaming services master lyrics slightly differently from each release,
+  // so the user can nudge the karaoke timing per song. Kept between launches.
+  int getLyricsOffsetMs(String songId) {
+    final value = _readJsonObject(_keyLyricsOffsets)[songId];
+    final offset = value is int ? value : int.tryParse('$value') ?? 0;
+    return offset.clamp(-10000, 10000);
+  }
+
+  Future<void> setLyricsOffsetMs(String songId, int offsetMs) async {
+    if (songId.isEmpty) return;
+    final offsets = _readJsonObject(_keyLyricsOffsets);
+    final clamped = offsetMs.clamp(-10000, 10000);
+    if (clamped == 0) {
+      offsets.remove(songId);
+    } else {
+      offsets[songId] = clamped;
+    }
+    await _prefs.setString(_keyLyricsOffsets, json.encode(offsets));
+  }
+
+  // --- USER PROFILE ---
+  Map<String, dynamic> getUserProfile() {
+    final raw = _prefs.getString(_keyUserProfile);
+    if (raw != null) {
+      try {
+        final profile = json.decode(raw) as Map<String, dynamic>;
+        if (profile['username'] == 'Alex Vance') {
+          profile['username'] = 'My Music';
+          saveUserProfile(profile);
+        }
+        return profile;
+      } catch (_) {}
+    }
+    return {
+      'username': 'My Music',
+      'email': 'Device Offline Library',
+      'avatarUrl': '',
+      'equalizerPreset': 'Vibrant Bass Boost',
+    };
+  }
+
+  Future<void> saveUserProfile(Map<String, dynamic> profile) async {
+    await _prefs.setString(_keyUserProfile, json.encode(profile));
+  }
+
+  // --- AUDIO PERMISSION ONBOARDING PROMPT ---
+  bool hasPromptedAudioPermission() {
+    return _prefs.getBool(_keyAudioPrompted) ?? false;
+  }
+
+  Future<void> setPromptedAudioPermission(bool value) async {
+    await _prefs.setBool(_keyAudioPrompted, value);
+  }
+}
