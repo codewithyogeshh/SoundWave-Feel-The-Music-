@@ -3,8 +3,26 @@ import 'package:soundwave/app/theme/app_colors.dart';
 import 'package:soundwave/app/theme/theme_model.dart';
 
 /// Background used by every player bottom sheet: the theme's own colour, warmed
-/// at the top with the accent so the sheet feels lit from above.
+/// at the top with the accent so the sheet feels lit from above. Liquid Glass
+/// swaps the opaque fill for a near-clear white pane, so the page stays visible
+/// through the sheet like the rest of the app's glass surfaces.
 BoxDecoration premiumSheetDecoration(AppThemeType theme, {double radius = 30}) {
+  if (theme == AppThemeType.liquidGlass) {
+    return BoxDecoration(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(radius)),
+      gradient: LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        stops: const [0.0, 0.5, 1.0],
+        colors: [
+          Colors.white.withValues(alpha: 0.20),
+          const Color(0x1A0A1628),
+          const Color(0x2E0A1628),
+        ],
+      ),
+      border: Border.all(color: Colors.white.withValues(alpha: 0.30)),
+    );
+  }
   return BoxDecoration(
     borderRadius: BorderRadius.vertical(top: Radius.circular(radius)),
     gradient: LinearGradient(

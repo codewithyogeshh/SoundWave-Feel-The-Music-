@@ -100,35 +100,52 @@ class _GlassCardState extends ConsumerState<GlassCard>
   @override
   Widget build(BuildContext context) {
     final liquidGlass = ref.watch(liquidGlassProvider);
-    // Liquid Glass: deepen the frost a little and make surfaces/borders more
-    // translucent. The boost stays modest so content scrolling underneath is
-    // still readable through the pane instead of turning into a flat smear.
-    // Cards that opt out of blur (blur: 0) stay crisp for scroll performance.
-    final effectiveBlur = liquidGlass && widget.blur > 0
-        ? (widget.blur + 8).clamp(14.0, 26.0).toDouble()
+    // Liquid Glass is a whole-app material, so the frost is applied here for
+    // every pane instead of only for the call sites that opt in themselves.
+    // Cards that switch blur off (blur: 0, dense scroll lists) still get a
+    // light frost, and their coloured washes are knocked back to a near-clear
+    // white sheen, so the content scrolling underneath stays visible through
+    // the glass on every screen rather than only on the mini player and nav.
+    final effectiveBlur = liquidGlass
+        ? (widget.blur > 0
+            ? (widget.blur + 8).clamp(14.0, 26.0).toDouble()
+            : 8.0)
         : widget.blur;
-    final effectiveBorderColor = widget.borderColor != null
-        ? (liquidGlass
-            ? widget.borderColor!.withValues(
-                alpha: (widget.borderColor!.a * 0.65).clamp(0.0, 1.0),
-              )
-            : widget.borderColor!)
-        : (liquidGlass
-            ? AppColors.glassBorder.withValues(
-                alpha: (AppColors.glassBorder.a * 0.65).clamp(0.0, 1.0),
-              )
-            : AppColors.glassBorder);
-    final effectiveColor = widget.color != null
-        ? (liquidGlass
-            ? widget.color!.withValues(
-                alpha: (widget.color!.a * 0.55).clamp(0.0, 1.0),
-              )
-            : widget.color!)
-        : (liquidGlass
-            ? AppColors.glassWhite.withValues(
-                alpha: (AppColors.glassWhite.a * 0.55).clamp(0.0, 1.0),
-              )
-            : AppColors.glassWhite);
+    final effectiveBorderColor = liquidGlass
+        ? Colors.white.withValues(alpha: 0.30)
+        : (widget.borderColor ?? AppColors.glassBorder);
+    final baseColor = widget.color ?? AppColors.glassWhite;
+    final effectiveColor = liquidGlass
+        ? Color.lerp(baseColor, Colors.white, 0.25)!.withValues(alpha: 0.10)
+        : baseColor;
+    final effectiveGradient = liquidGlass
+        ? LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            stops: const [0.0, 0.55, 1.0],
+            colors: [
+              Colors.white.withValues(alpha: 0.24),
+              Colors.white.withValues(alpha: 0.06),
+              Colors.white.withValues(alpha: 0.14),
+            ],
+          )
+        : (widget.gradient ?? AppColors.glassOverlayGradient);
+    final effectiveShadows = liquidGlass
+        ? [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.22),
+              blurRadius: 22,
+              offset: const Offset(0, 8),
+            ),
+          ]
+        : (widget.shadows ??
+            [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.20),
+                blurRadius: 14,
+                offset: const Offset(0, 6),
+              ),
+            ]);
 
     final container = Container(
       width: widget.width,
@@ -136,21 +153,14 @@ class _GlassCardState extends ConsumerState<GlassCard>
       padding: widget.padding,
       decoration: BoxDecoration(
         color: effectiveColor,
-        gradient: widget.gradient ?? AppColors.glassOverlayGradient,
+        gradient: effectiveGradient,
         borderRadius: BorderRadius.circular(widget.borderRadius),
         border: widget.border ??
             Border.all(
               color: effectiveBorderColor,
               width: 1.0,
             ),
-        boxShadow: widget.shadows ??
-            [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.20),
-                blurRadius: 14,
-                offset: const Offset(0, 6),
-              ),
-            ],
+        boxShadow: effectiveShadows,
       ),
       child: widget.child,
     );
