@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:soundwave/app/theme/app_colors.dart';
 import 'package:soundwave/app/theme/text_styles.dart';
-import 'package:soundwave/app/theme/theme_model.dart';
 import 'package:soundwave/core/widgets/glass_card.dart';
-import 'package:soundwave/core/widgets/premium_snackbar.dart';
-import 'package:soundwave/features/library/services/library_storage_service.dart';
 import 'package:soundwave/shared/providers/library_provider.dart';
 import 'package:soundwave/shared/providers/playback_prefs_provider.dart';
 import 'package:soundwave/shared/providers/theme_provider.dart';
@@ -62,6 +60,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 blur: 0,
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                 color: AppColors.glassWhiteMedium,
+                onTap: () => context.push('/liquid-glass'),
                 child: Row(
                   children: [
                     const Icon(Icons.blur_on_rounded, color: Colors.white),
@@ -79,31 +78,16 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                           ),
                           Text(
                             liquidGlass
-                                ? 'iOS-style translucent material surfaces enabled'
-                                : 'Standard surfaces',
+                                ? 'iOS-style translucent surfaces enabled'
+                                : 'Standard surfaces — tap to preview',
                             style: AppTextStyles.subtitle.copyWith(fontSize: 11.5),
                           ),
                         ],
                       ),
                     ),
-                    Switch(
-                      value: liquidGlass,
-                      activeThumbColor: currentTheme.highlightColor,
-                      activeTrackColor:
-                          currentTheme.primaryAccent.withValues(alpha: 0.6),
-                      onChanged: (val) {
-                        ref.read(liquidGlassProvider.notifier).setEnabled(val);
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          PremiumSnackBar(
-                            content: Text(
-                              val
-                                  ? 'Liquid Glass on — translucent surfaces enabled'
-                                  : 'Liquid Glass off — standard surfaces restored',
-                            ),
-                            duration: const Duration(seconds: 1),
-                          ),
-                        );
-                      },
+                    Icon(
+                      Icons.chevron_right_rounded,
+                      color: currentTheme.highlightColor,
                     ),
                   ],
                 ),
