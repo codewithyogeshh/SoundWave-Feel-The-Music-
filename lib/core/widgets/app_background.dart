@@ -83,17 +83,61 @@ class AppBackground extends ConsumerWidget {
             ),
           ],
           if (liquidGlass) ...[
+            // Frosted light wash: noticeably lightens and cools the backdrop so
+            // the glass surfaces have bright light to refract, instead of the
+            // flat near-black gradients of the other themes.
             Positioned.fill(
               child: IgnorePointer(
                 child: DecoratedBox(
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(
+                    gradient: LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                       colors: [
-                        Color(0x0FFFFFFF), // white @ ~6% alpha
-                        Color(0x00000000), // transparent
-                        Color(0x08FFFFFF), // white @ ~3% alpha
+                        Colors.white.withValues(alpha: 0.11),
+                        Colors.white.withValues(alpha: 0.01),
+                        Colors.white.withValues(alpha: 0.07),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            // Broad soft highlight in the upper-left, like light catching a
+            // pane of glass.
+            Positioned(
+              top: -140,
+              left: -110,
+              width: 460,
+              height: 460,
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: RadialGradient(
+                      colors: [
+                        Colors.white.withValues(alpha: 0.16),
+                        Colors.white.withValues(alpha: 0.0),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            // Secondary pane highlight low on the right edge.
+            Positioned(
+              bottom: -120,
+              right: -100,
+              width: 380,
+              height: 380,
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: RadialGradient(
+                      colors: [
+                        Colors.white.withValues(alpha: 0.10),
+                        Colors.white.withValues(alpha: 0.0),
                       ],
                     ),
                   ),

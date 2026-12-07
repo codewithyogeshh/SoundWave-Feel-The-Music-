@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:soundwave/app/theme/app_colors.dart';
 import 'package:soundwave/app/theme/theme_model.dart';
 import 'package:soundwave/core/widgets/glass_card.dart';
+import 'package:soundwave/shared/providers/playback_prefs_provider.dart';
 import 'package:soundwave/shared/providers/theme_provider.dart';
 
 class FloatingBottomNavBar extends ConsumerWidget {
@@ -19,15 +20,32 @@ class FloatingBottomNavBar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final activeTheme = ref.watch(themeProvider);
+    final glass = ref.watch(liquidGlassProvider);
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: GlassCard(
         borderRadius: 30,
-        blur: 24,
-        color: activeTheme.secondaryBackground.withValues(alpha: 0.86),
-        borderColor: activeTheme.primaryAccent.withValues(alpha: 0.25),
+        // Glass mode mirrors the mini player: deeper frost, clear fill, white
+        // rim and a soft top-down highlight rather than an accent tint.
+        blur: glass ? 48 : 24,
+        color: activeTheme.secondaryBackground.withValues(
+          alpha: glass ? 0.34 : 0.86,
+        ),
+        gradient: glass
+            ? LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Colors.white.withValues(alpha: 0.26),
+                  Colors.white.withValues(alpha: 0.05),
+                ],
+              )
+            : null,
+        borderColor: glass
+            ? Colors.white.withValues(alpha: 0.42)
+            : activeTheme.primaryAccent.withValues(alpha: 0.25),
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -118,4 +136,3 @@ class FloatingBottomNavBar extends ConsumerWidget {
     );
   }
 }
-

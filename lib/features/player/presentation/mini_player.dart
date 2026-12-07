@@ -8,6 +8,7 @@ import 'package:soundwave/core/widgets/glass_card.dart';
 import 'package:soundwave/core/widgets/gradient_button.dart';
 import 'package:soundwave/features/player/presentation/now_playing_screen.dart';
 import 'package:soundwave/shared/providers/library_provider.dart';
+import 'package:soundwave/shared/providers/playback_prefs_provider.dart';
 import 'package:soundwave/shared/providers/player_provider.dart';
 import 'package:soundwave/shared/providers/theme_provider.dart';
 
@@ -18,6 +19,7 @@ class MiniPlayer extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final playerState = ref.watch(playerProvider);
     final activeTheme = ref.watch(themeProvider);
+    final glass = ref.watch(liquidGlassProvider);
     final song = playerState.currentSong;
 
     if (song == null) {
@@ -47,34 +49,59 @@ class MiniPlayer extends ConsumerWidget {
         margin: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         child: GlassCard(
           borderRadius: 30,
-          blur: 26,
-          color: activeTheme.secondaryBackground.withValues(alpha: 0.92),
-          // Lifted, saturated wash so the bar reads like a home-screen widget
-          // instead of blending into the page behind it.
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              activeTheme.primaryAccent.withValues(alpha: 0.66),
-              activeTheme.highlightColor.withValues(alpha: 0.4),
-              activeTheme.primaryAccent.withValues(alpha: 0.3),
-            ],
-            stops: const [0.0, 0.62, 1.0],
+          // Glass mode: much deeper frost, a nearly clear fill and a white
+          // highlight instead of the saturated accent wash.
+          blur: glass ? 48 : 26,
+          color: activeTheme.secondaryBackground.withValues(
+            alpha: glass ? 0.34 : 0.92,
           ),
-          borderColor: activeTheme.highlightColor.withValues(alpha: 0.7),
-          shadows: [
-            BoxShadow(
-              color: activeTheme.primaryAccent.withValues(alpha: 0.45),
-              blurRadius: 30,
-              spreadRadius: 1,
-              offset: const Offset(0, 10),
-            ),
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.34),
-              blurRadius: 16,
-              offset: const Offset(0, 6),
-            ),
-          ],
+          gradient: glass
+              ? LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Colors.white.withValues(alpha: 0.30),
+                    Colors.white.withValues(alpha: 0.07),
+                    activeTheme.primaryAccent.withValues(alpha: 0.12),
+                  ],
+                  stops: const [0.0, 0.62, 1.0],
+                )
+              // Lifted, saturated wash so the bar reads like a home-screen
+              // widget instead of blending into the page behind it.
+              : LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    activeTheme.primaryAccent.withValues(alpha: 0.66),
+                    activeTheme.highlightColor.withValues(alpha: 0.4),
+                    activeTheme.primaryAccent.withValues(alpha: 0.3),
+                  ],
+                  stops: const [0.0, 0.62, 1.0],
+                ),
+          borderColor: glass
+              ? Colors.white.withValues(alpha: 0.45)
+              : activeTheme.highlightColor.withValues(alpha: 0.7),
+          shadows: glass
+              ? [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.32),
+                    blurRadius: 22,
+                    offset: const Offset(0, 8),
+                  ),
+                ]
+              : [
+                  BoxShadow(
+                    color: activeTheme.primaryAccent.withValues(alpha: 0.45),
+                    blurRadius: 30,
+                    spreadRadius: 1,
+                    offset: const Offset(0, 10),
+                  ),
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.34),
+                    blurRadius: 16,
+                    offset: const Offset(0, 6),
+                  ),
+                ],
           padding: const EdgeInsets.only(left: 14, right: 12, top: 13, bottom: 12),
           onTap: () {
             Navigator.of(context).push(

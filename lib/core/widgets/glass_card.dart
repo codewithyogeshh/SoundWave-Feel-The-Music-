@@ -100,11 +100,13 @@ class _GlassCardState extends ConsumerState<GlassCard>
   @override
   Widget build(BuildContext context) {
     final liquidGlass = ref.watch(liquidGlassProvider);
-    // Liquid Glass: boost blur floor to 20 and make surfaces/borders more
-    // translucent. Factors kept inline so the treatment stays local to the
-    // one widget that owns the BackdropFilter.
-    final effectiveBlur =
-        (liquidGlass && widget.blur > 0 && widget.blur < 20) ? 20.0 : widget.blur;
+    // Liquid Glass: deepen the frost and make surfaces/borders more
+    // translucent. Cards that opt out of blur (blur: 0) stay crisp for scroll
+    // performance; every blurred card gets a visible bump, so the flag reads
+    // as a material change instead of a small alpha tweak.
+    final effectiveBlur = liquidGlass && widget.blur > 0
+        ? (widget.blur + 12).clamp(20.0, 40.0).toDouble()
+        : widget.blur;
     final effectiveBorderColor = widget.borderColor != null
         ? (liquidGlass
             ? widget.borderColor!.withValues(
@@ -197,4 +199,3 @@ class _GlassCardState extends ConsumerState<GlassCard>
     return cardBody;
   }
 }
-
