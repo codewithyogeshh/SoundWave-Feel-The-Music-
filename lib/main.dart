@@ -1,12 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:soundwave/app/app.dart';
+import 'package:soundwave/app/theme/theme_model.dart';
 import 'package:soundwave/features/library/services/library_storage_service.dart';
 import 'package:soundwave/features/online/services/online_music_service.dart';
 import 'package:soundwave/features/player/services/audio_handler.dart';
 import 'package:soundwave/features/player/services/battery_guard_service.dart';
 import 'package:soundwave/shared/providers/library_provider.dart';
 import 'package:soundwave/shared/providers/player_provider.dart';
+import 'package:soundwave/shared/providers/theme_provider.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -40,6 +42,15 @@ Future<void> main() async {
   OnlineMusicService.highQualityStreams =
       storageService.getHighQualityStreams();
   OnlineMusicService.offlineMode = storageService.getOfflineMode();
+
+  // The Liquid Glass material follows the saved theme: a restored Liquid Glass
+  // theme enables the translucent surfaces, and every other theme turns them
+  // off. Doing it before the first frame keeps the flag from drifting away from
+  // the theme, since both providers read their initial state from storage.
+  final savedTheme = storageService.prefs.getString(ThemeNotifier.themePrefKey);
+  await storageService.setLiquidGlass(
+    savedTheme == AppThemeType.liquidGlass.name,
+  );
 
   // Pause playback before the battery dies when it drops to 15%.
   BatteryGuard(audioHandler, storageService).start();
