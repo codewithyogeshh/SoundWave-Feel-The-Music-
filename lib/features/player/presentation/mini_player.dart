@@ -49,20 +49,21 @@ class MiniPlayer extends ConsumerWidget {
         margin: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         child: GlassCard(
           borderRadius: 30,
-          // Glass mode: much deeper frost, a nearly clear fill and a white
+          // Glass mode: a light frost with a nearly clear fill, so the screen
+          // scrolling underneath stays visible through the pane, plus a white
           // highlight instead of the saturated accent wash.
-          blur: glass ? 48 : 26,
+          blur: glass ? 16 : 26,
           color: activeTheme.secondaryBackground.withValues(
-            alpha: glass ? 0.34 : 0.92,
+            alpha: glass ? 0.12 : 0.92,
           ),
           gradient: glass
               ? LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                   colors: [
-                    Colors.white.withValues(alpha: 0.30),
-                    Colors.white.withValues(alpha: 0.07),
-                    activeTheme.primaryAccent.withValues(alpha: 0.12),
+                    Colors.white.withValues(alpha: 0.16),
+                    Colors.white.withValues(alpha: 0.04),
+                    activeTheme.primaryAccent.withValues(alpha: 0.08),
                   ],
                   stops: const [0.0, 0.62, 1.0],
                 )
@@ -79,7 +80,7 @@ class MiniPlayer extends ConsumerWidget {
                   stops: const [0.0, 0.62, 1.0],
                 ),
           borderColor: glass
-              ? Colors.white.withValues(alpha: 0.45)
+              ? Colors.white.withValues(alpha: 0.35)
               : activeTheme.highlightColor.withValues(alpha: 0.7),
           shadows: glass
               ? [

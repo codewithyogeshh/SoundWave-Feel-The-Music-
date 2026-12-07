@@ -100,12 +100,12 @@ class _GlassCardState extends ConsumerState<GlassCard>
   @override
   Widget build(BuildContext context) {
     final liquidGlass = ref.watch(liquidGlassProvider);
-    // Liquid Glass: deepen the frost and make surfaces/borders more
-    // translucent. Cards that opt out of blur (blur: 0) stay crisp for scroll
-    // performance; every blurred card gets a visible bump, so the flag reads
-    // as a material change instead of a small alpha tweak.
+    // Liquid Glass: deepen the frost a little and make surfaces/borders more
+    // translucent. The boost stays modest so content scrolling underneath is
+    // still readable through the pane instead of turning into a flat smear.
+    // Cards that opt out of blur (blur: 0) stay crisp for scroll performance.
     final effectiveBlur = liquidGlass && widget.blur > 0
-        ? (widget.blur + 12).clamp(20.0, 40.0).toDouble()
+        ? (widget.blur + 8).clamp(14.0, 26.0).toDouble()
         : widget.blur;
     final effectiveBorderColor = widget.borderColor != null
         ? (liquidGlass
@@ -121,12 +121,12 @@ class _GlassCardState extends ConsumerState<GlassCard>
     final effectiveColor = widget.color != null
         ? (liquidGlass
             ? widget.color!.withValues(
-                alpha: (widget.color!.a * 0.78).clamp(0.0, 1.0),
+                alpha: (widget.color!.a * 0.55).clamp(0.0, 1.0),
               )
             : widget.color!)
         : (liquidGlass
             ? AppColors.glassWhite.withValues(
-                alpha: (AppColors.glassWhite.a * 0.78).clamp(0.0, 1.0),
+                alpha: (AppColors.glassWhite.a * 0.55).clamp(0.0, 1.0),
               )
             : AppColors.glassWhite);
 

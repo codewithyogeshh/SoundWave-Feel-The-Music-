@@ -27,24 +27,25 @@ class FloatingBottomNavBar extends ConsumerWidget {
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: GlassCard(
         borderRadius: 30,
-        // Glass mode mirrors the mini player: deeper frost, clear fill, white
-        // rim and a soft top-down highlight rather than an accent tint.
-        blur: glass ? 48 : 24,
+        // Glass mode mirrors the mini player: light frost, nearly clear fill so
+        // scrolling content shows through the pane, white rim and a soft
+        // top-down highlight rather than an accent tint.
+        blur: glass ? 16 : 24,
         color: activeTheme.secondaryBackground.withValues(
-          alpha: glass ? 0.34 : 0.86,
+          alpha: glass ? 0.12 : 0.86,
         ),
         gradient: glass
             ? LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  Colors.white.withValues(alpha: 0.26),
-                  Colors.white.withValues(alpha: 0.05),
+                  Colors.white.withValues(alpha: 0.14),
+                  Colors.white.withValues(alpha: 0.03),
                 ],
               )
             : null,
         borderColor: glass
-            ? Colors.white.withValues(alpha: 0.42)
+            ? Colors.white.withValues(alpha: 0.34)
             : activeTheme.primaryAccent.withValues(alpha: 0.25),
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
         child: Row(
