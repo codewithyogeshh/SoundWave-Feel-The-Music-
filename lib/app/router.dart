@@ -8,6 +8,7 @@ import 'package:soundwave/features/online/presentation/storage_manager_screen.da
 import 'package:soundwave/features/player/presentation/equalizer_screen.dart';
 import 'package:soundwave/features/player/services/equalizer_service.dart';
 import 'package:soundwave/features/player/presentation/now_playing_screen.dart';
+import 'package:soundwave/features/profile/presentation/liquid_glass_screen.dart';
 
 /// Root navigator key, so app-level flows such as the "Update available"
 /// prompt can open a dialog without a widget context.
@@ -71,6 +72,11 @@ final appRouter = GoRouter(
       path: '/storage',
       pageBuilder: (context, state) =>
           _premiumPage(state, const StorageManagerScreen()),
+    ),
+    GoRoute(
+      path: '/liquid-glass',
+      pageBuilder: (context, state) =>
+          _premiumPage(state, const LiquidGlassScreen()),
     ),
     GoRoute(
       path: '/playlist/:id',
