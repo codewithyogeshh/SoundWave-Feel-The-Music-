@@ -102,14 +102,14 @@ class _GlassCardState extends ConsumerState<GlassCard>
     final liquidGlass = ref.watch(liquidGlassProvider);
     // Liquid Glass is a whole-app material, so the frost is applied here for
     // every pane instead of only for the call sites that opt in themselves.
-    // Cards that switch blur off (blur: 0, dense scroll lists) still get a
-    // light frost, and their coloured washes are knocked back to a near-clear
-    // white sheen, so the content scrolling underneath stays visible through
-    // the glass on every screen rather than only on the mini player and nav.
+    // Cards that switch backdrop blur off (blur: 0, dense scroll lists that
+    // hold 120fps) keep that opt-out: they still get the transparent frost
+    // (clear white pane, hairline border, sheen) but no BackdropFilter pass,
+    // so scrolling stays cheap while the glass look is unchanged.
     final effectiveBlur = liquidGlass
         ? (widget.blur > 0
             ? (widget.blur + 8).clamp(14.0, 26.0).toDouble()
-            : 8.0)
+            : 0.0)
         : widget.blur;
     final effectiveBorderColor = liquidGlass
         ? Colors.white.withValues(alpha: 0.30)
