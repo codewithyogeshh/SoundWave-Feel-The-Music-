@@ -15,6 +15,11 @@ on:
         description: "Release tag, e.g. v1.8.0 (leave empty to bump automatically)"
         required: false
         default: ""
+      glass_debug:
+        description: "Adds the glass FPS toggle pill (testing build, not for normal releases)"
+        required: false
+        type: boolean
+        default: false
   push:
     branches:
       - main
@@ -183,16 +188,27 @@ jobs:
           } > android/key.properties
           echo "Release signing configured."
 
+      # The glass FPS toggle is compiled out unless this run opts in, so a
+      # normal release APK carries no debug pill at all.
       - name: Build release APK
         continue-on-error: true
         shell: bash
+        env:
+          GLASS_DEBUG: ${{ inputs.glass_debug }}
         run: |
           set -uo pipefail
           echo "Baking app version ${{ steps.version.outputs.version }} into the build"
+          defines=(
+            "--dart-define=SOUNDWAVE_VERSION=${{ steps.version.outputs.version }}"
+          )
+          if [ "${GLASS_DEBUG:-false}" = "true" ]; then
+            echo "Testing build: keeping the glass FPS toggle"
+            defines+=("--dart-define=SOUNDWAVE_GLASS_DEBUG=true")
+          fi
           flutter build apk --release --verbose \
             --build-name="${{ steps.version.outputs.version }}" \
             --build-number="${{ steps.version.outputs.build_number }}" \
-            --dart-define=SOUNDWAVE_VERSION="${{ steps.version.outputs.version }}"
+            "${defines[@]}"
 
       - name: Collect APK
         shell: bash
@@ -256,7 +272,7 @@ jobs:
         continue-on-error: true
         shell: bash
         env:
-          TAG: ${{ secrets.SOUNDWAVE_KEYSTORE_BASE64 }}
+          TAG: ${{ steps.version.outputs.tag }}
           VERSION: ${{ steps.version.outputs.version }}
           BUILD_NUMBER: ${{ steps.version.outputs.build_number }}
         run: |

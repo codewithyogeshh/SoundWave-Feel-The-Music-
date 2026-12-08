@@ -23,10 +23,16 @@ enum GlassDebugMode {
       };
 }
 
-/// The switch ships in every build, because the phone runs the release APK
-/// published by CI and there is no local toolchain to make a debug build. It is
-/// one small pill; deleting this file and its two call sites removes it.
-bool get glassDebugToggleAvailable => true;
+/// Build-time opt-in, so a shipped APK stays clean by default.
+///
+/// Pass `--dart-define=SOUNDWAVE_GLASS_DEBUG=true` to keep the pill (the Build
+/// APK workflow has a checkbox that adds it), which builds a normally signed
+/// release APK that can still be installed over the existing app for measuring
+/// scroll frame times. With the define absent the value is false at compile
+/// time, so a plain `flutter build apk --release` — what every normal release
+/// runs — never shows it.
+bool get glassDebugToggleAvailable =>
+    const bool.fromEnvironment('SOUNDWAVE_GLASS_DEBUG');
 
 final glassDebugModeProvider =
     NotifierProvider<GlassDebugModeNotifier, GlassDebugMode>(
