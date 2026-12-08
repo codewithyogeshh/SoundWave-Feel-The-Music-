@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:soundwave/app/theme/app_colors.dart';
+import 'package:soundwave/core/dev/glass_debug.dart';
 import 'package:soundwave/shared/providers/playback_prefs_provider.dart';
 
 class GlassCard extends ConsumerStatefulWidget {
@@ -100,17 +101,22 @@ class _GlassCardState extends ConsumerState<GlassCard>
   @override
   Widget build(BuildContext context) {
     final liquidGlass = ref.watch(liquidGlassProvider);
+    // Dev-only: the flat baseline keeps the material off *and* drops the blur,
+    // so a list can be scrolled with and without the panes for frame timing.
+    final debugBlurOff = ref.watch(glassDebugBlurOffProvider);
     // Liquid Glass is a whole-app material, so the frost is applied here for
     // every pane instead of only for the call sites that opt in themselves.
     // Cards that switch backdrop blur off (blur: 0, dense scroll lists that
     // hold 120fps) keep that opt-out: they still get the transparent frost
     // (clear white pane, hairline border, sheen) but no BackdropFilter pass,
     // so scrolling stays cheap while the glass look is unchanged.
-    final effectiveBlur = liquidGlass
-        ? (widget.blur > 0
-            ? (widget.blur + 8).clamp(14.0, 26.0).toDouble()
-            : 0.0)
-        : widget.blur;
+    final effectiveBlur = debugBlurOff
+        ? 0.0
+        : liquidGlass
+            ? (widget.blur > 0
+                ? (widget.blur + 8).clamp(14.0, 26.0).toDouble()
+                : 0.0)
+            : widget.blur;
     final effectiveBorderColor = liquidGlass
         ? Colors.white.withValues(alpha: 0.30)
         : (widget.borderColor ?? AppColors.glassBorder);
