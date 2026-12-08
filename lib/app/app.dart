@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:soundwave/app/router.dart';
 import 'package:soundwave/app/theme/app_theme.dart';
+import 'package:soundwave/core/dev/glass_debug.dart';
 import 'package:soundwave/features/splash/presentation/splash_screen.dart';
 import 'package:soundwave/features/update/presentation/update_available_dialog.dart';
 import 'package:soundwave/features/update/services/update_service.dart';
@@ -291,6 +292,9 @@ class _SoundWaveAppState extends ConsumerState<SoundWaveApp> {
                       ),
               ),
             ),
+            // Sits above the router so glass can be flipped from any screen,
+            // including mid-scroll, when comparing frame times on a device.
+            const Positioned.fill(child: GlassDebugBadge()),
           ],
         );
       },
