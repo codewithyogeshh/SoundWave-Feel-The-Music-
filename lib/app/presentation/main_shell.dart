@@ -348,18 +348,22 @@ class _MainShellState extends ConsumerState<MainShell>
           top: false,
           child: Container(
             // Light glass wash under the floating panes only. The screens keep
-            // their own colours, but the strip behind the player and the nav
-            // bar lifts out of flat black and reads as lit glass.
-            padding: const EdgeInsets.only(top: 26),
+            // their own colours, but the strip behind the player, the gap and
+            // the nav bar lifts out of flat black and reads as lit glass.
+            // The fade is spread over five stops so the top edge melts into
+            // the page instead of drawing a line.
+            padding: const EdgeInsets.only(top: 44),
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                stops: const [0.0, 0.3, 1.0],
+                stops: const [0.0, 0.16, 0.40, 0.68, 1.0],
                 colors: [
                   Colors.white.withValues(alpha: 0.0),
-                  Colors.white.withValues(alpha: 0.10),
-                  Colors.white.withValues(alpha: 0.17),
+                  Colors.white.withValues(alpha: 0.02),
+                  Colors.white.withValues(alpha: 0.06),
+                  Colors.white.withValues(alpha: 0.13),
+                  Colors.white.withValues(alpha: 0.21),
                 ],
               ),
             ),
