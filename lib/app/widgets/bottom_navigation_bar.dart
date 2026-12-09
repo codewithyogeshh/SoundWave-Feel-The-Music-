@@ -26,8 +26,10 @@ class FloatingBottomNavBar extends ConsumerWidget {
       child: GlassCard(
         borderRadius: 30,
         // Mirrors the mini player: light frost over a nearly clear fill, a
-        // white rim and a soft top-down sheen, with no dark body in any theme.
+        // white rim, a soft top-down sheen and a specular line on the top
+        // lip, with no dark body in any theme.
         blur: 16,
+        specularEdge: true,
         color: activeTheme.secondaryBackground.withValues(alpha: 0.12),
         gradient: LinearGradient(
           begin: Alignment.topCenter,
