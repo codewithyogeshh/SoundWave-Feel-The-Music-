@@ -171,11 +171,15 @@ class _GlassCardState extends ConsumerState<GlassCard>
       child: widget.child,
     );
 
-    // Skip expensive BackdropFilter pass when blur == 0 (used in dense scrolling lists for 120fps)
+    // Skip the expensive BackdropFilter pass when blur == 0 (used in dense
+    // scrolling lists for 120fps). The grouped filter shares one backdrop
+    // capture with the other cards of the page, so a list costs one blur pass
+    // instead of one per card. With no BackdropGroup above it, it behaves like
+    // a normal BackdropFilter.
     final Widget cardBody = effectiveBlur > 0
         ? ClipRRect(
             borderRadius: BorderRadius.circular(widget.borderRadius),
-            child: BackdropFilter(
+            child: BackdropFilter.grouped(
               filter: ImageFilter.blur(
                 sigmaX: effectiveBlur,
                 sigmaY: effectiveBlur,

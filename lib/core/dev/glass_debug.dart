@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -62,7 +64,9 @@ final glassDebugBlurOffProvider = Provider<bool>(
 ///
 /// It hugs the left edge and sits in the middle of the screen, so it never
 /// covers an app bar action or the mini player. A long press folds it into a
-/// small dot; a tap on the dot brings the pill back.
+/// small dot; a tap on the dot brings the pill back. The pill also shows the
+/// frames per second of the last second, so the modes can be compared as
+/// numbers instead of by eye.
 class GlassDebugBadge extends ConsumerStatefulWidget {
   const GlassDebugBadge({super.key});
 
@@ -74,6 +78,45 @@ class _GlassDebugBadgeState extends ConsumerState<GlassDebugBadge> {
   /// Folded away by the user for this session, so a long scroll has no
   /// overlay on top of it.
   bool _folded = false;
+
+  /// Frames per second of the last second, or null before the first reading.
+  int? _fps;
+  final List<double> _frameSpans = <double>[];
+  Timer? _fpsTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    // A normal release build has no pill, so it also pays nothing for the
+    // frame timings.
+    if (!glassDebugToggleAvailable) return;
+    WidgetsBinding.instance.addTimingsCallback(_collectFrameTimings);
+    _fpsTimer = Timer.periodic(const Duration(seconds: 1), (_) => _readFps());
+  }
+
+  @override
+  void dispose() {
+    if (glassDebugToggleAvailable) {
+      WidgetsBinding.instance.removeTimingsCallback(_collectFrameTimings);
+    }
+    _fpsTimer?.cancel();
+    super.dispose();
+  }
+
+  void _collectFrameTimings(List<FrameTiming> timings) {
+    for (final timing in timings) {
+      _frameSpans.add(timing.totalSpan.inMicroseconds / 1000000);
+    }
+  }
+
+  void _readFps() {
+    if (!mounted || _frameSpans.isEmpty) return;
+    final total = _frameSpans.fold<double>(0, (sum, span) => sum + span);
+    final frames = _frameSpans.length;
+    _frameSpans.clear();
+    if (total <= 0) return;
+    setState(() => _fps = (frames / total).round());
+  }
 
   void _cycleMode() {
     HapticFeedback.selectionClick();
@@ -103,6 +146,8 @@ class _GlassDebugBadgeState extends ConsumerState<GlassDebugBadge> {
       GlassDebugMode.glass => const Color(0xFF64D2FF),
       GlassDebugMode.flat => const Color(0xFFFFB86B),
     };
+    final fps = _fps;
+    final label = fps == null ? mode.label : '${mode.label} · ${fps}fps';
 
     return SafeArea(
       child: Align(
@@ -110,7 +155,7 @@ class _GlassDebugBadgeState extends ConsumerState<GlassDebugBadge> {
         child: _GlassToggle(
           folded: _folded,
           accent: accent,
-          label: mode.label,
+          label: label,
           onTap: _folded ? () => setState(() => _folded = false) : _cycleMode,
           onLongPress: _folded ? null : _fold,
         ),
