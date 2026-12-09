@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:soundwave/app/theme/app_colors.dart';
 import 'package:soundwave/app/theme/theme_model.dart';
 import 'package:soundwave/core/widgets/glass_card.dart';
-import 'package:soundwave/shared/providers/playback_prefs_provider.dart';
 import 'package:soundwave/shared/providers/theme_provider.dart';
 
 class FloatingBottomNavBar extends ConsumerWidget {
@@ -20,33 +19,32 @@ class FloatingBottomNavBar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final activeTheme = ref.watch(themeProvider);
-    final glass = ref.watch(liquidGlassProvider);
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: GlassCard(
         borderRadius: 30,
-        // Glass mode mirrors the mini player: light frost, nearly clear fill so
-        // scrolling content shows through the pane, white rim and a soft
-        // top-down highlight rather than an accent tint.
-        blur: glass ? 16 : 24,
-        color: activeTheme.secondaryBackground.withValues(
-          alpha: glass ? 0.12 : 0.86,
+        // Mirrors the mini player: light frost over a nearly clear fill, a
+        // white rim and a soft top-down sheen, with no dark body in any theme.
+        blur: 16,
+        color: activeTheme.secondaryBackground.withValues(alpha: 0.12),
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Colors.white.withValues(alpha: 0.18),
+            Colors.white.withValues(alpha: 0.04),
+          ],
         ),
-        gradient: glass
-            ? LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Colors.white.withValues(alpha: 0.14),
-                  Colors.white.withValues(alpha: 0.03),
-                ],
-              )
-            : null,
-        borderColor: glass
-            ? Colors.white.withValues(alpha: 0.34)
-            : activeTheme.primaryAccent.withValues(alpha: 0.25),
+        borderColor: Colors.white.withValues(alpha: 0.32),
+        shadows: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.34),
+            blurRadius: 22,
+            offset: const Offset(0, 8),
+          ),
+        ],
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
