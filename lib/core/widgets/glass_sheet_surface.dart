@@ -1,0 +1,64 @@
+import 'dart:ui';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:soundwave/app/theme/theme_model.dart';
+import 'package:soundwave/core/dev/glass_debug.dart';
+import 'package:soundwave/core/widgets/premium_sheet.dart';
+import 'package:soundwave/shared/providers/playback_prefs_provider.dart';
+
+/// Frosted body for a bottom sheet.
+///
+/// The decoration alone lets the page show through, which makes the sheet text
+/// hard to read. This widget adds a real backdrop blur over the same
+/// decoration, inside its own backdrop group, so a sheet costs one blur pass
+/// and never merges with the cards of the page behind it.
+class GlassSheetSurface extends ConsumerWidget {
+  const GlassSheetSurface({
+    super.key,
+    required this.theme,
+    required this.child,
+    this.radius = 30,
+    this.padding,
+    this.margin,
+    this.constraints,
+  });
+
+  final AppThemeType theme;
+  final Widget child;
+  final double radius;
+  final EdgeInsetsGeometry? padding;
+  final EdgeInsetsGeometry? margin;
+  final BoxConstraints? constraints;
+
+  /// Strong enough to hide the page, soft enough to keep the sheet glassy.
+  static const double _blur = 20;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final liquidGlass = ref.watch(liquidGlassProvider);
+    final debugBlurOff = ref.watch(glassDebugBlurOffProvider);
+    final reduceTransparency = MediaQuery.of(context).highContrast;
+    final blurOn = liquidGlass && !debugBlurOff && !reduceTransparency;
+
+    final body = Container(
+      margin: margin,
+      constraints: constraints,
+      padding: padding,
+      decoration: premiumSheetDecoration(theme, radius: radius),
+      child: child,
+    );
+
+    if (!blurOn) return body;
+
+    return BackdropGroup(
+      child: ClipRRect(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(radius)),
+        child: BackdropFilter.grouped(
+          filter: ImageFilter.blur(sigmaX: _blur, sigmaY: _blur),
+          child: body,
+        ),
+      ),
+    );
+  }
+}
