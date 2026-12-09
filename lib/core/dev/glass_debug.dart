@@ -27,10 +27,10 @@ enum GlassDebugMode {
 ///
 /// Pass `--dart-define=SOUNDWAVE_GLASS_DEBUG=true` to keep the pill (the Build
 /// APK workflow has a checkbox that adds it), which builds a normally signed
-/// release APK that can still be installed over the existing app for measuring
-/// scroll frame times. With the define absent the value is false at compile
-/// time, so a plain `flutter build apk --release` — what every normal release
-/// runs — never shows it.
+/// release APK that can be installed over the existing app for measuring. With
+/// the define absent the value is false at compile time, so a plain
+/// `flutter build apk --release` — what every normal release runs — never shows
+/// it.
 bool get glassDebugToggleAvailable =>
     const bool.fromEnvironment('SOUNDWAVE_GLASS_DEBUG');
 
@@ -59,11 +59,37 @@ final glassDebugBlurOffProvider = Provider<bool>(
 /// Small pill that cycles theme → glass on → flat, for A/B measuring scroll
 /// frame times on a real device. It drives the same flag the whole app already
 /// listens to, so the background wash and the player bars follow immediately.
-class GlassDebugBadge extends ConsumerWidget {
+///
+/// It hugs the left edge and sits in the middle of the screen, so it never
+/// covers an app bar action or the mini player. A long press folds it into a
+/// small dot; a tap on the dot brings the pill back.
+class GlassDebugBadge extends ConsumerStatefulWidget {
   const GlassDebugBadge({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<GlassDebugBadge> createState() => _GlassDebugBadgeState();
+}
+
+class _GlassDebugBadgeState extends ConsumerState<GlassDebugBadge> {
+  /// Folded away by the user for this session, so a long scroll has no
+  /// overlay on top of it.
+  bool _folded = false;
+
+  void _cycleMode() {
+    HapticFeedback.selectionClick();
+    final notifier = ref.read(glassDebugModeProvider.notifier);
+    notifier.cycle();
+    final wantsGlass = switch (ref.read(glassDebugModeProvider)) {
+      GlassDebugMode.theme =>
+        ref.read(themeProvider) == AppThemeType.liquidGlass,
+      GlassDebugMode.glass => true,
+      GlassDebugMode.flat => false,
+    };
+    ref.read(liquidGlassProvider.notifier).setEnabled(wantsGlass);
+  }
+
+  @override
+  Widget build(BuildContext context) {
     if (!glassDebugToggleAvailable) return const SizedBox.shrink();
 
     final mode = ref.watch(glassDebugModeProvider);
@@ -75,52 +101,104 @@ class GlassDebugBadge extends ConsumerWidget {
 
     return SafeArea(
       child: Align(
-        alignment: Alignment.topRight,
-        child: Padding(
-          padding: const EdgeInsets.only(top: 4, right: 8),
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              borderRadius: BorderRadius.circular(20),
-              onTap: () {
-                HapticFeedback.selectionClick();
-                final notifier = ref.read(glassDebugModeProvider.notifier);
-                notifier.cycle();
-                final wantsGlass = switch (ref.read(glassDebugModeProvider)) {
-                  GlassDebugMode.theme =>
-                    ref.read(themeProvider) == AppThemeType.liquidGlass,
-                  GlassDebugMode.glass => true,
-                  GlassDebugMode.flat => false,
-                };
-                ref.read(liquidGlassProvider.notifier).setEnabled(wantsGlass);
-              },
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
-                decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.66),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.28),
-                  ),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.layers_rounded, size: 12, color: accent),
-                    const SizedBox(width: 5),
-                    Text(
-                      mode.label,
-                      style: TextStyle(
-                        color: accent,
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.2,
-                      ),
-                    ),
-                  ],
+        alignment: Alignment.centerLeft,
+        child: _folded
+            ? _Dot(onTap: () => setState(() => _folded = false))
+            : _Pill(
+                label: mode.label,
+                accent: accent,
+                onTap: _cycleMode,
+                onLongPress: () {
+                  HapticFeedback.selectionClick();
+                  setState(() => _folded = true);
+                },
+              ),
+      ),
+    );
+  }
+}
+
+class _Pill extends StatelessWidget {
+  const _Pill({
+    required this.label,
+    required this.accent,
+    required this.onTap,
+    required this.onLongPress,
+  });
+
+  final String label;
+  final Color accent;
+  final VoidCallback onTap;
+  final VoidCallback onLongPress;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: const BorderRadius.horizontal(right: Radius.circular(20)),
+        onTap: onTap,
+        onLongPress: onLongPress,
+        child: Container(
+          padding: const EdgeInsets.fromLTRB(7, 5, 9, 5),
+          decoration: BoxDecoration(
+            color: Colors.black.withValues(alpha: 0.55),
+            borderRadius: const BorderRadius.horizontal(
+              right: Radius.circular(20),
+            ),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.layers_rounded, size: 12, color: accent),
+              const SizedBox(width: 5),
+              Text(
+                label,
+                style: TextStyle(
+                  color: accent,
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.2,
                 ),
               ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// What the pill leaves behind after a long press: a small tap target on the
+/// edge that stays out of the way of the content being measured.
+class _Dot extends StatelessWidget {
+  const _Dot({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: const BorderRadius.horizontal(right: Radius.circular(20)),
+        onTap: onTap,
+        child: Container(
+          width: 18,
+          height: 34,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: Colors.black.withValues(alpha: 0.32),
+            borderRadius: const BorderRadius.horizontal(
+              right: Radius.circular(20),
             ),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
+          ),
+          child: Icon(
+            Icons.layers_rounded,
+            size: 10,
+            color: Colors.white.withValues(alpha: 0.7),
           ),
         ),
       ),
