@@ -24,8 +24,9 @@ class GlassCard extends ConsumerStatefulWidget {
   final bool enableHaptics;
 
   /// Draws a soft white hairline along the top edge, like light catching the
-  /// lip of a glass pane. Used by the mini player and the bottom bar.
-  final bool specularEdge;
+  /// lip of a glass pane. Null means "decide by size": large panes such as the
+  /// mini player and the bottom bar get it, small tiles stay plain.
+  final bool? specularEdge;
 
   const GlassCard({
     super.key,
@@ -44,7 +45,7 @@ class GlassCard extends ConsumerStatefulWidget {
     this.height,
     this.enablePressScale = true,
     this.enableHaptics = false,
-    this.specularEdge = false,
+    this.specularEdge,
   });
 
   @override
@@ -113,6 +114,8 @@ class _GlassCardState extends ConsumerState<GlassCard>
     // turns into a solid surface. Text stays readable and the blur cost goes
     // away on weak hardware.
     final reduceTransparency = MediaQuery.of(context).highContrast;
+    // Large panes get the specular line unless a caller turns it off.
+    final showSpecular = widget.specularEdge ?? widget.borderRadius >= 28;
     // Liquid Glass is a whole-app material, so the frost is applied here for
     // every pane instead of only for the call sites that opt in themselves.
     // Cards that switch backdrop blur off (blur: 0, dense scroll lists that
@@ -186,7 +189,7 @@ class _GlassCardState extends ConsumerState<GlassCard>
 
     // Light on the top lip of the pane. Kept short at both ends so it does not
     // read as a second border.
-    final Widget body = widget.specularEdge
+    final Widget body = showSpecular
         ? Stack(
             children: [
               container,
