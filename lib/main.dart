@@ -61,7 +61,10 @@ Future<void> main() async {
         audioHandlerProvider.overrideWithValue(audioHandler),
         storageServiceProvider.overrideWithValue(storageService),
       ],
-      child: const SoundWaveApp(),
+      // One shared backdrop layer for the app, so the many glass cards of a
+      // scrolling page are blurred in a single pass instead of one pass per
+      // card. Cards opt in with BackdropFilter.grouped.
+      child: BackdropGroup(child: const SoundWaveApp()),
     ),
   );
 }
