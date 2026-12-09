@@ -6,6 +6,7 @@ import 'package:soundwave/app/theme/text_styles.dart';
 import 'package:soundwave/app/theme/theme_model.dart';
 import 'package:soundwave/app/widgets/bottom_navigation_bar.dart';
 import 'package:soundwave/core/widgets/app_background.dart';
+import 'package:soundwave/core/widgets/bottom_glass_wash.dart';
 import 'package:soundwave/core/widgets/gradient_button.dart';
 import 'package:soundwave/core/widgets/premium_dialog.dart';
 import 'package:soundwave/core/widgets/premium_sheet.dart';
@@ -346,38 +347,24 @@ class _MainShellState extends ConsumerState<MainShell>
         ),
         bottomNavigationBar: SafeArea(
           top: false,
-          child: Container(
-            // Light glass wash under the floating panes only. The screens keep
-            // their own colours, but the strip behind the player, the gap and
-            // the nav bar lifts out of flat black and reads as lit glass.
-            // The fade is spread over five stops so the top edge melts into
-            // the page instead of drawing a line.
-            padding: const EdgeInsets.only(top: 44),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                stops: const [0.0, 0.16, 0.40, 0.68, 1.0],
-                colors: [
-                  Colors.white.withValues(alpha: 0.0),
-                  Colors.white.withValues(alpha: 0.02),
-                  Colors.white.withValues(alpha: 0.06),
-                  Colors.white.withValues(alpha: 0.13),
-                  Colors.white.withValues(alpha: 0.21),
+          // The strip is its own backdrop group, so the mini player and the
+          // nav bar share one blur pass and never merge with the scrolling
+          // list behind the page.
+          child: BottomGlassWash(
+            theme: activeTheme,
+            child: BackdropGroup(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Persistent Mini Player above the bottom bar
+                  if (hasActiveSong) const MiniPlayer(),
+                  // Floating Bottom Navigation Bar
+                  FloatingBottomNavBar(
+                    currentIndex: _currentIndex,
+                    onTabSelected: _onTabSelected,
+                  ),
                 ],
               ),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // Persistent Mini Player above the bottom bar
-                if (hasActiveSong) const MiniPlayer(),
-                // Floating Bottom Navigation Bar
-                FloatingBottomNavBar(
-                  currentIndex: _currentIndex,
-                  onTabSelected: _onTabSelected,
-                ),
-              ],
             ),
           ),
         ),
