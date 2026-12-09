@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:soundwave/app/theme/app_colors.dart';
 import 'package:soundwave/app/theme/theme_model.dart';
+import 'package:soundwave/core/widgets/glass_sheet_surface.dart';
 import 'package:soundwave/core/widgets/premium_sheet.dart';
 import 'package:soundwave/features/library/models/song_filter_state.dart';
 import 'package:soundwave/shared/providers/theme_provider.dart';
@@ -33,8 +34,9 @@ class SortBottomSheet extends ConsumerWidget {
         .where((option) => option == currentSort)
         .firstOrNull;
 
-    return Container(
-      decoration: premiumSheetDecoration(activeTheme, radius: 28),
+    return GlassSheetSurface(
+      theme: activeTheme,
+      radius: 28,
       constraints: BoxConstraints(
         maxHeight: MediaQuery.of(context).size.height * 0.75,
       ),
