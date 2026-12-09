@@ -23,6 +23,10 @@ class GlassCard extends ConsumerStatefulWidget {
   final bool enablePressScale;
   final bool enableHaptics;
 
+  /// Draws a soft white hairline along the top edge, like light catching the
+  /// lip of a glass pane. Used by the mini player and the bottom bar.
+  final bool specularEdge;
+
   const GlassCard({
     super.key,
     required this.child,
@@ -40,6 +44,7 @@ class GlassCard extends ConsumerStatefulWidget {
     this.height,
     this.enablePressScale = true,
     this.enableHaptics = false,
+    this.specularEdge = false,
   });
 
   @override
@@ -104,13 +109,17 @@ class _GlassCardState extends ConsumerState<GlassCard>
     // Dev-only: the flat baseline keeps the material off *and* drops the blur,
     // so a list can be scrolled with and without the panes for frame timing.
     final debugBlurOff = ref.watch(glassDebugBlurOffProvider);
+    // Accessibility: when the phone asks for less transparency, every pane
+    // turns into a solid surface. Text stays readable and the blur cost goes
+    // away on weak hardware.
+    final reduceTransparency = MediaQuery.of(context).highContrast;
     // Liquid Glass is a whole-app material, so the frost is applied here for
     // every pane instead of only for the call sites that opt in themselves.
     // Cards that switch backdrop blur off (blur: 0, dense scroll lists that
     // hold 120fps) keep that opt-out: they still get the transparent frost
     // (clear white pane, hairline border, sheen) but no BackdropFilter pass,
     // so scrolling stays cheap while the glass look is unchanged.
-    final effectiveBlur = debugBlurOff
+    final effectiveBlur = (debugBlurOff || reduceTransparency)
         ? 0.0
         : liquidGlass
             ? (widget.blur > 0
@@ -121,21 +130,25 @@ class _GlassCardState extends ConsumerState<GlassCard>
         ? Colors.white.withValues(alpha: 0.30)
         : (widget.borderColor ?? AppColors.glassBorder);
     final baseColor = widget.color ?? AppColors.glassWhite;
-    final effectiveColor = liquidGlass
-        ? Color.lerp(baseColor, Colors.white, 0.25)!.withValues(alpha: 0.10)
-        : baseColor;
-    final effectiveGradient = liquidGlass
-        ? LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            stops: const [0.0, 0.55, 1.0],
-            colors: [
-              Colors.white.withValues(alpha: 0.24),
-              Colors.white.withValues(alpha: 0.06),
-              Colors.white.withValues(alpha: 0.14),
-            ],
-          )
-        : (widget.gradient ?? AppColors.glassOverlayGradient);
+    final effectiveColor = reduceTransparency
+        ? const Color(0xE6151B26)
+        : liquidGlass
+            ? Color.lerp(baseColor, Colors.white, 0.25)!.withValues(alpha: 0.10)
+            : baseColor;
+    final effectiveGradient = reduceTransparency
+        ? null
+        : liquidGlass
+            ? LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                stops: const [0.0, 0.55, 1.0],
+                colors: [
+                  Colors.white.withValues(alpha: 0.24),
+                  Colors.white.withValues(alpha: 0.06),
+                  Colors.white.withValues(alpha: 0.14),
+                ],
+              )
+            : (widget.gradient ?? AppColors.glassOverlayGradient);
     final effectiveShadows = liquidGlass
         ? [
             BoxShadow(
@@ -171,6 +184,35 @@ class _GlassCardState extends ConsumerState<GlassCard>
       child: widget.child,
     );
 
+    // Light on the top lip of the pane. Kept short at both ends so it does not
+    // read as a second border.
+    final Widget body = widget.specularEdge
+        ? Stack(
+            children: [
+              container,
+              Positioned(
+                top: 0,
+                left: widget.borderRadius,
+                right: widget.borderRadius,
+                child: IgnorePointer(
+                  child: Container(
+                    height: 1.2,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [
+                          Colors.white.withValues(alpha: 0.0),
+                          Colors.white.withValues(alpha: 0.55),
+                          Colors.white.withValues(alpha: 0.0),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          )
+        : container;
+
     // Skip the expensive BackdropFilter pass when blur == 0 (used in dense
     // scrolling lists for 120fps). The grouped filter shares one backdrop
     // capture with the other cards of the page, so a list costs one blur pass
@@ -184,12 +226,12 @@ class _GlassCardState extends ConsumerState<GlassCard>
                 sigmaX: effectiveBlur,
                 sigmaY: effectiveBlur,
               ),
-              child: container,
+              child: body,
             ),
           )
         : ClipRRect(
             borderRadius: BorderRadius.circular(widget.borderRadius),
-            child: container,
+            child: body,
           );
 
     if (widget.onTap != null) {
