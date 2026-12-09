@@ -346,21 +346,38 @@ class _MainShellState extends ConsumerState<MainShell>
         ),
         bottomNavigationBar: SafeArea(
           top: false,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Persistent Mini Player above the bottom bar
-              if (hasActiveSong) const MiniPlayer(),
-              // Floating Bottom Navigation Bar
-              FloatingBottomNavBar(
-                currentIndex: _currentIndex,
-                onTabSelected: _onTabSelected,
+          child: Container(
+            // Light glass wash under the floating panes only. The screens keep
+            // their own colours, but the strip behind the player and the nav
+            // bar lifts out of flat black and reads as lit glass.
+            padding: const EdgeInsets.only(top: 26),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                stops: const [0.0, 0.3, 1.0],
+                colors: [
+                  Colors.white.withValues(alpha: 0.0),
+                  Colors.white.withValues(alpha: 0.10),
+                  Colors.white.withValues(alpha: 0.17),
+                ],
               ),
-            ],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Persistent Mini Player above the bottom bar
+                if (hasActiveSong) const MiniPlayer(),
+                // Floating Bottom Navigation Bar
+                FloatingBottomNavBar(
+                  currentIndex: _currentIndex,
+                  onTabSelected: _onTabSelected,
+                ),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
 }
-
