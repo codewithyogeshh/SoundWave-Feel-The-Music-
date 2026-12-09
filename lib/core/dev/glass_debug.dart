@@ -88,6 +88,11 @@ class _GlassDebugBadgeState extends ConsumerState<GlassDebugBadge> {
     ref.read(liquidGlassProvider.notifier).setEnabled(wantsGlass);
   }
 
+  void _fold() {
+    HapticFeedback.selectionClick();
+    setState(() => _folded = true);
+  }
+
   @override
   Widget build(BuildContext context) {
     if (!glassDebugToggleAvailable) return const SizedBox.shrink();
@@ -102,103 +107,87 @@ class _GlassDebugBadgeState extends ConsumerState<GlassDebugBadge> {
     return SafeArea(
       child: Align(
         alignment: Alignment.centerLeft,
-        child: _folded
-            ? _Dot(onTap: () => setState(() => _folded = false))
-            : _Pill(
-                label: mode.label,
-                accent: accent,
-                onTap: _cycleMode,
-                onLongPress: () {
-                  HapticFeedback.selectionClick();
-                  setState(() => _folded = true);
-                },
-              ),
-      ),
-    );
-  }
-}
-
-class _Pill extends StatelessWidget {
-  const _Pill({
-    required this.label,
-    required this.accent,
-    required this.onTap,
-    required this.onLongPress,
-  });
-
-  final String label;
-  final Color accent;
-  final VoidCallback onTap;
-  final VoidCallback onLongPress;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        borderRadius: const BorderRadius.horizontal(right: Radius.circular(20)),
-        onTap: onTap,
-        onLongPress: onLongPress,
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(7, 5, 9, 5),
-          decoration: BoxDecoration(
-            color: Colors.black.withValues(alpha: 0.55),
-            borderRadius: const BorderRadius.horizontal(
-              right: Radius.circular(20),
-            ),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.layers_rounded, size: 12, color: accent),
-              const SizedBox(width: 5),
-              Text(
-                label,
-                style: TextStyle(
-                  color: accent,
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.2,
-                ),
-              ),
-            ],
-          ),
+        child: _GlassToggle(
+          folded: _folded,
+          accent: accent,
+          label: mode.label,
+          onTap: _folded ? () => setState(() => _folded = false) : _cycleMode,
+          onLongPress: _folded ? null : _fold,
         ),
       ),
     );
   }
 }
 
-/// What the pill leaves behind after a long press: a small tap target on the
-/// edge that stays out of the way of the content being measured.
-class _Dot extends StatelessWidget {
-  const _Dot({required this.onTap});
+/// One rounded tab on the left edge. It is wide enough to show the current
+/// mode when open, and shrinks to a small dot when the user wants the screen
+/// back. Both states share the same box, so the style lives in one place.
+class _GlassToggle extends StatelessWidget {
+  const _GlassToggle({
+    required this.folded,
+    required this.accent,
+    required this.label,
+    required this.onTap,
+    this.onLongPress,
+  });
 
+  static const _shape = BorderRadius.horizontal(right: Radius.circular(20));
+
+  final bool folded;
+  final Color accent;
+  final String label;
   final VoidCallback onTap;
+  final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
+    final icon = Icon(
+      Icons.layers_rounded,
+      size: folded ? 10 : 12,
+      color: folded ? Colors.white.withValues(alpha: 0.7) : accent,
+    );
+
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius: const BorderRadius.horizontal(right: Radius.circular(20)),
+        borderRadius: _shape,
         onTap: onTap,
-        child: Container(
-          width: 18,
-          height: 34,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: Colors.black.withValues(alpha: 0.32),
-            borderRadius: const BorderRadius.horizontal(
-              right: Radius.circular(20),
+        onLongPress: onLongPress,
+        child: AnimatedSize(
+          duration: const Duration(milliseconds: 160),
+          curve: Curves.easeOut,
+          alignment: Alignment.centerLeft,
+          child: Container(
+            height: 34,
+            width: folded ? 18 : null,
+            padding: folded
+                ? EdgeInsets.zero
+                : const EdgeInsets.symmetric(horizontal: 8),
+            decoration: BoxDecoration(
+              color: Colors.black.withValues(alpha: folded ? 0.32 : 0.55),
+              borderRadius: _shape,
+              border: Border.all(
+                color: Colors.white.withValues(alpha: folded ? 0.16 : 0.22),
+              ),
             ),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
-          ),
-          child: Icon(
-            Icons.layers_rounded,
-            size: 10,
-            color: Colors.white.withValues(alpha: 0.7),
+            child: folded
+                ? Center(child: icon)
+                : Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      icon,
+                      const SizedBox(width: 5),
+                      Text(
+                        label,
+                        style: TextStyle(
+                          color: accent,
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.2,
+                        ),
+                      ),
+                    ],
+                  ),
           ),
         ),
       ),
