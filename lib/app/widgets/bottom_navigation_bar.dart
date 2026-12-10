@@ -1,10 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:soundwave/app/theme/app_colors.dart';
-import 'package:soundwave/app/theme/theme_model.dart';
 import 'package:soundwave/core/widgets/glass_card.dart';
-import 'package:soundwave/shared/providers/theme_provider.dart';
 
 class FloatingBottomNavBar extends ConsumerWidget {
   final int currentIndex;
@@ -18,44 +15,43 @@ class FloatingBottomNavBar extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final activeTheme = ref.watch(themeProvider);
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: GlassCard(
-        borderRadius: 30,
+        borderRadius: 32,
         // Mirrors the mini player: light frost over a nearly clear fill, a
         // white rim, a soft top-down sheen and a specular line on the top
         // lip, with no dark body in any theme.
-        blur: 16,
+        blur: 20,
         specularEdge: true,
-        color: activeTheme.secondaryBackground.withValues(alpha: 0.12),
+        color: Colors.white.withValues(alpha: 0.05),
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
-            Colors.white.withValues(alpha: 0.18),
-            Colors.white.withValues(alpha: 0.04),
+            Colors.white.withValues(alpha: 0.24),
+            Colors.white.withValues(alpha: 0.06),
           ],
         ),
-        borderColor: Colors.white.withValues(alpha: 0.32),
+        borderColor: Colors.white.withValues(alpha: 0.42),
         shadows: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.34),
-            blurRadius: 22,
-            offset: const Offset(0, 8),
+            color: Colors.black.withValues(alpha: 0.30),
+            blurRadius: 26,
+            offset: const Offset(0, 10),
           ),
         ],
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [
-            _buildNavItem(0, Icons.home_rounded, 'Home', activeTheme, reduceMotion),
-            _buildNavItem(1, Icons.explore_rounded, 'Explore', activeTheme, reduceMotion),
-            _buildNavItem(2, Icons.library_music_rounded, 'Library', activeTheme, reduceMotion),
-            _buildNavItem(3, Icons.search_rounded, 'Search', activeTheme, reduceMotion),
-            _buildNavItem(4, Icons.person_rounded, 'Profile', activeTheme, reduceMotion),
+            _buildNavItem(0, Icons.home_rounded, 'Home', reduceMotion),
+            _buildNavItem(1, Icons.explore_rounded, 'Explore', reduceMotion),
+            _buildNavItem(2, Icons.library_music_rounded, 'Library', reduceMotion),
+            _buildNavItem(3, Icons.search_rounded, 'Search', reduceMotion),
+            _buildNavItem(4, Icons.person_rounded, 'Profile', reduceMotion),
           ],
         ),
       ),
@@ -66,11 +62,12 @@ class FloatingBottomNavBar extends ConsumerWidget {
     int index,
     IconData icon,
     String label,
-    AppThemeType activeTheme,
     bool reduceMotion,
   ) {
     final isSelected = index == currentIndex;
-    final selectedForeground = activeTheme.onPrimaryGradient;
+    // The selected tab sits in a clear white lens, like a drop of water on the
+    // glass, so the accent gradient is not used here any more.
+    const selectedForeground = Colors.white;
 
     return Semantics(
       button: true,
@@ -97,13 +94,32 @@ class FloatingBottomNavBar extends ConsumerWidget {
                   : const EdgeInsets.all(9),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(22),
-                gradient: isSelected ? activeTheme.primaryGradient : null,
+                gradient: isSelected
+                    ? const LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          Color(0x66FFFFFF),
+                          Color(0x26FFFFFF),
+                        ],
+                      )
+                    : null,
+                border: isSelected
+                    ? Border.all(
+                        color: Colors.white.withValues(alpha: 0.55),
+                        width: 1.2,
+                      )
+                    : null,
                 boxShadow: isSelected
                     ? [
                         BoxShadow(
-                          color: activeTheme.primaryAccent.withValues(alpha: 0.42),
-                          blurRadius: 16,
-                          offset: const Offset(0, 3),
+                          color: Colors.white.withValues(alpha: 0.18),
+                          blurRadius: 18,
+                        ),
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.22),
+                          blurRadius: 12,
+                          offset: const Offset(0, 4),
                         ),
                       ]
                     : null,
@@ -114,7 +130,9 @@ class FloatingBottomNavBar extends ConsumerWidget {
                   Icon(
                     icon,
                     size: 22,
-                    color: isSelected ? selectedForeground : AppColors.textMuted,
+                    color: isSelected
+                        ? selectedForeground
+                        : Colors.white.withValues(alpha: 0.82),
                   ),
                   if (isSelected) ...[
                     const SizedBox(width: 6),
