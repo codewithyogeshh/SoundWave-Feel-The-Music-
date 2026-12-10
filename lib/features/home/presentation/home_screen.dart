@@ -27,6 +27,7 @@ import 'package:soundwave/shared/providers/theme_provider.dart';
 import 'home_song_shelf.dart';
 
 part 'home_screen_sections.dart';
+part 'home_genre_pills.dart';
 part 'home_screen_hero.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -65,6 +66,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   void dispose() {
     _heroRotator?.cancel();
     super.dispose();
+  }
+
+  /// Switches the feed to [genre] and starts its banner on a random song.
+  void _selectGenre(String genre) {
+    setState(() {
+      _selectedGenre = genre;
+      _heroTick = Random().nextInt(1 << 20);
+    });
+    _startHeroRotation();
   }
 
   void _startHeroRotation() {
@@ -233,95 +243,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
             // 3. Curated Mood & Genre Filter Pills
             SliverToBoxAdapter(
-              child: SizedBox(
-                height: 64,
-                child: ListView.separated(
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 7),
-                  scrollDirection: Axis.horizontal,
-                  physics: const BouncingScrollPhysics(),
-                  itemCount: _genrePills.length,
-                  separatorBuilder: (_, _) => const SizedBox(width: 8),
-                  itemBuilder: (context, index) {
-                    final genre = _genrePills[index];
-                    final isSelected = genre == _selectedGenre;
-                    final selectedTextColor = activeTheme.onAccentGradient;
-                    return Reveal(
-                      index: index,
-                      duration: const Duration(milliseconds: 420),
-                      child: GestureDetector(
-                        onTap: () {
-                          HapticFeedback.selectionClick();
-                          setState(() {
-                            _selectedGenre = genre;
-                            _heroTick = 0;
-                          });
-                        },
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 260),
-                          curve: Curves.easeOutCubic,
-                          padding: const EdgeInsets.symmetric(horizontal: 21),
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            gradient: isSelected ? activeTheme.accentGradient : null,
-                            color: isSelected
-                                ? null
-                                : activeTheme.primaryAccent.withValues(alpha: 0.17),
-                            borderRadius: BorderRadius.circular(22),
-                            border: Border.all(
-                              color: isSelected
-                                  ? Colors.white.withValues(alpha: 0.62)
-                                  : activeTheme.primaryAccent.withValues(alpha: 0.42),
-                              width: isSelected ? 1.6 : 1.2,
-                            ),
-                            boxShadow: isSelected
-                                ? [
-                                    BoxShadow(
-                                      color: activeTheme.highlightColor.withValues(alpha: 0.68),
-                                      blurRadius: 26,
-                                      spreadRadius: 2,
-                                      offset: const Offset(0, 8),
-                                    ),
-                                  ]
-                                : [
-                                    BoxShadow(
-                                      color: activeTheme.primaryAccent.withValues(alpha: 0.2),
-                                      blurRadius: 12,
-                                      offset: const Offset(0, 4),
-                                    ),
-                                  ],
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              if (isSelected) ...[
-                                Icon(
-                                  Icons.bolt_rounded,
-                                  size: 15,
-                                  color: selectedTextColor,
-                                ),
-                                const SizedBox(width: 5),
-                              ],
-                              Text(
-                                genre,
-                                style: TextStyle(
-                                  fontSize: 15.5,
-                                  fontWeight: isSelected
-                                      ? FontWeight.w800
-                                      : FontWeight.w700,
-                                  color: isSelected
-                                      ? selectedTextColor
-                                      : Colors.white.withValues(alpha: 0.95),
-                                  letterSpacing: isSelected ? -0.2 : 0,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    );
-                  },
-                ),
-              ),
+              child: _buildGenrePills(activeTheme),
             ),
 
             const SliverToBoxAdapter(child: SizedBox(height: 12)),
