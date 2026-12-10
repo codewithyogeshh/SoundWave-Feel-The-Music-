@@ -3,7 +3,7 @@ part of 'home_screen.dart';
 /// Genre/mood pill strip. A tap picks a new genre and starts the TOP TRENDING
 /// banner on a random song of that genre, so it never shows the first song.
 extension _HomeScreenGenrePills on _HomeScreenState {
-  Widget _buildGenrePills(AppTheme activeTheme) {
+  Widget _buildGenrePills(AppThemeType activeTheme) {
     return SizedBox(
       height: 64,
       child: ListView.separated(
@@ -22,12 +22,7 @@ extension _HomeScreenGenrePills on _HomeScreenState {
             child: GestureDetector(
               onTap: () {
                 HapticFeedback.selectionClick();
-                setState(() {
-                  _selectedGenre = genre;
-                  // Random song of the new genre, not the first one.
-                  _heroTick = Random().nextInt(1 << 20);
-                });
-                _startHeroRotation();
+                _selectGenre(genre);
               },
               child: _buildGenrePill(
                 genre: genre,
@@ -45,7 +40,7 @@ extension _HomeScreenGenrePills on _HomeScreenState {
   Widget _buildGenrePill({
     required String genre,
     required bool isSelected,
-    required AppTheme activeTheme,
+    required AppThemeType activeTheme,
     required Color selectedTextColor,
   }) {
     return AnimatedContainer(
