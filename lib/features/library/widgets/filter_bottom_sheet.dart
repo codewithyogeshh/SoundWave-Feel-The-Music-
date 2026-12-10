@@ -5,6 +5,7 @@ import 'package:soundwave/app/theme/text_styles.dart';
 import 'package:soundwave/app/theme/theme_model.dart';
 import 'package:soundwave/core/widgets/gradient_button.dart';
 import 'package:soundwave/core/widgets/premium_dialog.dart';
+import 'package:soundwave/core/widgets/glass_sheet_surface.dart';
 import 'package:soundwave/core/widgets/premium_sheet.dart';
 import 'package:soundwave/features/library/models/song_filter_state.dart';
 import 'package:soundwave/features/player/models/song_model.dart';
@@ -58,8 +59,9 @@ class _FilterBottomSheetState extends ConsumerState<FilterBottomSheet> {
   @override
   Widget build(BuildContext context) {
     final activeTheme = ref.watch(themeProvider);
-    return Container(
-      decoration: premiumSheetDecoration(activeTheme, radius: 28),
+    return GlassSheetSurface(
+      theme: activeTheme,
+      radius: 28,
       constraints: BoxConstraints(
         maxHeight: MediaQuery.of(context).size.height * 0.85,
       ),
