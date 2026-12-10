@@ -7,6 +7,7 @@ import 'package:soundwave/app/theme/text_styles.dart';
 import 'package:soundwave/app/theme/theme_model.dart';
 import 'package:soundwave/core/widgets/album_artwork.dart';
 import 'package:soundwave/core/widgets/glass_card.dart';
+import 'package:soundwave/core/widgets/glass_sheet_surface.dart';
 import 'package:soundwave/core/widgets/premium_sheet.dart';
 import 'package:soundwave/core/widgets/premium_snackbar.dart';
 import 'package:soundwave/features/online/services/download_service.dart';
@@ -40,9 +41,9 @@ void showDownloadOptionsSheet(BuildContext context, SongModel song) {
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
     ),
-    builder: (ctx) => Container(
-      decoration: premiumSheetDecoration(container.read(themeProvider), radius: 28),
-      clipBehavior: Clip.antiAlias,
+    builder: (ctx) => GlassSheetSurface(
+      theme: container.read(themeProvider),
+      radius: 28,
       child: DownloadOptionsSheet(song: song),
     ),
   );
@@ -489,4 +490,3 @@ class DownloadOptionsSheet extends ConsumerWidget {
     );
   }
 }
-
