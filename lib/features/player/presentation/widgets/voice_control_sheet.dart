@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:soundwave/app/theme/app_colors.dart';
+import 'package:soundwave/core/widgets/glass_sheet_surface.dart';
 import 'package:soundwave/core/widgets/premium_sheet.dart';
 import 'package:soundwave/features/player/utils/voice_command_parser.dart';
 import 'package:soundwave/shared/providers/library_provider.dart';
@@ -278,10 +279,11 @@ class _VoiceControlSheetState extends ConsumerState<VoiceControlSheet> {
     final activeTheme = ref.watch(themeProvider);
     final song = ref.watch(playerProvider).currentSong;
 
-    return Container(
+    return GlassSheetSurface(
+      theme: activeTheme,
+      radius: 26,
       margin: const EdgeInsets.all(10),
       padding: const EdgeInsets.fromLTRB(18, 10, 18, 18),
-      decoration: premiumSheetDecoration(activeTheme, radius: 26),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
