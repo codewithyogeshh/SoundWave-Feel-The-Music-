@@ -2,42 +2,27 @@ import 'package:flutter/material.dart';
 import 'package:soundwave/app/theme/app_colors.dart';
 import 'package:soundwave/app/theme/theme_model.dart';
 
-/// Background used by every player bottom sheet: the theme's own colour, warmed
-/// at the top with the accent so the sheet feels lit from above. Liquid Glass
-/// swaps the opaque fill for a near-clear white pane, so the page stays visible
-/// through the sheet like the rest of the app's glass surfaces.
+/// Background used by every player bottom sheet.
+///
+/// All themes use the same Liquid Glass pane: a bright white sheen on the top
+/// lip, a thin white rim and a tinted body that keeps the white sheet text
+/// readable. The theme only adds a faint colour hint to the body.
 BoxDecoration premiumSheetDecoration(AppThemeType theme, {double radius = 30}) {
-  if (theme == AppThemeType.liquidGlass) {
-    return BoxDecoration(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(radius)),
-      gradient: LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        stops: const [0.0, 0.5, 1.0],
-        colors: [
-          Colors.white.withValues(alpha: 0.20),
-          const Color(0x1A0A1628),
-          const Color(0x2E0A1628),
-        ],
-      ),
-      border: Border.all(color: Colors.white.withValues(alpha: 0.30)),
-    );
-  }
   return BoxDecoration(
     borderRadius: BorderRadius.vertical(top: Radius.circular(radius)),
     gradient: LinearGradient(
       begin: Alignment.topCenter,
       end: Alignment.bottomCenter,
-      stops: const [0.0, 0.45, 1.0],
+      stops: const [0.0, 0.42, 1.0],
       colors: [
-        Color.lerp(theme.secondaryBackground, theme.primaryAccent, 0.12)!,
-        theme.secondaryBackground,
-        theme.primaryBackground,
+        Colors.white.withValues(alpha: 0.30),
+        Color.lerp(theme.deepBackground, theme.primaryAccent, 0.16)!
+            .withValues(alpha: 0.36),
+        Color.lerp(theme.deepBackground, theme.primaryAccent, 0.10)!
+            .withValues(alpha: 0.54),
       ],
     ),
-    border: Border.all(
-      color: theme.highlightColor.withValues(alpha: 0.22),
-    ),
+    border: Border.all(color: Colors.white.withValues(alpha: 0.34)),
   );
 }
 
