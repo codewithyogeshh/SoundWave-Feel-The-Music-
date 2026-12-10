@@ -130,13 +130,13 @@ class _GlassCardState extends ConsumerState<GlassCard>
                 : 0.0)
             : widget.blur;
     final effectiveBorderColor = liquidGlass
-        ? Colors.white.withValues(alpha: 0.30)
+        ? Colors.white.withValues(alpha: 0.38)
         : (widget.borderColor ?? AppColors.glassBorder);
     final baseColor = widget.color ?? AppColors.glassWhite;
     final effectiveColor = reduceTransparency
         ? const Color(0xE6151B26)
         : liquidGlass
-            ? Color.lerp(baseColor, Colors.white, 0.25)!.withValues(alpha: 0.10)
+            ? Color.lerp(baseColor, Colors.white, 0.35)!.withValues(alpha: 0.06)
             : baseColor;
     final effectiveGradient = reduceTransparency
         ? null
@@ -144,20 +144,20 @@ class _GlassCardState extends ConsumerState<GlassCard>
             ? LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                stops: const [0.0, 0.55, 1.0],
+                stops: const [0.0, 0.52, 1.0],
                 colors: [
-                  Colors.white.withValues(alpha: 0.24),
-                  Colors.white.withValues(alpha: 0.06),
-                  Colors.white.withValues(alpha: 0.14),
+                  Colors.white.withValues(alpha: 0.26),
+                  Colors.white.withValues(alpha: 0.03),
+                  Colors.white.withValues(alpha: 0.12),
                 ],
               )
             : (widget.gradient ?? AppColors.glassOverlayGradient);
     final effectiveShadows = liquidGlass
         ? [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.22),
-              blurRadius: 22,
-              offset: const Offset(0, 8),
+              color: Colors.black.withValues(alpha: 0.28),
+              blurRadius: 26,
+              offset: const Offset(0, 10),
             ),
           ]
         : (widget.shadows ??
@@ -193,6 +193,25 @@ class _GlassCardState extends ConsumerState<GlassCard>
         ? Stack(
             children: [
               container,
+              // Light pool in the top-left corner. This is what makes the pane
+              // read as thick glass instead of a flat translucent rectangle.
+              Positioned.fill(
+                child: IgnorePointer(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(widget.borderRadius),
+                      gradient: RadialGradient(
+                        center: const Alignment(-0.7, -1.0),
+                        radius: 1.15,
+                        colors: [
+                          Colors.white.withValues(alpha: 0.15),
+                          Colors.white.withValues(alpha: 0.0),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
               Positioned(
                 top: 0,
                 left: widget.borderRadius,
