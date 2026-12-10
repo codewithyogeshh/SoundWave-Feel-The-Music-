@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -41,6 +43,30 @@ class HomeScreen extends ConsumerStatefulWidget {
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   String _selectedGenre = 'All';
+
+  // Moves the TOP TRENDING banner through the feed so it never stays on one song.
+  Timer? _heroRotator;
+  int _heroTick = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _startHeroRotation();
+  }
+
+  @override
+  void dispose() {
+    _heroRotator?.cancel();
+    super.dispose();
+  }
+
+  void _startHeroRotation() {
+    _heroRotator?.cancel();
+    _heroRotator = Timer.periodic(const Duration(seconds: 6), (_) {
+      if (!mounted) return;
+      setState(() => _heroTick++);
+    });
+  }
 
   final List<String> _genrePills = [
     'All',
@@ -123,16 +149,35 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             activeFeedAsync.when(
               data: (songs) {
                 if (!offlineMode && songs.isNotEmpty) {
+                  final heroSong = songs[_heroTick % songs.length];
                   return SliverToBoxAdapter(
-                    child: _buildHeroBanner(
-                      context,
-                      songs.first,
-                      songs,
-                      activeTheme,
-                      badgeText: _selectedGenre == 'All'
-                          ? 'TOP TRENDING • 320 KBPS'
-                          : '${_selectedGenre.toUpperCase()} • 320 KBPS',
-                      isOfflineFallback: false,
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 550),
+                      switchInCurve: Curves.easeOutCubic,
+                      switchOutCurve: Curves.easeInCubic,
+                      transitionBuilder: (child, animation) => FadeTransition(
+                        opacity: animation,
+                        child: SlideTransition(
+                          position: Tween<Offset>(
+                            begin: const Offset(0.05, 0),
+                            end: Offset.zero,
+                          ).animate(animation),
+                          child: child,
+                        ),
+                      ),
+                      child: KeyedSubtree(
+                        key: ValueKey('hero-${heroSong.id}'),
+                        child: _buildHeroBanner(
+                          context,
+                          heroSong,
+                          songs,
+                          activeTheme,
+                          badgeText: _selectedGenre == 'All'
+                              ? 'TOP TRENDING • 320 KBPS'
+                              : '${_selectedGenre.toUpperCase()} • 320 KBPS',
+                          isOfflineFallback: false,
+                        ),
+                      ),
                     ),
                   );
                 }
@@ -201,6 +246,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           HapticFeedback.selectionClick();
                           setState(() {
                             _selectedGenre = genre;
+                            _heroTick = 0;
                           });
                         },
                         child: AnimatedContainer(
