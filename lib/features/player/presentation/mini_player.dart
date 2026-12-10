@@ -44,30 +44,30 @@ class MiniPlayer extends ConsumerWidget {
         }
       },
       child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
         child: GlassCard(
-          borderRadius: 30,
+          borderRadius: 32,
           // Premium liquid glass in every theme: a clear frost with a white
           // rim and only a faint accent hint. No dark fill, so nothing reads
           // as a black block behind the song.
-          blur: 16,
-          color: activeTheme.secondaryBackground.withValues(alpha: 0.12),
+          blur: 20,
+          color: Colors.white.withValues(alpha: 0.05),
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              Colors.white.withValues(alpha: 0.20),
-              Colors.white.withValues(alpha: 0.06),
-              activeTheme.primaryAccent.withValues(alpha: 0.10),
+              Colors.white.withValues(alpha: 0.26),
+              Colors.white.withValues(alpha: 0.04),
+              Colors.white.withValues(alpha: 0.12),
             ],
-            stops: const [0.0, 0.62, 1.0],
+            stops: const [0.0, 0.60, 1.0],
           ),
-          borderColor: Colors.white.withValues(alpha: 0.32),
+          borderColor: Colors.white.withValues(alpha: 0.42),
           shadows: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.34),
-              blurRadius: 22,
-              offset: const Offset(0, 8),
+              color: Colors.black.withValues(alpha: 0.30),
+              blurRadius: 26,
+              offset: const Offset(0, 10),
             ),
           ],
           padding: const EdgeInsets.only(left: 14, right: 12, top: 13, bottom: 12),
