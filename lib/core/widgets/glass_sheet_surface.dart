@@ -5,7 +5,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:soundwave/app/theme/theme_model.dart';
 import 'package:soundwave/core/dev/glass_debug.dart';
 import 'package:soundwave/core/widgets/premium_sheet.dart';
-import 'package:soundwave/shared/providers/playback_prefs_provider.dart';
 
 /// Frosted body for a bottom sheet.
 ///
@@ -32,14 +31,16 @@ class GlassSheetSurface extends ConsumerWidget {
   final BoxConstraints? constraints;
 
   /// Strong enough to hide the page, soft enough to keep the sheet glassy.
-  static const double _blur = 20;
+  static const double _blur = 22;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final liquidGlass = ref.watch(liquidGlassProvider);
     final debugBlurOff = ref.watch(glassDebugBlurOffProvider);
     final reduceTransparency = MediaQuery.of(context).highContrast;
-    final blurOn = liquidGlass && !debugBlurOff && !reduceTransparency;
+    // The frost is the same material in every theme, so the sheet is blurred
+    // in all of them. Only the dev baseline and the accessibility switch turn
+    // the blur off.
+    final blurOn = !debugBlurOff && !reduceTransparency;
 
     final body = Container(
       margin: margin,
