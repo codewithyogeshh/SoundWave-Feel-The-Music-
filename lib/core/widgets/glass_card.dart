@@ -168,12 +168,14 @@ class _GlassCardState extends ConsumerState<GlassCard>
                 ],
               )
             : (widget.gradient ?? AppColors.glassOverlayGradient);
+    // No dark slab behind the pane: only a soft, short shadow so the glass
+    // reads as a thin sheet of light on the page.
     final effectiveShadows = liquidGlass
         ? [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.28),
-              blurRadius: 26,
-              offset: const Offset(0, 10),
+              color: Colors.black.withValues(alpha: 0.12),
+              blurRadius: 16,
+              offset: const Offset(0, 6),
             ),
           ]
         : (widget.shadows ??
