@@ -28,6 +28,11 @@ class GlassCard extends ConsumerStatefulWidget {
   /// mini player and the bottom bar get it, small tiles stay plain.
   final bool? specularEdge;
 
+  /// Extra frost for the hero panes (mini player, bottom bar) in Liquid Glass
+  /// mode: it scales the blur, the white sheen and the rim. 1.0 keeps the
+  /// shared look, so every other card stays as it is.
+  final double glassBoost;
+
   const GlassCard({
     super.key,
     required this.child,
@@ -46,6 +51,7 @@ class GlassCard extends ConsumerStatefulWidget {
     this.enablePressScale = true,
     this.enableHaptics = false,
     this.specularEdge,
+    this.glassBoost = 1.0,
   });
 
   @override
@@ -126,11 +132,15 @@ class _GlassCardState extends ConsumerState<GlassCard>
         ? 0.0
         : liquidGlass
             ? (widget.blur > 0
-                ? (widget.blur + 8).clamp(14.0, 26.0).toDouble()
+                ? ((widget.blur + 8) * widget.glassBoost)
+                    .clamp(14.0, 34.0)
+                    .toDouble()
                 : 0.0)
             : widget.blur;
     final effectiveBorderColor = liquidGlass
-        ? Colors.white.withValues(alpha: 0.38)
+        ? Colors.white.withValues(
+            alpha: (0.38 * widget.glassBoost).clamp(0.0, 0.78).toDouble(),
+          )
         : (widget.borderColor ?? AppColors.glassBorder);
     final baseColor = widget.color ?? AppColors.glassWhite;
     final effectiveColor = reduceTransparency
@@ -146,9 +156,15 @@ class _GlassCardState extends ConsumerState<GlassCard>
                 end: Alignment.bottomRight,
                 stops: const [0.0, 0.52, 1.0],
                 colors: [
-                  Colors.white.withValues(alpha: 0.26),
-                  Colors.white.withValues(alpha: 0.03),
-                  Colors.white.withValues(alpha: 0.12),
+                  Colors.white.withValues(
+                    alpha: (0.26 * widget.glassBoost).clamp(0.0, 0.5).toDouble(),
+                  ),
+                  Colors.white.withValues(
+                    alpha: (0.03 * widget.glassBoost).clamp(0.0, 0.5).toDouble(),
+                  ),
+                  Colors.white.withValues(
+                    alpha: (0.12 * widget.glassBoost).clamp(0.0, 0.5).toDouble(),
+                  ),
                 ],
               )
             : (widget.gradient ?? AppColors.glassOverlayGradient);
