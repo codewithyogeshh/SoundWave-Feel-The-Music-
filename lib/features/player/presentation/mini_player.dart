@@ -51,7 +51,12 @@ class MiniPlayer extends ConsumerWidget {
           // rim and only a faint accent hint. No dark fill, so nothing reads
           // as a black block behind the song.
           blur: 26,
-          glassBoost: 1.3,
+          glassBoost: 1.45,
+          // A little white body under the sheen, so the pane stays light even
+          // when the page behind it is black.
+          frostOpacity: 0.15,
+          // Keep the accent glow only. No black shadow behind the glass.
+          respectShadows: true,
           color: Colors.white.withValues(alpha: 0.10),
           gradient: LinearGradient(
             begin: Alignment.topLeft,
