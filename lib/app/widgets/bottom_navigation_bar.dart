@@ -24,18 +24,19 @@ class FloatingBottomNavBar extends ConsumerWidget {
         // Mirrors the mini player: light frost over a nearly clear fill, a
         // white rim, a soft top-down sheen and a specular line on the top
         // lip, with no dark body in any theme.
-        blur: 20,
+        blur: 26,
+        glassBoost: 1.3,
         specularEdge: true,
-        color: Colors.white.withValues(alpha: 0.05),
+        color: Colors.white.withValues(alpha: 0.07),
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
-            Colors.white.withValues(alpha: 0.24),
-            Colors.white.withValues(alpha: 0.06),
+            Colors.white.withValues(alpha: 0.34),
+            Colors.white.withValues(alpha: 0.10),
           ],
         ),
-        borderColor: Colors.white.withValues(alpha: 0.42),
+        borderColor: Colors.white.withValues(alpha: 0.60),
         shadows: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.30),
@@ -99,22 +100,22 @@ class FloatingBottomNavBar extends ConsumerWidget {
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                         colors: [
-                          Color(0x66FFFFFF),
-                          Color(0x26FFFFFF),
+                          Color(0x8CFFFFFF),
+                          Color(0x3DFFFFFF),
                         ],
                       )
                     : null,
                 border: isSelected
                     ? Border.all(
-                        color: Colors.white.withValues(alpha: 0.55),
-                        width: 1.2,
+                        color: Colors.white.withValues(alpha: 0.72),
+                        width: 1.4,
                       )
                     : null,
                 boxShadow: isSelected
                     ? [
                         BoxShadow(
-                          color: Colors.white.withValues(alpha: 0.18),
-                          blurRadius: 18,
+                          color: Colors.white.withValues(alpha: 0.28),
+                          blurRadius: 22,
                         ),
                         BoxShadow(
                           color: Colors.black.withValues(alpha: 0.22),
