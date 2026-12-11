@@ -69,6 +69,13 @@ class MiniPlayer extends ConsumerWidget {
               blurRadius: 26,
               offset: const Offset(0, 10),
             ),
+            // Ambient light spilling out of the pane, so the card floats over
+            // the page instead of sitting on it.
+            BoxShadow(
+              color: activeTheme.primaryAccent.withValues(alpha: 0.12),
+              blurRadius: 34,
+              spreadRadius: -8,
+            ),
           ],
           padding: const EdgeInsets.only(left: 14, right: 12, top: 13, bottom: 12),
           onTap: () {
@@ -104,8 +111,9 @@ class MiniPlayer extends ConsumerWidget {
             children: [
               Row(
                 children: [
-                  // Round cover wrapped in a glowing gradient ring, like the
-                  // launcher widget.
+                  // Round cover in a thin white glass rim, like the launcher
+                  // widget, so the artwork sits inside a clear edge instead of a
+                  // coloured ring.
                   Hero(
                     tag: 'album_art_${song.id}',
                     child: Container(
@@ -116,15 +124,15 @@ class MiniPlayer extends ConsumerWidget {
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                           colors: [
-                            Colors.white.withValues(alpha: 0.95),
-                            activeTheme.highlightColor,
-                            activeTheme.primaryAccent,
+                            Colors.white.withValues(alpha: 0.85),
+                            Colors.white.withValues(alpha: 0.32),
+                            activeTheme.highlightColor.withValues(alpha: 0.55),
                           ],
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: activeTheme.primaryAccent.withValues(alpha: 0.4),
-                            blurRadius: 20,
+                            color: activeTheme.primaryAccent.withValues(alpha: 0.35),
+                            blurRadius: 18,
                             spreadRadius: 1,
                           ),
                         ],
@@ -133,7 +141,7 @@ class MiniPlayer extends ConsumerWidget {
                         padding: const EdgeInsets.all(2),
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: activeTheme.secondaryBackground,
+                          color: Colors.white.withValues(alpha: 0.10),
                         ),
                         child: AlbumArtwork(
                           size: 64,
@@ -224,6 +232,9 @@ class MiniPlayer extends ConsumerWidget {
                     size: 54,
                     gradient: activeTheme.accentGradient,
                     glowColor: activeTheme.primaryAccent,
+                    // White rim on the filled circle, so the play button reads as
+                    // a glass lens with an accent light inside it.
+                    borderColor: Colors.white.withValues(alpha: 0.45),
                     onPressed: () {
                       ref.read(playerProvider.notifier).togglePlayPause();
                     },
@@ -265,7 +276,8 @@ class MiniPlayer extends ConsumerWidget {
                 ],
               ),
               const SizedBox(height: 12),
-              // Gradient progress bar, matching the widget's coloured track
+              // Glass track with a rounded fill, matching the widget's
+              // coloured progress.
               SizedBox(
                 height: 5,
                 child: ClipRRect(
@@ -274,7 +286,7 @@ class MiniPlayer extends ConsumerWidget {
                     fit: StackFit.expand,
                     children: [
                       ColoredBox(
-                        color: Colors.white.withValues(alpha: 0.2),
+                        color: Colors.white.withValues(alpha: 0.18),
                       ),
                       Align(
                         alignment: Alignment.centerLeft,
