@@ -27,7 +27,7 @@ class FloatingBottomNavBar extends ConsumerWidget {
         blur: 26,
         glassBoost: 1.3,
         specularEdge: true,
-        color: Colors.white.withValues(alpha: 0.07),
+        color: Colors.white.withValues(alpha: 0.10),
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
@@ -37,13 +37,8 @@ class FloatingBottomNavBar extends ConsumerWidget {
           ],
         ),
         borderColor: Colors.white.withValues(alpha: 0.60),
-        shadows: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.30),
-            blurRadius: 26,
-            offset: const Offset(0, 10),
-          ),
-        ],
+        // No black slab behind the pill: the bar is only glass.
+        shadows: const [],
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -116,11 +111,6 @@ class FloatingBottomNavBar extends ConsumerWidget {
                         BoxShadow(
                           color: Colors.white.withValues(alpha: 0.28),
                           blurRadius: 22,
-                        ),
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.22),
-                          blurRadius: 12,
-                          offset: const Offset(0, 4),
                         ),
                       ]
                     : null,
