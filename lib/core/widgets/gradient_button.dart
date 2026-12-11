@@ -17,6 +17,10 @@ class GradientButton extends StatefulWidget {
   final bool hasGlow;
   final Color? glowColor;
 
+  /// Thin translucent rim, so a filled circle also reads as a glass button.
+  /// Null keeps the button exactly as it was.
+  final Color? borderColor;
+
   const GradientButton({
     super.key,
     required this.onPressed,
@@ -31,6 +35,7 @@ class GradientButton extends StatefulWidget {
     this.isCircle = false,
     this.hasGlow = false,
     this.glowColor,
+    this.borderColor,
   });
 
   const GradientButton.pill({
@@ -49,6 +54,7 @@ class GradientButton extends StatefulWidget {
     this.isCircle = false,
     this.hasGlow = true,
     this.glowColor = const Color(0x33FFFFFF),
+    this.borderColor,
   });
 
   const GradientButton.circle({
@@ -64,6 +70,7 @@ class GradientButton extends StatefulWidget {
     this.isCircle = true,
     this.hasGlow = true,
     this.glowColor = AppColors.purple,
+    this.borderColor,
   })  : width = size,
         height = size;
 
@@ -166,6 +173,9 @@ class _GradientButtonState extends State<GradientButton>
           decoration: BoxDecoration(
             gradient: widget.gradient,
             shape: widget.isCircle ? BoxShape.circle : BoxShape.rectangle,
+            border: widget.borderColor == null
+                ? null
+                : Border.all(color: widget.borderColor!, width: 1.2),
             borderRadius: widget.isCircle
                 ? null
                 : BorderRadius.circular(widget.borderRadius),
@@ -188,4 +198,3 @@ class _GradientButtonState extends State<GradientButton>
     );
   }
 }
-
