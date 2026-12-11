@@ -25,8 +25,13 @@ class FloatingBottomNavBar extends ConsumerWidget {
         // white rim, a soft top-down sheen and a specular line on the top
         // lip, with no dark body in any theme.
         blur: 26,
-        glassBoost: 1.3,
+        glassBoost: 1.45,
         specularEdge: true,
+        // Slightly brighter body than the page, so the pill does not turn
+        // black over a black list.
+        frostOpacity: 0.15,
+        // Empty shadow list from below stays empty: no black slab.
+        respectShadows: true,
         color: Colors.white.withValues(alpha: 0.10),
         gradient: LinearGradient(
           begin: Alignment.topCenter,
