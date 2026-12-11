@@ -33,6 +33,16 @@ class GlassCard extends ConsumerStatefulWidget {
   /// shared look, so every other card stays as it is.
   final double glassBoost;
 
+  /// Extra white body for the hero panes in Liquid Glass mode. The page under
+  /// the panes can be black, and a nearly clear pane then reads as a black
+  /// slab. 0.0 keeps the shared fill, so every other card stays as it is.
+  final double frostOpacity;
+
+  /// Use the caller's shadows in Liquid Glass mode instead of the shared soft
+  /// one. The hero panes pass their own list (or an empty one) so no black
+  /// shadow sits behind the glass.
+  final bool respectShadows;
+
   const GlassCard({
     super.key,
     required this.child,
@@ -52,6 +62,8 @@ class GlassCard extends ConsumerStatefulWidget {
     this.enableHaptics = false,
     this.specularEdge,
     this.glassBoost = 1.0,
+    this.frostOpacity = 0.0,
+    this.respectShadows = false,
   });
 
   @override
@@ -143,10 +155,12 @@ class _GlassCardState extends ConsumerState<GlassCard>
           )
         : (widget.borderColor ?? AppColors.glassBorder);
     final baseColor = widget.color ?? AppColors.glassWhite;
+    final frost = widget.frostOpacity.clamp(0.0, 0.30).toDouble();
     final effectiveColor = reduceTransparency
         ? const Color(0xE6151B26)
         : liquidGlass
-            ? Color.lerp(baseColor, Colors.white, 0.35)!.withValues(alpha: 0.06)
+            ? Color.lerp(baseColor, Colors.white, 0.35)!
+                .withValues(alpha: (0.06 + frost).clamp(0.0, 0.36).toDouble())
             : baseColor;
     final effectiveGradient = reduceTransparency
         ? null
@@ -170,14 +184,17 @@ class _GlassCardState extends ConsumerState<GlassCard>
             : (widget.gradient ?? AppColors.glassOverlayGradient);
     // No dark slab behind the pane: only a soft, short shadow so the glass
     // reads as a thin sheet of light on the page.
+    const softSharedShadow = [
+      BoxShadow(
+        color: Color(0x1F000000),
+        blurRadius: 16,
+        offset: Offset(0, 6),
+      ),
+    ];
     final effectiveShadows = liquidGlass
-        ? [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.12),
-              blurRadius: 16,
-              offset: const Offset(0, 6),
-            ),
-          ]
+        ? (widget.respectShadows
+            ? (widget.shadows ?? softSharedShadow)
+            : softSharedShadow)
         : (widget.shadows ??
             [
               BoxShadow(
