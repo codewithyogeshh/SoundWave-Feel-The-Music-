@@ -50,19 +50,20 @@ class MiniPlayer extends ConsumerWidget {
           // Premium liquid glass in every theme: a clear frost with a white
           // rim and only a faint accent hint. No dark fill, so nothing reads
           // as a black block behind the song.
-          blur: 20,
-          color: Colors.white.withValues(alpha: 0.05),
+          blur: 26,
+          glassBoost: 1.3,
+          color: Colors.white.withValues(alpha: 0.07),
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              Colors.white.withValues(alpha: 0.26),
-              Colors.white.withValues(alpha: 0.04),
-              Colors.white.withValues(alpha: 0.12),
+              Colors.white.withValues(alpha: 0.34),
+              Colors.white.withValues(alpha: 0.10),
+              Colors.white.withValues(alpha: 0.20),
             ],
-            stops: const [0.0, 0.60, 1.0],
+            stops: const [0.0, 0.55, 1.0],
           ),
-          borderColor: Colors.white.withValues(alpha: 0.42),
+          borderColor: Colors.white.withValues(alpha: 0.60),
           shadows: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.30),
@@ -117,22 +118,22 @@ class MiniPlayer extends ConsumerWidget {
                   Hero(
                     tag: 'album_art_${song.id}',
                     child: Container(
-                      padding: const EdgeInsets.all(2.5),
+                      padding: const EdgeInsets.all(3),
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         gradient: LinearGradient(
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                           colors: [
-                            Colors.white.withValues(alpha: 0.85),
-                            Colors.white.withValues(alpha: 0.32),
-                            activeTheme.highlightColor.withValues(alpha: 0.55),
+                            Colors.white.withValues(alpha: 1.0),
+                            Colors.white.withValues(alpha: 0.45),
+                            activeTheme.highlightColor.withValues(alpha: 0.70),
                           ],
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: activeTheme.primaryAccent.withValues(alpha: 0.35),
-                            blurRadius: 18,
+                            color: activeTheme.primaryAccent.withValues(alpha: 0.42),
+                            blurRadius: 22,
                             spreadRadius: 1,
                           ),
                         ],
@@ -286,7 +287,7 @@ class MiniPlayer extends ConsumerWidget {
                     fit: StackFit.expand,
                     children: [
                       ColoredBox(
-                        color: Colors.white.withValues(alpha: 0.18),
+                        color: Colors.white.withValues(alpha: 0.22),
                       ),
                       Align(
                         alignment: Alignment.centerLeft,
