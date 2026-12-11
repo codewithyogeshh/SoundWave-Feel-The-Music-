@@ -52,7 +52,7 @@ class MiniPlayer extends ConsumerWidget {
           // as a black block behind the song.
           blur: 26,
           glassBoost: 1.3,
-          color: Colors.white.withValues(alpha: 0.07),
+          color: Colors.white.withValues(alpha: 0.10),
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
@@ -64,18 +64,13 @@ class MiniPlayer extends ConsumerWidget {
             stops: const [0.0, 0.55, 1.0],
           ),
           borderColor: Colors.white.withValues(alpha: 0.60),
+          // No black backdrop behind the pane. Only the accent light spills
+          // out, so the card is just glass on top of the page.
           shadows: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.30),
-              blurRadius: 26,
-              offset: const Offset(0, 10),
-            ),
-            // Ambient light spilling out of the pane, so the card floats over
-            // the page instead of sitting on it.
-            BoxShadow(
-              color: activeTheme.primaryAccent.withValues(alpha: 0.12),
-              blurRadius: 34,
-              spreadRadius: -8,
+              color: activeTheme.primaryAccent.withValues(alpha: 0.10),
+              blurRadius: 30,
+              spreadRadius: -10,
             ),
           ],
           padding: const EdgeInsets.only(left: 14, right: 12, top: 13, bottom: 12),
