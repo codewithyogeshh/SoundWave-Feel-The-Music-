@@ -64,7 +64,9 @@ class BottomGlassWash extends StatelessWidget {
         // The wash gets stronger toward the bottom and fades out slowly at the
         // top, so the eye never finds an edge on the page.
         const stops = <double>[0.0, 0.16, 0.40, 0.68, 1.0];
-        const alphas = <double>[0.0, 0.012, 0.035, 0.08, 0.13];
+        // Stronger near the bottom, so the strip behind the panes is lit glass
+        // instead of a black band on a dark page.
+        const alphas = <double>[0.0, 0.02, 0.06, 0.12, 0.19];
         final scale = 1 - (0.55 * dim);
         final tint = Color.lerp(Colors.white, theme.primaryAccent, _accentMix)!;
 
