@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:soundwave/app/presentation/main_shell.dart';
 import 'package:soundwave/core/widgets/premium_transitions.dart';
+import 'package:soundwave/core/widgets/sheet_backdrop_frost.dart';
 import 'package:soundwave/features/library/presentation/playlist_detail_screen.dart';
 import 'package:soundwave/features/online/presentation/downloads_screen.dart';
 import 'package:soundwave/features/online/presentation/storage_manager_screen.dart';
@@ -39,6 +40,9 @@ CustomTransitionPage<T> _premiumPage<T>(
 final appRouter = GoRouter(
   navigatorKey: rootNavigatorKey,
   initialLocation: '/',
+  // Frosts the page behind every bottom sheet, including the sheets that only
+  // paint the shared glass pane.
+  observers: [sheetBackdropFrostObserver],
   routes: [
     GoRoute(
       path: '/',
