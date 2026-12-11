@@ -33,9 +33,9 @@ class GlassCard extends ConsumerStatefulWidget {
   /// shared look, so every other card stays as it is.
   final double glassBoost;
 
-  /// Extra white body for the hero panes in Liquid Glass mode. The page under
-  /// the panes can be black, and a nearly clear pane then reads as a black
-  /// slab. 0.0 keeps the shared fill, so every other card stays as it is.
+  /// Extra white body for the hero panes. The page under the panes can be
+  /// black, and a nearly clear pane then reads as a black slab. 0.0 keeps the
+  /// shared fill, so every other card stays as it is.
   final double frostOpacity;
 
   /// Use the caller's shadows in Liquid Glass mode instead of the shared soft
@@ -161,7 +161,13 @@ class _GlassCardState extends ConsumerState<GlassCard>
         : liquidGlass
             ? Color.lerp(baseColor, Colors.white, 0.35)!
                 .withValues(alpha: (0.06 + frost).clamp(0.0, 0.36).toDouble())
-            : baseColor;
+            // The frost also works outside Liquid Glass mode: the hero panes
+            // stay light even over a black page.
+            : (frost > 0
+                ? baseColor.withValues(
+                    alpha: (baseColor.a + frost).clamp(0.0, 0.40).toDouble(),
+                  )
+                : baseColor);
     final effectiveGradient = reduceTransparency
         ? null
         : liquidGlass
