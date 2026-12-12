@@ -1,8 +1,8 @@
 name: Apply local changes
 
 # One-time helper. Two changes lived only in a local clone: the update-service
-test and the profile version label. This workflow writes them, runs the test and
-commits with GITHUB_TOKEN, so no release build starts. It deletes itself.
+# test and the profile version label. This workflow writes them, runs the test
+# and commits with GITHUB_TOKEN, so no release build starts. It deletes itself.
 on:
   workflow_dispatch:
 
@@ -131,9 +131,7 @@ jobs:
             String get _versionLabel {
               final version = UpdateService.installedVersion;
               return version == null ? '' : ' v$version';
-            }'''.replace('
-            ', '
-')
+            }'''
           new = '''  /// Version label taken from the installed app (build define or the APK's
             /// real versionName), so store builds show the right version too.
             String _versionLabel = '';
@@ -145,9 +143,7 @@ jobs:
                 if (!mounted || version == null) return;
                 setState(() => _versionLabel = ' v$version');
               });
-            }'''.replace('
-            ', '
-')
+            }'''
           if text.count(old) != 1:
               sys.exit('expected one version label block, found %d' % text.count(old))
           path.write_text(text.replace(old, new))
