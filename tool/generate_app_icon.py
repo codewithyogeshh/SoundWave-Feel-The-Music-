@@ -1,248 +1,114 @@
-"""Generate the SoundWave launcher icon (black glass tile, gold wave).
+"""Generate the SoundWave launcher icon (gold tile, black wave bars).
 
 Run from the project root:
     python3 tool/generate_app_icon.py
 
-The `.github/workflows/icons.yml` job runs this script and commits the PNGs,
-so the repo holds the real icon files that the APK build uses.
+It writes the Android mipmaps, the adaptive foreground, and the master asset.
 """
 
-import math
 import os
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RES = os.path.join(ROOT, "android", "app", "src", "main", "res")
 
 MASTER = 1024
-SS = 2048  # supersampled draw canvas
+SS = 3072  # supersampled draw canvas
 
-BAR_HEIGHTS = [0.060, 0.115, 0.180, 0.250, 0.400, 0.250, 0.180, 0.115, 0.060]
-BAR_STEP = 0.088
-BAR_WIDTH = 0.052
-BAR_WIDTH_CENTER = 0.064
-RING_RADIUS = 0.365
-RING_WIDTH = 0.011
-GOLD = (255, 190, 30)
+GOLD = (255, 212, 0)
+BLACK = (0, 0, 0)
+
+TILE_RADIUS = 0.090  # corner radius of the gold tile, fraction of the side
+BAR_GAP = 0.030  # gap between two bars, fraction of the side
+BAR_EDGE = 0.950  # total width of the bar group, fraction of the side
+
+# Half the design, from the centre bar outwards: (width, height) as fractions
+# of the side. The left side mirrors the same values.
+BAR_HALF = [
+    (0.115, 0.709),
+    (0.115, 0.446),
+    (0.096, 0.310),
+    (0.060, 0.175),
+    (0.044, 0.092),
+]
 
 
-def _gradient(size, top, bottom):
-    img = Image.new("RGB", (1, size))
-    px = img.load()
-    for y in range(size):
-        t = y / max(1, size - 1)
-        px[0, y] = tuple(int(top[i] + (bottom[i] - top[i]) * t) for i in range(3))
-    return img.resize((size, size))
+def _layout():
+    """Return 9 (centre_x, width, height) tuples, in fractions of the side."""
+    half = []
+    offset = 0.0
+    prev_half = 0.0
+    for index, (width, height) in enumerate(BAR_HALF):
+        if index:
+            offset += prev_half + BAR_GAP + width / 2
+        half.append((offset, width, height))
+        prev_half = width / 2
+    span = 2 * (half[-1][0] + half[-1][1] / 2)
+    scale = BAR_EDGE / span
+    bars = []
+    for cx, width, height in reversed(half[1:]):
+        bars.append((-cx * scale, width * scale, height * scale))
+    for cx, width, height in half:
+        bars.append((cx * scale, width * scale, height * scale))
+    return bars
 
 
-def _rounded_mask(size, box, radius):
+BARS = _layout()
+
+
+def _tile_mask(size, radius):
     mask = Image.new("L", (size, size), 0)
-    ImageDraw.Draw(mask).rounded_rectangle(box, radius=radius, fill=255)
+    ImageDraw.Draw(mask).rounded_rectangle(
+        [0, 0, size - 1, size - 1], radius=radius, fill=255
+    )
     return mask
 
 
-def _bar_gradient(size):
-    stops = [
-        (0.00, (255, 240, 180)),
-        (0.18, (255, 214, 90)),
-        (0.55, (255, 176, 10)),
-        (1.00, (206, 112, 0)),
-    ]
-    img = Image.new("RGB", (1, size))
-    px = img.load()
-    for y in range(size):
-        t = y / max(1, size - 1)
-        for i in range(len(stops) - 1):
-            a, ca = stops[i]
-            b, cb = stops[i + 1]
-            if a <= t <= b:
-                f = (t - a) / max(1e-6, b - a)
-                px[0, y] = tuple(
-                    int(ca[k] + (cb[k] - ca[k]) * f) for k in range(3)
-                )
-                break
-    return img.resize((size, size))
-
-
-def _draw_ring(size, scale=1.0, offset=(0.5, 0.5)):
-    """Gold ring with two bright lobes, drawn as short arcs."""
+def _draw_bars(size, scale=1.0):
+    """Black bars, centred, scaled around the middle of the canvas."""
     layer = Image.new("RGBA", (size, size), (0, 0, 0, 0))
     draw = ImageDraw.Draw(layer)
-    cx, cy = size * offset[0], size * offset[1]
-    r = size * RING_RADIUS * scale
-    w = max(1, int(size * RING_WIDTH * scale))
-    steps = 360
-    for i in range(steps):
-        a0 = i * 360.0 / steps
-        a1 = a0 + 360.0 / steps + 0.6
-        theta = math.radians(a0)
-        lobe1 = max(0.0, math.cos(theta + math.pi / 2))
-        lobe2 = max(0.0, math.cos(theta - math.radians(150)))
-        bright = 0.25 + 0.55 * (lobe1**2) + 0.55 * (lobe2**2)
-        bright = min(1.0, bright)
-        color = (
-            int(120 + 135 * bright),
-            int(80 + 135 * bright),
-            int(15 + 90 * bright),
-            int(105 + 150 * bright),
-        )
-        draw.arc(
-            [cx - r, cy - r, cx + r, cy + r],
-            start=a0,
-            end=a1,
-            fill=color,
-            width=w,
+    cx0 = cy0 = size / 2
+    for cx, width, height in BARS:
+        w = width * size * scale
+        h = height * size * scale
+        x = cx0 + cx * size * scale
+        top = cy0 - h / 2
+        draw.rounded_rectangle(
+            [x - w / 2, top, x + w / 2, top + h],
+            radius=w / 2,
+            fill=BLACK + (255,),
         )
     return layer
 
 
-def _draw_bars(size, scale=1.0, offset=(0.5, 0.5), glow=True):
-    """Gold equalizer bars, with bloom."""
-    bars = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    cx, cy = size * offset[0], size * offset[1]
-    for i, h in enumerate(BAR_HEIGHTS):
-        width = size * (BAR_WIDTH_CENTER if i == 4 else BAR_WIDTH) * scale
-        height = size * h * scale
-        x = cx + (i - 4) * size * BAR_STEP * scale
-        top = cy - height / 2
-        box = [x - width / 2, top, x + width / 2, top + height]
-        radius = width / 2
-
+def render_tile(size, round_shape=False):
+    """Gold tile with black bars, transparent outside the tile."""
+    if round_shape:
         mask = Image.new("L", (size, size), 0)
-        ImageDraw.Draw(mask).rounded_rectangle(box, radius=radius, fill=255)
-        grad = _bar_gradient(size).convert("RGBA")
-        bar = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-        bar.paste(grad, (0, 0), mask)
-        bars = Image.alpha_composite(bars, bar)
-
-        # Bright gloss on the top cap.
-        gloss = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-        gw = width * 0.55
-        ImageDraw.Draw(gloss).ellipse(
-            [x - gw / 2, top + width * 0.05, x + gw / 2, top + width * 0.55],
-            fill=(255, 250, 225, 235),
-        )
-        bars = Image.alpha_composite(bars, gloss.filter(
-            ImageFilter.GaussianBlur(size * 0.002)))
-
-    if not glow:
-        return bars
-
-    bloom = bars.filter(ImageFilter.GaussianBlur(size * 0.018))
-    wide = bars.filter(ImageFilter.GaussianBlur(size * 0.050))
-    out = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    out = Image.alpha_composite(out, _tint(wide, 190))
-    out = Image.alpha_composite(out, _tint(bloom, 245))
-    out = Image.alpha_composite(out, bars)
-    return out
+        ImageDraw.Draw(mask).ellipse([0, 0, size - 1, size - 1], fill=255)
+    else:
+        mask = _tile_mask(size, size * TILE_RADIUS)
+    tile = Image.new("RGBA", (size, size), GOLD + (255,))
+    tile = Image.alpha_composite(tile, _draw_bars(size))
+    tile.putalpha(mask)
+    return tile
 
 
-def _tint(layer, alpha):
-    r, g, b, a = layer.split()
-    a = a.point(lambda v: int(v * alpha / 255))
-    return Image.merge("RGBA", (r, g, b, a))
-
-
-def _draw_tile(size):
-    tile = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    m = size * 0.02
-    box = [m, m, size - m, size - m]
-    radius = size * 0.225
-
-    mask = _rounded_mask(size, box, radius)
-
-    base = _gradient(size, (16, 16, 16), (0, 0, 0)).convert("RGBA")
-    tile.paste(base, (0, 0), mask)
-
-    # Thin glass sheen along the top left edge only.
-    sheen = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    sd = ImageDraw.Draw(sheen)
-    sd.arc(
-        box,
-        start=150,
-        end=300,
-        fill=(255, 255, 255, 90),
-        width=max(2, int(size * 0.010)),
-    )
-    sheen = sheen.filter(ImageFilter.GaussianBlur(size * 0.012))
-    tile = Image.alpha_composite(tile, _clip(sheen, mask))
-
-    # Thin glass sheen along the bottom right edge.
-    rim = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    ImageDraw.Draw(rim).arc(
-        box,
-        start=-30,
-        end=120,
-        fill=(255, 255, 255, 120),
-        width=max(2, int(size * 0.009)),
-    )
-    rim = rim.filter(ImageFilter.GaussianBlur(size * 0.010))
-    tile = Image.alpha_composite(tile, _clip(rim, mask))
-
-    # Gold edge light, stronger at the top right and lower left.
-    edge = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    ed = ImageDraw.Draw(edge)
-    steps = 720
-    for i in range(steps):
-        a = i * 360.0 / steps
-        theta = math.radians(a)
-        bright = 0.30 + 0.70 * max(
-            0.0, math.cos(theta - math.radians(-55))
-        ) ** 2
-        ed.arc(
-            box,
-            start=a - 1,
-            end=a + 1,
-            fill=(255, int(150 + 80 * bright), int(20 + 60 * bright),
-                  int(70 + 120 * bright)),
-            width=max(2, int(size * 0.006)),
-        )
-    edge = edge.filter(ImageFilter.GaussianBlur(size * 0.004))
-    tile = Image.alpha_composite(tile, _clip(edge, mask))
-
-    # Outer gold glow.
-    glow = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    ImageDraw.Draw(glow).rounded_rectangle(
-        box, radius=radius, outline=(255, 170, 20, 150),
-        width=max(2, int(size * 0.006)),
-    )
-    glow = glow.filter(ImageFilter.GaussianBlur(size * 0.018))
-    out = Image.alpha_composite(glow, tile)
-    return out
-
-
-def _clip(layer, mask):
-    out = Image.new("RGBA", layer.size, (0, 0, 0, 0))
-    out.paste(layer, (0, 0), mask)
-    return out
-
-
-def render_full(size):
-    canvas = Image.new("RGBA", (size, size), (0, 0, 0, 255))
-    canvas = Image.alpha_composite(canvas, _draw_tile(size))
-    ring = _draw_ring(size)
-    ring_glow = ring.filter(ImageFilter.GaussianBlur(size * 0.022))
-    canvas = Image.alpha_composite(canvas, _tint(ring_glow, 230))
-    canvas = Image.alpha_composite(canvas, ring)
-    canvas = Image.alpha_composite(canvas, _draw_bars(size))
-    return canvas
+def render_master(size):
+    """Store art: the gold tile on black, like the brand image."""
+    canvas = Image.new("RGBA", (size, size), BLACK + (255,))
+    return Image.alpha_composite(canvas, render_tile(size))
 
 
 def render_foreground(size):
-    """Adaptive foreground: ring and bars only, inside the safe zone."""
-    canvas = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-    scale = 0.86
-    ring = _draw_ring(size, scale)
-    ring_glow = ring.filter(ImageFilter.GaussianBlur(size * 0.022))
-    canvas = Image.alpha_composite(canvas, _tint(ring_glow, 170))
-    canvas = Image.alpha_composite(canvas, ring)
-    canvas = Image.alpha_composite(canvas, _draw_bars(size, scale))
-    return canvas
+    """Adaptive foreground: bars only, inside the 66% safe zone."""
+    return _draw_bars(size, scale=0.60 / BAR_EDGE)
 
 
 def main():
-    full = render_full(SS).resize((MASTER, MASTER), Image.LANCZOS)
+    full = render_master(SS).resize((MASTER, MASTER), Image.LANCZOS)
     os.makedirs(os.path.join(ROOT, "assets", "icon"), exist_ok=True)
     master_path = os.path.join(ROOT, "assets", "icon", "app_icon.png")
     full.save(master_path, "PNG")
@@ -255,16 +121,15 @@ def main():
         "mipmap-xxhdpi": 144,
         "mipmap-xxxhdpi": 192,
     }
+    big_tile = render_tile(SS)
+    big_round = render_tile(SS, round_shape=True)
+    big_fg = render_foreground(SS)
     for folder, px in sizes.items():
-        out = full.resize((px, px), Image.LANCZOS)
+        tile = big_tile.resize((px, px), Image.LANCZOS)
+        round_icon = big_round.resize((px, px), Image.LANCZOS)
         folder_path = os.path.join(RES, folder)
         os.makedirs(folder_path, exist_ok=True)
-        out.save(os.path.join(folder_path, "ic_launcher.png"), "PNG")
-
-        round_mask = Image.new("L", (px, px), 0)
-        ImageDraw.Draw(round_mask).ellipse([0, 0, px - 1, px - 1], fill=255)
-        round_icon = Image.new("RGBA", (px, px), (0, 0, 0, 255))
-        round_icon.paste(out, (0, 0), round_mask)
+        tile.save(os.path.join(folder_path, "ic_launcher.png"), "PNG")
         round_icon.save(os.path.join(folder_path, "ic_launcher_round.png"), "PNG")
 
     fg_sizes = {
@@ -275,8 +140,17 @@ def main():
         "mipmap-xxxhdpi": 432,
     }
     for folder, px in fg_sizes.items():
-        fg = render_foreground(px * 4).resize((px, px), Image.LANCZOS)
+        fg = big_fg.resize((px, px), Image.LANCZOS)
         fg.save(os.path.join(RES, folder, "ic_launcher_foreground.png"), "PNG")
+
+    # A preview of the foreground on the gold background, for quick checks.
+    preview_size = 432
+    preview = Image.new("RGBA", (preview_size, preview_size), GOLD + (255,))
+    preview = Image.alpha_composite(
+        preview, big_fg.resize((preview_size, preview_size), Image.LANCZOS)
+    )
+    os.makedirs(os.path.join(ROOT, "build"), exist_ok=True)
+    preview.save(os.path.join(ROOT, "build", "icon_foreground_preview.png"), "PNG")
 
     print("icons written to", RES)
 

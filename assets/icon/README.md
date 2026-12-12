@@ -2,7 +2,7 @@
 
 The launcher art is drawn by `tool/generate_app_icon.py`. The release workflow
 runs that script before the APK build, so every release carries the current
-icon (black glass tile, gold ring and gold wave).
+icon (gold tile with the black wave bars).
 
 To refresh the icons by hand:
 
