@@ -21,6 +21,7 @@ class GlassSheetSurface extends ConsumerWidget {
     this.padding,
     this.margin,
     this.constraints,
+    this.clipRadius,
   });
 
   final AppThemeType theme;
@@ -29,6 +30,10 @@ class GlassSheetSurface extends ConsumerWidget {
   final EdgeInsetsGeometry? padding;
   final EdgeInsetsGeometry? margin;
   final BoxConstraints? constraints;
+
+  /// Clip used for the blur. Defaults to rounded top corners only. Use a full
+  /// [BorderRadius] for a sheet that floats away from the screen edges.
+  final BorderRadius? clipRadius;
 
   /// Strong enough to hide the page, soft enough to keep the sheet glassy.
   static const double _blur = 22;
@@ -54,7 +59,8 @@ class GlassSheetSurface extends ConsumerWidget {
 
     return BackdropGroup(
       child: ClipRRect(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(radius)),
+        borderRadius:
+            clipRadius ?? BorderRadius.vertical(top: Radius.circular(radius)),
         child: BackdropFilter.grouped(
           filter: ImageFilter.blur(sigmaX: _blur, sigmaY: _blur),
           child: body,
