@@ -94,4 +94,43 @@ void main() {
           'https://example.com/soundwave-v1.7.98.apk.sha256');
     });
   });
+
+  group('UpdateService.isNewer ordering', () {
+    test('three digit patch still compares as a number', () {
+      expect(UpdateService.isNewer('1.7.100', '1.7.99'), isTrue);
+      expect(UpdateService.isNewer('1.7.99', '1.7.100'), isFalse);
+    });
+
+    test('patch 10 is newer than patch 9', () {
+      expect(UpdateService.isNewer('1.7.10', '1.7.9'), isTrue);
+    });
+
+    test('tag prefix and build suffix are ignored', () {
+      expect(UpdateService.isNewer('v1.8.0', '1.7.100'), isTrue);
+      expect(UpdateService.isNewer('1.8.0+10800', '1.8.0+10799'), isFalse);
+    });
+
+    test('missing segments count as zero', () {
+      expect(UpdateService.isNewer('1.8.0.1', '1.8'), isTrue);
+      expect(UpdateService.isNewer('1.8', '1.8.0'), isFalse);
+    });
+  });
+
+  group('UpdateService.parseRelease with three digit patch', () {
+    test('accepts a tag like v1.7.100', () {
+      final info = UpdateService.parseRelease({
+        'tag_name': 'v1.7.100',
+        'html_url': 'https://example.com/release',
+        'assets': [
+          {
+            'name': 'soundwave-v1.7.100.apk',
+            'browser_download_url':
+                'https://example.com/soundwave-v1.7.100.apk',
+          },
+        ],
+      }, '1.7.99');
+      expect(info, isNotNull);
+      expect(info!.version, '1.7.100');
+    });
+  });
 }
