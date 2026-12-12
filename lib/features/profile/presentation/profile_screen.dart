@@ -33,12 +33,17 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   String? _customUsername;
   String? _customTagline;
 
-  /// Version label taken from the build itself (`--dart-define=SOUNDWAVE_VERSION`),
-  /// so the About screen shows the version that was actually shipped even when
-  /// the release version is chosen automatically by the build workflow.
-  String get _versionLabel {
-    final version = UpdateService.installedVersion;
-    return version == null ? '' : ' v$version';
+  /// Version label taken from the installed app (build define or the APK's
+  /// real versionName), so store builds show the right version too.
+  String _versionLabel = '';
+
+  @override
+  void initState() {
+    super.initState();
+    UpdateService.resolveInstalledVersion().then((version) {
+      if (!mounted || version == null) return;
+      setState(() => _versionLabel = ' v$version');
+    });
   }
 
   @override
