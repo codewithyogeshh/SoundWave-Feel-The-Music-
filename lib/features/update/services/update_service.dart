@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:soundwave/features/update/services/apk_checksum.dart';
 
 /// A GitHub release that is newer than the build installed on the phone.
@@ -45,18 +46,68 @@ class UpdateService {
   static const String _latestReleaseApi =
       'https://api.github.com/repos/$_owner/$_repo/releases/latest';
 
-  /// Version baked in by the build workflow
-  /// (`flutter build apk --dart-define=SOUNDWAVE_VERSION=1.3.1`), so the value
-  /// always matches `pubspec.yaml` and can never drift.
+  /// Version baked in by the release workflow
+  /// (`flutter build apk --dart-define=SOUNDWAVE_VERSION=1.7.97`). It has no
+  /// default, so a release build without the define skips the update check
+  /// instead of guessing a version.
   static const String _buildVersion = String.fromEnvironment(
     'SOUNDWAVE_VERSION',
   );
 
-  /// The `versionName` of the running build, or `null` for builds that were not
-  /// made by the release workflow (dev builds simply skip the check).
+  /// Debug-only fallback so the update flow can be exercised on a dev build
+  /// without a release `--dart-define`. Never used in release builds.
+  static const String _debugFallbackVersion = '1.7.97';
+
+  /// Debug-only override: pretend the build is this version, so an up-to-date
+  /// dev build can still show the update popup.
+  static const String _debugVersionOverride = String.fromEnvironment(
+    'SOUNDWAVE_DEBUG_VERSION',
+  );
+
+  static String? _cachedVersion;
+
+  /// Reads the installed version once and remembers it.
+  ///
+  /// A release build normally carries `SOUNDWAVE_VERSION`. Store builds (for
+  /// example Orion Store) have no such define, so they fall back to the APK's
+  /// real `versionName`. That keeps the update popup working for every
+  /// installer.
+  static Future<String?> resolveInstalledVersion() async {
+    final cached = _cachedVersion;
+    if (cached != null) return cached;
+
+    final defined = _buildVersion.trim();
+    if (defined.isNotEmpty) {
+      _cachedVersion = defined;
+      return defined;
+    }
+
+    try {
+      final info = await PackageInfo.fromPlatform();
+      final version = info.version.trim();
+      if (version.isNotEmpty) {
+        _cachedVersion = version;
+        return version;
+      }
+    } catch (e) {
+      debugPrint('UpdateService: PackageInfo unavailable: $e');
+    }
+
+    if (kDebugMode) {
+      final override = _debugVersionOverride.trim();
+      _cachedVersion = override.isNotEmpty ? override : _debugFallbackVersion;
+      return _cachedVersion;
+    }
+    return null;
+  }
+
+  /// The last resolved version, or the build define when resolution has not
+  /// run yet. `null` means there is no version to compare.
   static String? get installedVersion {
-    final version = _buildVersion.trim();
-    return version.isEmpty ? null : version;
+    final cached = _cachedVersion;
+    if (cached != null) return cached;
+    final defined = _buildVersion.trim();
+    return defined.isEmpty ? null : defined;
   }
 
   /// Returns the newer release, or `null` when the app is up to date, offline,
@@ -64,7 +115,7 @@ class UpdateService {
   static Future<UpdateInfo?> check() async {
     if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) return null;
 
-    final installed = installedVersion;
+    final installed = await resolveInstalledVersion();
     if (installed == null) return null;
 
     try {
@@ -85,59 +136,65 @@ class UpdateService {
 
       final body = jsonDecode(response.body);
       if (body is! Map<String, dynamic>) return null;
-
-      final tag = (body['tag_name'] as String?)?.trim() ?? '';
-      if (tag.isEmpty) return null;
-
-      final latest = tag.replaceFirst(RegExp(r'^[vV]'), '');
-      if (!isNewer(latest, installed)) return null;
-
-      final releaseUrl =
-          (body['html_url'] as String?) ??
-          'https://github.com/$_owner/$_repo/releases/latest';
-
-      var downloadUrl = releaseUrl;
-      String? sha256;
-      String? checksumUrl;
-      final assets = body['assets'];
-      if (assets is List) {
-        for (final asset in assets) {
-          if (asset is Map &&
-              asset['name'] is String &&
-              asset['browser_download_url'] is String &&
-              (asset['name'] as String).toLowerCase().endsWith('.apk')) {
-            downloadUrl = asset['browser_download_url'] as String;
-            sha256 = ApkChecksum.parse(asset['digest'] as String?);
-            break;
-          }
-        }
-
-        if (sha256 == null) {
-          for (final asset in assets) {
-            if (asset is Map &&
-                asset['name'] is String &&
-                asset['browser_download_url'] is String &&
-                (asset['name'] as String).toLowerCase().endsWith('.sha256')) {
-              checksumUrl = asset['browser_download_url'] as String;
-              break;
-            }
-          }
-        }
-      }
-
-      return UpdateInfo(
-        version: latest,
-        currentVersion: installed,
-        downloadUrl: downloadUrl,
-        releaseUrl: releaseUrl,
-        sha256: sha256,
-        checksumUrl: checksumUrl,
-      );
+      return parseRelease(body, installed);
     } catch (e) {
       // Offline or rate-limited: this check is optional, never block the app.
       debugPrint('UpdateService: update check skipped: $e');
       return null;
     }
+  }
+
+  /// Turns a GitHub release JSON object into an [UpdateInfo] when it is newer
+  /// than [installed], otherwise `null`.
+  @visibleForTesting
+  static UpdateInfo? parseRelease(Map<String, dynamic> body, String installed) {
+    final tag = (body['tag_name'] as String?)?.trim() ?? '';
+    if (tag.isEmpty) return null;
+
+    final latest = tag.replaceFirst(RegExp(r'^[vV]'), '');
+    if (!isNewer(latest, installed)) return null;
+
+    final releaseUrl =
+        (body['html_url'] as String?) ??
+        'https://github.com/$_owner/$_repo/releases/latest';
+
+    var downloadUrl = releaseUrl;
+    String? sha256;
+    String? checksumUrl;
+    final assets = body['assets'];
+    if (assets is List) {
+      for (final asset in assets) {
+        if (asset is Map &&
+            asset['name'] is String &&
+            asset['browser_download_url'] is String &&
+            (asset['name'] as String).toLowerCase().endsWith('.apk')) {
+          downloadUrl = asset['browser_download_url'] as String;
+          sha256 = ApkChecksum.parse(asset['digest'] as String?);
+          break;
+        }
+      }
+
+      if (sha256 == null) {
+        for (final asset in assets) {
+          if (asset is Map &&
+              asset['name'] is String &&
+              asset['browser_download_url'] is String &&
+              (asset['name'] as String).toLowerCase().endsWith('.sha256')) {
+            checksumUrl = asset['browser_download_url'] as String;
+            break;
+          }
+        }
+      }
+    }
+
+    return UpdateInfo(
+      version: latest,
+      currentVersion: installed,
+      downloadUrl: downloadUrl,
+      releaseUrl: releaseUrl,
+      sha256: sha256,
+      checksumUrl: checksumUrl,
+    );
   }
 
   /// True when [candidate] is a higher release than [installed]
