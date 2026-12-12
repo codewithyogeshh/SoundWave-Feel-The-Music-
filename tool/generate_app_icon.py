@@ -3,7 +3,8 @@
 Run from the project root:
     python3 tool/generate_app_icon.py
 
-It writes the Android mipmaps, the adaptive foreground, and the master asset.
+The `.github/workflows/icons.yml` job runs this script and commits the PNGs,
+so the repo holds the real icon files that the APK build uses.
 """
 
 import math
