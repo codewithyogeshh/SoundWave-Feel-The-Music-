@@ -8,6 +8,11 @@ name: Build APK
 # The version is the higher of:
 #   - the version you set in pubspec.yaml (so a deliberate 1.8.0 is respected)
 #   - one patch above the newest published release (so plain code pushes bump)
+#
+# A version-only edit of pubspec.yaml starts a build as well. Do not change the
+# version by hand: the last step of this workflow keeps pubspec.yaml in sync.
+# For a new version without new code, run this workflow by hand. Details:
+# docs/release.md
 on:
   workflow_dispatch:
     inputs:
