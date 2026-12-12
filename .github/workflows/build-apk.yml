@@ -71,7 +71,9 @@ jobs:
           tag_taken() {
             [ "$(curl -s -o /dev/null -w '%{http_code}' "${auth[@]}" "$api/git/ref/tags/$1")" = "200" ]
           }
+          AUTO_BUMP=false
           bump() {
+            AUTO_BUMP=true
             PATCH=$((PATCH + 1)); TAG="v${MAJOR}.${MINOR}.${PATCH}"
             while tag_taken "$TAG"; do PATCH=$((PATCH + 1)); TAG="v${MAJOR}.${MINOR}.${PATCH}"; done
           }
@@ -109,12 +111,15 @@ jobs:
 
           parse "$TAG"
           VERSION="${TAG#v}"; VERSION="${VERSION#V}"
+          AUTO_BUMP="${AUTO_BUMP:-false}"
           # Android versionCode must keep growing; derive it from the version.
           BUILD_NUMBER=$((MAJOR * 10000 + MINOR * 100 + PATCH))
 
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "build_number=$BUILD_NUMBER" >> "$GITHUB_OUTPUT"
+          echo "pubspec_version=$PUB" >> "$GITHUB_OUTPUT"
+          echo "auto_bumped=$AUTO_BUMP" >> "$GITHUB_OUTPUT"
           echo "Will build $TAG as versionName $VERSION, versionCode $BUILD_NUMBER"
 
       - name: Set up Java
@@ -131,6 +136,13 @@ jobs:
 
       - name: Install dependencies
         run: flutter pub get
+
+      # The launcher art lives in tool/generate_app_icon.py, so every release
+      # builds the current icon even when the checked-in PNGs are old.
+      - name: Generate app icons
+        run: |
+          python3 -m pip install --quiet --disable-pip-version-check pillow
+          python3 tool/generate_app_icon.py
 
       # flutter_inappwebview_android (pulled in by youtube_player_flutter) still
       # hands `proguard-android.txt` to R8, and AGP 9 rejects that file because
@@ -187,6 +199,19 @@ jobs:
             echo "keyPassword=$KEY_PASSWORD"
           } > android/key.properties
           echo "Release signing configured."
+
+      # Hard gate: an update popup that compares the wrong version is worse
+      # than no popup. This checks the value that will be passed to the build
+      # (the resolve step's `version` output, used for both --build-name and
+      # --dart-define). An automatic patch bump is allowed; any other
+      # disagreement with the untouched pubspec.yaml fails the run.
+      - name: Verify SOUNDWAVE_VERSION
+        shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          PUBSPEC: ${{ steps.version.outputs.pubspec_version }}
+          AUTO_BUMP: ${{ steps.version.outputs.auto_bumped }}
+        run: bash tool/verify_release_version.sh "$VERSION" "$PUBSPEC" "$AUTO_BUMP"
 
       # The glass FPS toggle is compiled out unless this run opts in, so a
       # normal release APK carries no debug pill at all.
