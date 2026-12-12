@@ -1,0 +1,36 @@
+name: Generate app icons
+
+# Draws the launcher icon with tool/generate_app_icon.py and commits the PNGs,
+# so the repo always holds the real files. The APK build just uses them.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "tool/generate_app_icon.py"
+
+permissions:
+  contents: write
+
+jobs:
+  icons:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Draw the icons
+        run: |
+          python3 -m pip install --quiet --disable-pip-version-check pillow
+          python3 tool/generate_app_icon.py
+
+      - name: Commit the PNGs
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- android/app/src/main/res assets/icon; then
+            echo "icons already current"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add android/app/src/main/res assets/icon
+          git commit -m "chore(icon): commit generated launcher icons [skip ci]"
+          git push
