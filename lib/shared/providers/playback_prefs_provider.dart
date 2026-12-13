@@ -242,6 +242,63 @@ class CrossfadeNotifier extends Notifier<bool> {
   }
 }
 
+/// How many seconds a crossfade lasts. Only 2, 4, 6 or 8 seconds are offered
+/// in Settings, and the choice is saved so it survives a restart.
+final crossfadeLengthProvider =
+    NotifierProvider<CrossfadeLengthNotifier, Duration>(
+      CrossfadeLengthNotifier.new,
+    );
+
+class CrossfadeLengthNotifier extends Notifier<Duration> {
+  static const List<Duration> options = [
+    Duration(seconds: 2),
+    Duration(seconds: 4),
+    Duration(seconds: 6),
+    Duration(seconds: 8),
+  ];
+
+  /// Nearest offered length, so an old or odd saved value still lands on one
+  /// of the four choices.
+  static Duration snap(Duration value) {
+    var best = options[1];
+    var bestDiff = (best - value).inMilliseconds.abs();
+    for (final option in options) {
+      final diff = (option - value).inMilliseconds.abs();
+      if (diff < bestDiff) {
+        best = option;
+        bestDiff = diff;
+      }
+    }
+    return best;
+  }
+
+  @override
+  Duration build() {
+    var saved = options[1];
+    try {
+      final storage = ref.read(storageServiceProvider);
+      saved = snap(Duration(milliseconds: storage.getCrossfadeMs()));
+      ref.read(audioHandlerProvider).setCrossfade(duration: saved);
+    } catch (_) {
+      // Storage or the audio engine is not available (isolated tests).
+    }
+    return saved;
+  }
+
+  Future<void> setDuration(Duration duration) async {
+    final value = snap(duration);
+    state = value;
+    try {
+      ref.read(audioHandlerProvider).setCrossfade(duration: value);
+    } catch (_) {}
+    try {
+      await ref
+          .read(storageServiceProvider)
+          .setCrossfadeMs(value.inMilliseconds);
+    } catch (_) {}
+  }
+}
+
 /// When on, ExoPlayer (Android) skips silent passages so tracks with long
 /// quiet gaps feel snappier. A no-op on platforms without the effect.
 final skipSilenceProvider =
