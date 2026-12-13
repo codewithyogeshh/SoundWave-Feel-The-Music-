@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+
 import 'package:audio_service/audio_service.dart';
 import 'package:audio_session/audio_session.dart';
 import 'package:flutter/foundation.dart';
@@ -164,6 +165,11 @@ class SoundWaveAudioHandler extends BaseAudioHandler with SeekHandler {
   /// Toggled from Profile & Settings and remembered across launches.
   bool pauseOnHeadphoneUnplug = true;
 
+  /// Notifies the UI when playback is paused automatically (headphones
+  /// unplugged or an audio interruption). The UI shows a short message and
+  /// clears the value again.
+  final ValueNotifier<String?> autoPauseReason = ValueNotifier<String?>(null);
+
   /// When true, swiping SoundWave away from recent apps also stops playback.
   bool stopWhenTaskRemoved = false;
 
@@ -224,8 +230,8 @@ class SoundWaveAudioHandler extends BaseAudioHandler with SeekHandler {
   int get currentIndex => _currentIndex;
   SongModel? get currentSong =>
       (_currentIndex >= 0 && _currentIndex < _currentQueue.length)
-          ? _currentQueue[_currentIndex]
-          : null;
+      ? _currentQueue[_currentIndex]
+      : null;
 
   /// The song a skip would start next, without touching playback. It follows
   /// the same rules as [skipToNext] (shuffle order and repeat-all), so the home
@@ -273,6 +279,7 @@ class SoundWaveAudioHandler extends BaseAudioHandler with SeekHandler {
       _noisySub = session.becomingNoisyEventStream.listen((_) {
         if (_disposed || !pauseOnHeadphoneUnplug) return;
         _wasPlayingBeforeInterruption = false;
+        autoPauseReason.value = 'headphones';
         pause();
       });
 
@@ -290,6 +297,7 @@ class SoundWaveAudioHandler extends BaseAudioHandler with SeekHandler {
             case AudioInterruptionType.unknown:
               if (_player.playing) {
                 _wasPlayingBeforeInterruption = true;
+                autoPauseReason.value = 'interruption';
                 pause();
               } else {
                 _wasPlayingBeforeInterruption = false;
@@ -321,64 +329,71 @@ class SoundWaveAudioHandler extends BaseAudioHandler with SeekHandler {
 
   void _listenToPlayerStreams() {
     // Player state -> PlaybackState stream for system notification
-    _playbackEventSub = _player.playbackEventStream.listen((PlaybackEvent event) {
-      if (_disposed) return;
-      final isPlaying = _player.playing;
-      playbackState.add(
-        playbackState.value.copyWith(
-          controls: [
-            MediaControl.skipToPrevious,
-            if (isPlaying) MediaControl.pause else MediaControl.play,
-            MediaControl.skipToNext,
-            MediaControl.stop,
-          ],
-          systemActions: const {
-            MediaAction.seek,
-            MediaAction.seekForward,
-            MediaAction.seekBackward,
-          },
-          androidCompactActionIndices: const [0, 1, 2],
-          processingState: const {
-            ProcessingState.idle: AudioProcessingState.idle,
-            ProcessingState.loading: AudioProcessingState.loading,
-            ProcessingState.buffering: AudioProcessingState.buffering,
-            ProcessingState.ready: AudioProcessingState.ready,
-            ProcessingState.completed: AudioProcessingState.completed,
-          }[_player.processingState]!,
-          playing: isPlaying,
-          updatePosition: _player.position,
-          bufferedPosition: _player.bufferedPosition,
-          speed: _player.speed,
-          queueIndex: _currentIndex,
-        ),
-      );
-    }, onError: (Object error, StackTrace stackTrace) {
-      // An expired CDN URL usually arrives here (not as a throw from
-      // setAudioSource), so this is where the song gets resolved again.
-      unawaited(_recoverExpiredStream(error));
-    });
+    _playbackEventSub = _player.playbackEventStream.listen(
+      (PlaybackEvent event) {
+        if (_disposed) return;
+        final isPlaying = _player.playing;
+        playbackState.add(
+          playbackState.value.copyWith(
+            controls: [
+              MediaControl.skipToPrevious,
+              if (isPlaying) MediaControl.pause else MediaControl.play,
+              MediaControl.skipToNext,
+              MediaControl.stop,
+            ],
+            systemActions: const {
+              MediaAction.seek,
+              MediaAction.seekForward,
+              MediaAction.seekBackward,
+            },
+            androidCompactActionIndices: const [0, 1, 2],
+            processingState: const {
+              ProcessingState.idle: AudioProcessingState.idle,
+              ProcessingState.loading: AudioProcessingState.loading,
+              ProcessingState.buffering: AudioProcessingState.buffering,
+              ProcessingState.ready: AudioProcessingState.ready,
+              ProcessingState.completed: AudioProcessingState.completed,
+            }[_player.processingState]!,
+            playing: isPlaying,
+            updatePosition: _player.position,
+            bufferedPosition: _player.bufferedPosition,
+            speed: _player.speed,
+            queueIndex: _currentIndex,
+          ),
+        );
+      },
+      onError: (Object error, StackTrace stackTrace) {
+        // An expired CDN URL usually arrives here (not as a throw from
+        // setAudioSource), so this is where the song gets resolved again.
+        unawaited(_recoverExpiredStream(error));
+      },
+    );
 
     // Auto next on song completion & dynamic equalizer attachment
-    _processingStateSub =
-        _player.processingStateStream.distinct().listen((state) {
-      if (_disposed || _isTransitioningTrack) return;
-      if (state == ProcessingState.ready) {
-        _restoreEqualizer();
-      }
-      if (state == ProcessingState.completed) {
-        if (_repeatMode == AudioServiceRepeatMode.one) {
-          seek(Duration.zero);
-          play();
-        } else if (hasNext || _isShuffle || _repeatMode == AudioServiceRepeatMode.all) {
-          skipToNext();
-        } else {
-          pause();
-          seek(Duration.zero);
+    _processingStateSub = _player.processingStateStream.distinct().listen(
+      (state) {
+        if (_disposed || _isTransitioningTrack) return;
+        if (state == ProcessingState.ready) {
+          _restoreEqualizer();
         }
-      }
-    }, onError: (Object error, StackTrace stackTrace) {
-      unawaited(_recoverExpiredStream(error));
-    });
+        if (state == ProcessingState.completed) {
+          if (_repeatMode == AudioServiceRepeatMode.one) {
+            seek(Duration.zero);
+            play();
+          } else if (hasNext ||
+              _isShuffle ||
+              _repeatMode == AudioServiceRepeatMode.all) {
+            skipToNext();
+          } else {
+            pause();
+            seek(Duration.zero);
+          }
+        }
+      },
+      onError: (Object error, StackTrace stackTrace) {
+        unawaited(_recoverExpiredStream(error));
+      },
+    );
 
     // Remember how far the current track got, so a stream that dies mid-song
     // restarts from the same second instead of from the beginning.
@@ -409,7 +424,8 @@ class SoundWaveAudioHandler extends BaseAudioHandler with SeekHandler {
       return;
     }
 
-    final resumeAt = position ??
+    final resumeAt =
+        position ??
         (_lastKnownPosition > Duration.zero
             ? _lastKnownPosition
             : _player.position);
@@ -502,7 +518,8 @@ class SoundWaveAudioHandler extends BaseAudioHandler with SeekHandler {
       album: s.album,
       duration: s.duration,
       artUri: artUri,
-      artHeaders: (artUri != null &&
+      artHeaders:
+          (artUri != null &&
               (artUri.scheme == 'http' || artUri.scheme == 'https'))
           ? _httpHeaders
           : null,
@@ -536,14 +553,12 @@ class SoundWaveAudioHandler extends BaseAudioHandler with SeekHandler {
   void _startVolumeFadeIn() {
     _cancelVolumeFade();
     final target = _targetVolume.clamp(0.0, 1.0);
-    if (target <= _fadeFloor ||
-        _disposed ||
-        _fadeInDuration == Duration.zero) {
+    if (target <= _fadeFloor || _disposed || _fadeInDuration == Duration.zero) {
       unawaited(_player.setVolume(target));
       return;
     }
-    final steps =
-        (_fadeInDuration.inMilliseconds / _fadeTick.inMilliseconds).ceil();
+    final steps = (_fadeInDuration.inMilliseconds / _fadeTick.inMilliseconds)
+        .ceil();
     var step = 0;
     unawaited(_player.setVolume(0.0));
     _fadeTimer = Timer.periodic(_fadeTick, (timer) {
@@ -568,8 +583,8 @@ class SoundWaveAudioHandler extends BaseAudioHandler with SeekHandler {
     if (!_player.playing) return;
     final start = _player.volume.clamp(0.0, 1.0);
     if (start <= _fadeFloor || _fadeOutDuration == Duration.zero) return;
-    final steps =
-        (_fadeOutDuration.inMilliseconds / _fadeTick.inMilliseconds).ceil();
+    final steps = (_fadeOutDuration.inMilliseconds / _fadeTick.inMilliseconds)
+        .ceil();
     final done = Completer<void>();
     var step = 0;
     _fadeTimer = Timer.periodic(_fadeTick, (timer) {
@@ -858,7 +873,9 @@ class SoundWaveAudioHandler extends BaseAudioHandler with SeekHandler {
     }
     if (_isShuffle) {
       _extendShuffleIndices();
-      _shufflePointer = (_shufflePointer - 1 + _shuffledIndices.length) % _shuffledIndices.length;
+      _shufflePointer =
+          (_shufflePointer - 1 + _shuffledIndices.length) %
+          _shuffledIndices.length;
       final prevIndex = _shuffledIndices[_shufflePointer];
       await skipToQueueItem(prevIndex);
     } else if (hasPrevious) {
@@ -940,11 +957,17 @@ class SoundWaveAudioHandler extends BaseAudioHandler with SeekHandler {
     await _player.setVolume(_targetVolume);
   }
 
-  Future<void> updateSongQueue(List<SongModel> newQueue, {int? newIndex}) async {
+  Future<void> updateSongQueue(
+    List<SongModel> newQueue, {
+    int? newIndex,
+  }) async {
     if (_disposed) return;
     _currentQueue = List.from(newQueue);
     if (newIndex != null) {
-      _currentIndex = newIndex.clamp(0, _currentQueue.isNotEmpty ? _currentQueue.length - 1 : 0);
+      _currentIndex = newIndex.clamp(
+        0,
+        _currentQueue.isNotEmpty ? _currentQueue.length - 1 : 0,
+      );
     }
     if (_isShuffle) {
       _extendShuffleIndices();
@@ -1031,13 +1054,17 @@ class SoundWaveAudioHandler extends BaseAudioHandler with SeekHandler {
       final params = await _androidEqualizer.parameters.timeout(
         const Duration(milliseconds: 400),
       );
-      final count = params.bands.length < gains.length ? params.bands.length : gains.length;
+      final count = params.bands.length < gains.length
+          ? params.bands.length
+          : gains.length;
       for (int i = 0; i < count; i++) {
         await params.bands[i].setGain(gains[i]);
       }
 
       // Virtualizer -> dynamic presence and loudness boost
-      await _loudnessEnhancer.setTargetGain((_lastVirtualizer * 3.5).clamp(0.0, 5.0));
+      await _loudnessEnhancer.setTargetGain(
+        (_lastVirtualizer * 3.5).clamp(0.0, 5.0),
+      );
     } catch (e) {
       debugPrint('Equalizer apply status: $e');
     }

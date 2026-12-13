@@ -13,6 +13,11 @@ import 'package:soundwave/shared/providers/theme_provider.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  // Cap the in-memory image cache so scrolling lists with album art do not
+  // grow unbounded on low-end devices. 100 MB / 200 images is a safe ceiling.
+  PaintingBinding.instance.imageCache.maximumSizeBytes = 100 * 1024 * 1024;
+  PaintingBinding.instance.imageCache.maximumSize = 200;
+
   // Portrait orientation is locked declaratively in AndroidManifest.xml
   // Avoiding runtime setPreferredOrientations prevents MIUI from altering system auto-rotate settings
 
@@ -32,15 +37,15 @@ Future<void> main() async {
   final storageService = await LibraryStorageService.create();
 
   // Apply saved playback/battery preferences before the first track loads.
-  audioHandler.pauseOnHeadphoneUnplug =
-      storageService.getPauseOnHeadphoneUnplug();
+  audioHandler.pauseOnHeadphoneUnplug = storageService
+      .getPauseOnHeadphoneUnplug();
   audioHandler.setBatterySaver(storageService.getBatterySaver());
   audioHandler.stopWhenTaskRemoved = storageService.getStopWhenSwipedAway();
   audioHandler.setFadeDuration(
     Duration(milliseconds: storageService.getAudioFadeMs()),
   );
-  OnlineMusicService.highQualityStreams =
-      storageService.getHighQualityStreams();
+  OnlineMusicService.highQualityStreams = storageService
+      .getHighQualityStreams();
   OnlineMusicService.offlineMode = storageService.getOfflineMode();
 
   // The Liquid Glass material follows the saved theme: a restored Liquid Glass
