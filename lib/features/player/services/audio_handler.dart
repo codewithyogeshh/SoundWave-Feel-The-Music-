@@ -186,6 +186,15 @@ class SoundWaveAudioHandler extends BaseAudioHandler with SeekHandler {
   bool _crossfading = false;
   Timer? _crossfadeTimer;
 
+  /// Bumped whenever a blend is settled or dropped, so an earlier blend that
+  /// is still waiting on a player call can see that it is stale and stop.
+  int _crossfadeToken = 0;
+  Completer<void>? _crossfadeDone;
+
+  /// Set by the sleep timer's "End of song" choice. While it is on, no next
+  /// song is prepared or blended in, and the end of the song pauses playback.
+  bool _pauseAtEndOfTrack = false;
+
   /// True when a second player can be used for the handover. The web player
   /// keeps one cached audio element, so wall-to-wall playback is not offered
   /// there; every other platform uses the two-player path.
@@ -426,20 +435,30 @@ class SoundWaveAudioHandler extends BaseAudioHandler with SeekHandler {
         }
         if (state == ProcessingState.completed) {
           if (_crossfading) return;
+          // "Stop after this song" owns the end of the queue: no next song is
+          // started, so nothing of the following song can leak out.
+          if (_pauseAtEndOfTrack) {
+            _pauseAtEndOfTrack = false;
+            unawaited(_stopAfterTrack());
+            return;
+          }
+          final nextIndex = _nextQueueIndex;
           if (_repeatMode == AudioServiceRepeatMode.one) {
-            seek(Duration.zero);
-            play();
-          } else if (_preparedReady && _preparedIndex == _nextQueueIndex) {
+            unawaited(seek(Duration.zero));
+            unawaited(play());
+          } else if (nextIndex != null &&
+              _preparedReady &&
+              _preparedIndex == nextIndex) {
             // The next song is already loaded and buffered, so start it now
             // instead of loading it after this one has finished.
             unawaited(_handOverPrepared());
           } else if (hasNext ||
               _isShuffle ||
               _repeatMode == AudioServiceRepeatMode.all) {
-            skipToNext();
+            unawaited(skipToNext());
           } else {
-            pause();
-            seek(Duration.zero);
+            unawaited(pause());
+            unawaited(seek(Duration.zero));
           }
         }
       },
@@ -574,6 +593,27 @@ class SoundWaveAudioHandler extends BaseAudioHandler with SeekHandler {
   bool get crossfadeEnabled => _crossfadeEnabled;
   Duration get crossfadeDuration => _crossfadeDuration;
 
+  /// Arms or clears the sleep timer's "End of song" stop. While armed, the
+  /// next song is not prepared or blended in, and playback pauses where the
+  /// current song ends.
+  Future<void> setPauseAtEndOfTrack(bool value) async {
+    if (_pauseAtEndOfTrack == value) return;
+    _pauseAtEndOfTrack = value;
+    if (_crossfading) await _settleCrossfade();
+    if (_disposed) return;
+    _resetIdleSlot();
+  }
+
+  /// Pauses where the song ended and puts the player back at the start, so a
+  /// later play starts the song again instead of staying stuck at the end.
+  Future<void> _stopAfterTrack() async {
+    await pause();
+    if (_disposed) return;
+    try {
+      await _player.seek(Duration.zero);
+    } catch (_) {}
+  }
+
   /// The queue index a skip would move to, without changing anything. Used to
   /// load the next song into the idle player and to match a prepared song
   /// against the song that should really play next.
@@ -617,6 +657,7 @@ class SoundWaveAudioHandler extends BaseAudioHandler with SeekHandler {
     }
     if (!_twoPlayerSupported) return;
     if (_repeatMode == AudioServiceRepeatMode.one) return;
+    if (_pauseAtEndOfTrack) return;
 
     final song = currentSong;
     final nextIndex = _nextQueueIndex;
@@ -701,24 +742,36 @@ class SoundWaveAudioHandler extends BaseAudioHandler with SeekHandler {
 
     _crossfading = true;
     _isTransitioningTrack = true;
-    final outgoing = _activeSlot;
-    final incoming = _idleSlot;
+    final int token = ++_crossfadeToken;
+    final outgoing = _player;
     final volume = _targetVolume.clamp(0.0, 1.0);
 
+    // Move the queue and the active player over before the player calls below,
+    // so a pause or skip that lands in the middle of them settles on the song
+    // that is really taking over.
     _commitTrackSwitch(song, index);
+    _slotAIsActive = !_slotAIsActive;
+    final incoming = _player;
     try {
-      await incoming.player.setVolume(volume);
-      await incoming.player.seek(Duration.zero);
-      await incoming.player.play();
-      await outgoing.player.pause();
-      await outgoing.player.seek(Duration.zero);
+      await incoming.setVolume(volume);
+      await incoming.seek(Duration.zero);
+      if (token != _crossfadeToken || _disposed) return;
+      await incoming.play();
     } catch (e) {
       debugPrint('Gapless handover failed: $e');
     }
+    if (token != _crossfadeToken || _disposed) return;
 
-    _slotAIsActive = !_slotAIsActive;
-    await _finishTrackSwitch(volume);
+    try {
+      await outgoing.pause();
+      await outgoing.seek(Duration.zero);
+      await outgoing.setVolume(volume);
+    } catch (e) {
+      debugPrint('Gapless handover cleanup failed: $e');
+    }
+
     _crossfading = false;
+    await _finishTrackSwitch(volume);
     _isTransitioningTrack = false;
   }
 
@@ -732,54 +785,92 @@ class SoundWaveAudioHandler extends BaseAudioHandler with SeekHandler {
 
     _crossfading = true;
     _isTransitioningTrack = true;
-    final outgoing = _activeSlot;
-    final incoming = _idleSlot;
-    final volume = _targetVolume.clamp(0.0, 1.0);
+    final int token = ++_crossfadeToken;
+    final outgoing = _player;
 
-    // The lock screen and notification move to the new song as the blend starts.
+    // The lock screen, the notification and the active slot move to the new
+    // song as the blend starts. If the listener pauses or skips now, settling
+    // keeps the song that is actually ramping up.
     _commitTrackSwitch(song, index);
+    _slotAIsActive = !_slotAIsActive;
+    final incoming = _player;
+
+    try {
+      await incoming.setVolume(0.0);
+      await incoming.seek(Duration.zero);
+      if (token != _crossfadeToken || _disposed) return;
+      await incoming.play();
+    } catch (e) {
+      debugPrint('Crossfade start failed: $e');
+    }
+    if (token != _crossfadeToken || _disposed) return;
 
     final steps = (length.inMilliseconds / _fadeTick.inMilliseconds)
         .ceil()
         .clamp(1, 1000);
     final done = Completer<void>();
-
-    try {
-      await incoming.player.setVolume(0.0);
-      await incoming.player.seek(Duration.zero);
-      await incoming.player.play();
-    } catch (e) {
-      debugPrint('Crossfade start failed: $e');
-    }
+    _crossfadeDone = done;
 
     var step = 0;
     _crossfadeTimer = Timer.periodic(_fadeTick, (timer) {
       step++;
       final t = (step / steps).clamp(0.0, 1.0);
-      final outGain = math.cos(t * math.pi / 2) * volume;
-      final inGain = math.sin(t * math.pi / 2) * volume;
-      unawaited(outgoing.player.setVolume(outGain));
-      unawaited(incoming.player.setVolume(inGain));
+      // Read the level every tick so the sleep timer's own fade is followed
+      // instead of being overwritten by a level captured at the start.
+      final level = _targetVolume.clamp(0.0, 1.0);
+      final outGain = math.cos(t * math.pi / 2) * level;
+      final inGain = math.sin(t * math.pi / 2) * level;
+      unawaited(outgoing.setVolume(outGain));
+      unawaited(incoming.setVolume(inGain));
       if (t >= 1.0 || _disposed) {
         timer.cancel();
+        _crossfadeTimer = null;
         if (!done.isCompleted) done.complete();
       }
     });
 
     await done.future;
-    _crossfadeTimer = null;
+    if (token != _crossfadeToken || _disposed) return;
+    _crossfadeDone = null;
 
     try {
-      await outgoing.player.pause();
-      await outgoing.player.seek(Duration.zero);
+      await outgoing.pause();
+      await outgoing.seek(Duration.zero);
+      await outgoing.setVolume(_targetVolume.clamp(0.0, 1.0));
     } catch (e) {
       debugPrint('Crossfade finish failed: $e');
     }
-    unawaited(outgoing.player.setVolume(volume));
 
-    _slotAIsActive = !_slotAIsActive;
-    await _finishTrackSwitch(volume);
     _crossfading = false;
+    await _finishTrackSwitch(_targetVolume.clamp(0.0, 1.0));
+    _isTransitioningTrack = false;
+  }
+
+  /// Ends a running blend at once. The song that was fading in stays audible
+  /// at the listener's level and the old one is stopped. Pause, skip, seek and
+  /// queue changes call this first, so both players always agree with the
+  /// queue instead of leaving one song half-faded and the other stuck.
+  Future<void> _settleCrossfade() async {
+    if (!_crossfading) return;
+    _crossfadeTimer?.cancel();
+    _crossfadeTimer = null;
+    final done = _crossfadeDone;
+    _crossfadeDone = null;
+    if (done != null && !done.isCompleted) done.complete();
+    ++_crossfadeToken;
+    _crossfading = false;
+
+    final level = _targetVolume.clamp(0.0, 1.0);
+    final outgoing = _idleSlot.player;
+    try {
+      await outgoing.pause();
+      await outgoing.seek(Duration.zero);
+      await outgoing.setVolume(level);
+    } catch (_) {}
+    try {
+      await _player.setVolume(level);
+    } catch (_) {}
+    await _finishTrackSwitch(level, playing: _player.playing);
     _isTransitioningTrack = false;
   }
 
@@ -796,7 +887,10 @@ class SoundWaveAudioHandler extends BaseAudioHandler with SeekHandler {
   }
 
   /// Moves the listeners to the new active player and restores its volume.
-  Future<void> _finishTrackSwitch(double volume) async {
+  Future<void> _finishTrackSwitch(
+    double volume, {
+    bool playing = true,
+  }) async {
     _listenToPlayerStreams();
     try {
       await _player.setVolume(volume);
@@ -808,16 +902,22 @@ class SoundWaveAudioHandler extends BaseAudioHandler with SeekHandler {
         bufferedPosition: Duration.zero,
         queueIndex: _currentIndex,
         processingState: AudioProcessingState.ready,
-        playing: true,
+        playing: playing,
       ),
     );
     _clearPrepared();
   }
 
+  /// Stops a running blend without settling it. Only used when the players are
+  /// about to be thrown away or when the queue owners settle it themselves.
   void _cancelCrossfade() {
     _crossfadeTimer?.cancel();
     _crossfadeTimer = null;
     _crossfading = false;
+    ++_crossfadeToken;
+    final done = _crossfadeDone;
+    _crossfadeDone = null;
+    if (done != null && !done.isCompleted) done.complete();
   }
 
   void _clearPrepared() {
@@ -831,6 +931,8 @@ class SoundWaveAudioHandler extends BaseAudioHandler with SeekHandler {
   /// Drops the prepared song and silences the idle player. Called whenever the
   /// user changes the queue or skips, so no half-started song can leak out.
   void _resetIdleSlot() {
+    // A running blend owns both players until it is settled.
+    if (_crossfading) return;
     _cancelCrossfade();
     _clearPrepared();
     final idle = _idleSlot.player;
@@ -983,6 +1085,9 @@ class SoundWaveAudioHandler extends BaseAudioHandler with SeekHandler {
     _userPausedDuringLoad = false;
     _wasPlayingBeforeInterruption = false;
 
+    if (_crossfading) await _settleCrossfade();
+    if (gen != _loadGeneration || _disposed) return;
+
     _currentQueue = List.from(songs);
     _currentIndex = initialIndex.clamp(0, _currentQueue.length - 1);
     if (_isShuffle) {
@@ -1010,6 +1115,10 @@ class SoundWaveAudioHandler extends BaseAudioHandler with SeekHandler {
     bool autoPlay = false,
     Duration? startAt,
   }) async {
+    if (generation != _loadGeneration || _disposed) return;
+
+    // Never start a new song on top of a running blend.
+    if (_crossfading) await _settleCrossfade();
     if (generation != _loadGeneration || _disposed) return;
 
     // A new track in the active player makes any prepared song stale.
@@ -1140,6 +1249,10 @@ class SoundWaveAudioHandler extends BaseAudioHandler with SeekHandler {
     if (_disposed) return;
     _wasPlayingBeforeInterruption = false;
     _userPausedDuringLoad = true;
+    // A pause in the middle of a blend keeps the song that is fading in and
+    // drops the one that was fading out, so what you resume is what you saw.
+    if (_crossfading) await _settleCrossfade();
+    if (_disposed || !_userPausedDuringLoad) return;
     _resetIdleSlot();
     try {
       await _fadeOutForPause();
@@ -1155,6 +1268,7 @@ class SoundWaveAudioHandler extends BaseAudioHandler with SeekHandler {
     _isTransitioningTrack = false;
     _wasPlayingBeforeInterruption = false;
     _userPausedDuringLoad = true;
+    if (_crossfading) await _settleCrossfade();
     _cancelVolumeFade();
     _resetIdleSlot();
     try {
@@ -1177,11 +1291,17 @@ class SoundWaveAudioHandler extends BaseAudioHandler with SeekHandler {
   }
 
   @override
-  Future<void> seek(Duration position) => _player.seek(position);
+  Future<void> seek(Duration position) async {
+    if (_disposed) return;
+    if (_crossfading) await _settleCrossfade();
+    return _player.seek(position);
+  }
 
   @override
   Future<void> skipToNext() async {
     if (_currentQueue.isEmpty || _disposed) return;
+    if (_crossfading) await _settleCrossfade();
+    if (_disposed) return;
     if (_isShuffle) {
       _extendShuffleIndices();
       if (_shuffledIndices.length < 2) return;
@@ -1204,6 +1324,8 @@ class SoundWaveAudioHandler extends BaseAudioHandler with SeekHandler {
   @override
   Future<void> skipToPrevious() async {
     if (_currentQueue.isEmpty || _disposed) return;
+    if (_crossfading) await _settleCrossfade();
+    if (_disposed) return;
     if (_player.position.inSeconds > 3) {
       await seek(Duration.zero);
       return;
@@ -1225,6 +1347,8 @@ class SoundWaveAudioHandler extends BaseAudioHandler with SeekHandler {
   @override
   Future<void> skipToQueueItem(int index) async {
     if (index < 0 || index >= _currentQueue.length || _disposed) return;
+    if (_crossfading) await _settleCrossfade();
+    if (_disposed) return;
     final int gen = ++_loadGeneration;
     _isTransitioningTrack = true;
     _userPausedDuringLoad = false;
@@ -1243,6 +1367,7 @@ class SoundWaveAudioHandler extends BaseAudioHandler with SeekHandler {
 
   @override
   Future<void> setRepeatMode(AudioServiceRepeatMode repeatMode) async {
+    if (_crossfading) await _settleCrossfade();
     _repeatMode = repeatMode;
     _resetIdleSlot();
     playbackState.add(playbackState.value.copyWith(repeatMode: repeatMode));
@@ -1250,6 +1375,7 @@ class SoundWaveAudioHandler extends BaseAudioHandler with SeekHandler {
 
   @override
   Future<void> setShuffleMode(AudioServiceShuffleMode shuffleMode) async {
+    if (_crossfading) await _settleCrossfade();
     _isShuffle = shuffleMode == AudioServiceShuffleMode.all;
     _resetIdleSlot();
     if (_isShuffle) {
@@ -1301,6 +1427,8 @@ class SoundWaveAudioHandler extends BaseAudioHandler with SeekHandler {
     int? newIndex,
   }) async {
     if (_disposed) return;
+    if (_crossfading) await _settleCrossfade();
+    if (_disposed) return;
     _currentQueue = List.from(newQueue);
     if (newIndex != null) {
       _currentIndex = newIndex.clamp(
@@ -1320,6 +1448,8 @@ class SoundWaveAudioHandler extends BaseAudioHandler with SeekHandler {
   Future<void> removeFromQueue(int index) async {
     if (_disposed || index < 0 || index >= _currentQueue.length) return;
     if (_currentQueue.length <= 1) return;
+    if (_crossfading) await _settleCrossfade();
+    if (_disposed) return;
 
     final wasPlayingThis = index == _currentIndex;
     _currentQueue.removeAt(index);
@@ -1342,6 +1472,7 @@ class SoundWaveAudioHandler extends BaseAudioHandler with SeekHandler {
     if (_disposed || _currentQueue.isEmpty) return;
     final current = currentSong;
     if (current == null) return;
+    if (_crossfading) await _settleCrossfade();
     _resetIdleSlot();
     _currentQueue = [current];
     _currentIndex = 0;

@@ -64,6 +64,7 @@ class SleepTimerNotifier extends Notifier<SleepTimerState> {
   void startTimer(int minutes, {bool enableFade = true}) {
     _timer?.cancel();
     _endOfTrackSongId = null;
+    _setPauseAtEndOfTrack(false);
     final duration = Duration(minutes: minutes);
     _rememberMinutes(minutes);
     state = SleepTimerState(
@@ -121,6 +122,9 @@ class SleepTimerNotifier extends Notifier<SleepTimerState> {
     }
 
     _setVolumeSafe(1.0);
+    // The handler pauses where the song ends and starts no next song, so a
+    // crossfade can never begin and the final seconds are not cut early.
+    _setPauseAtEndOfTrack(true);
     state = const SleepTimerState(
       isActive: true,
       remaining: Duration.zero,
@@ -137,6 +141,8 @@ class SleepTimerNotifier extends Notifier<SleepTimerState> {
       if (songChanged) {
         _timer?.cancel();
         _endOfTrackSongId = null;
+        // The listener skipped: the stop point is gone with the old song.
+        _setPauseAtEndOfTrack(false);
         // Undo any fade so the next song is never silent.
         _setVolumeSafe(1.0);
         state = const SleepTimerState();
@@ -147,6 +153,7 @@ class SleepTimerNotifier extends Notifier<SleepTimerState> {
       if (!now.isPlaying) {
         _timer?.cancel();
         _endOfTrackSongId = null;
+        _setPauseAtEndOfTrack(false);
         _setVolumeSafe(1.0);
         state = const SleepTimerState();
         return;
@@ -176,6 +183,7 @@ class SleepTimerNotifier extends Notifier<SleepTimerState> {
   void cancelTimer() {
     _timer?.cancel();
     _endOfTrackSongId = null;
+    _setPauseAtEndOfTrack(false);
     _setVolumeSafe(1.0);
     state = const SleepTimerState(isActive: false, currentVolume: 1.0);
   }
@@ -219,6 +227,16 @@ class SleepTimerNotifier extends Notifier<SleepTimerState> {
   void _setVolumeSafe(double volume) {
     try {
       ref.read(audioHandlerProvider).setPlaybackVolume(volume);
+    } catch (_) {
+      // Allows isolated widget tests where audioHandlerProvider is mocked
+    }
+  }
+
+  void _setPauseAtEndOfTrack(bool value) {
+    try {
+      unawaited(
+        ref.read(audioHandlerProvider).setPauseAtEndOfTrack(value),
+      );
     } catch (_) {
       // Allows isolated widget tests where audioHandlerProvider is mocked
     }
