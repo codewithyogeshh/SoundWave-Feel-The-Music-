@@ -1,23 +1,17 @@
 import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
+import 'package:soundwave/features/online/services/download_checksum.dart';
 import 'package:soundwave/features/online/services/online_music_service.dart';
 import 'package:soundwave/features/player/models/song_model.dart';
 
-enum DownloadDestination {
-  inApp,
-  phoneStorage,
-}
+enum DownloadDestination { inApp, phoneStorage }
 
-enum DownloadStatus {
-  idle,
-  downloading,
-  completed,
-  failed,
-}
+enum DownloadStatus { idle, downloading, completed, failed }
 
 class DownloadResult {
   final bool success;
@@ -40,12 +34,24 @@ class DownloadService {
 
   /// Live HTTP clients for in-flight downloads, keyed by song id, so a cancel
   /// can abort the underlying socket instead of waiting for the next chunk.
-  static final Map<String, http.Client> _activeClients = <String, http.Client>{};
+  static final Map<String, http.Client> _activeClients =
+      <String, http.Client>{};
 
   static const String inAppSubdir = 'soundwave_downloads';
+
+  /// How many times one download may talk to the server. A dropped socket
+  /// keeps its partial file, so later attempts continue where it stopped.
+  static const int maxDownloadAttempts = 3;
+
+  static const Duration _retryDelay = Duration(milliseconds: 250);
+
+  /// Test hook: lets a test hand in a mock HTTP client without changing the
+  /// production path. Reset it in tearDown.
+  @visibleForTesting
+  static http.Client Function()? clientFactory;
+
   static const Map<String, String> _downloadHeaders = {
-    'User-Agent':
-        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
   };
 
   /// Upgrade thumbnail artwork URLs (50x50 / 150x150) to crisp 500x500 banners.
@@ -85,7 +91,7 @@ class DownloadService {
           !existingArtPath.startsWith('assets/')) {
         final normalizedPath = existingArtPath.startsWith('file://')
             ? (Uri.tryParse(existingArtPath)?.toFilePath() ??
-                existingArtPath.substring(7))
+                  existingArtPath.substring(7))
             : existingArtPath;
         final existingFile = File(normalizedPath);
         if (await existingFile.exists() && await existingFile.length() > 0) {
@@ -100,8 +106,8 @@ class DownloadService {
 
       String? remoteUrl =
           (existingArtPath != null && existingArtPath.startsWith('http'))
-              ? existingArtPath
-              : null;
+          ? existingArtPath
+          : null;
 
       // Backfill remote banner URL for online tracks missing an artwork URL.
       if ((remoteUrl == null || remoteUrl.isEmpty) &&
@@ -267,7 +273,7 @@ class DownloadService {
   }) async {
     File? targetFile;
     _clearCancelled(song.id);
-    final client = http.Client();
+    final client = clientFactory?.call() ?? http.Client();
     _activeClients[song.id] = client;
     try {
       // 1. Resolve full 320kbps CDN stream URL and high-res artwork metadata
@@ -283,22 +289,31 @@ class DownloadService {
         final resolvedTrack = await OnlineMusicService.resolveFullTrack(song);
         if (resolvedTrack != null) {
           sourceSong = song.copyWith(
-            title: resolvedTrack.title.isNotEmpty ? resolvedTrack.title : song.title,
-            artist: resolvedTrack.artist.isNotEmpty ? resolvedTrack.artist : song.artist,
-            album: resolvedTrack.album.isNotEmpty ? resolvedTrack.album : song.album,
+            title: resolvedTrack.title.isNotEmpty
+                ? resolvedTrack.title
+                : song.title,
+            artist: resolvedTrack.artist.isNotEmpty
+                ? resolvedTrack.artist
+                : song.artist,
+            album: resolvedTrack.album.isNotEmpty
+                ? resolvedTrack.album
+                : song.album,
             duration: resolvedTrack.duration.inSeconds > 0
                 ? resolvedTrack.duration
                 : song.duration,
-            artworkPath: (resolvedTrack.artworkPath != null &&
+            artworkPath:
+                (resolvedTrack.artworkPath != null &&
                     resolvedTrack.artworkPath!.isNotEmpty)
                 ? resolvedTrack.artworkPath
                 : song.artworkPath,
           );
           if (resolvedTrack.audioPath.isNotEmpty &&
-              (streamUrl.isEmpty || streamUrl.contains('jiotunepreview.jio.com'))) {
+              (streamUrl.isEmpty ||
+                  streamUrl.contains('jiotunepreview.jio.com'))) {
             streamUrl = resolvedTrack.audioPath;
           }
-        } else if (streamUrl.isEmpty || streamUrl.contains('jiotunepreview.jio.com')) {
+        } else if (streamUrl.isEmpty ||
+            streamUrl.contains('jiotunepreview.jio.com')) {
           final resolved = await OnlineMusicService.resolveStreamUrl(song.id);
           if (resolved != null && resolved.isNotEmpty) {
             streamUrl = resolved;
@@ -333,103 +348,18 @@ class DownloadService {
       final File finalFile = File('${targetDir.path}/$fileName');
       targetFile = File('${targetDir.path}/$fileName.part');
 
-      var existingBytes = 0;
-      try {
-        if (await targetFile.exists()) {
-          existingBytes = await targetFile.length();
-        }
-      } catch (_) {}
-
-      // 4. Download audio with progress tracking (0.0 -> 0.90). A partial file
-      // asks the server for the remaining bytes; if it ignores Range, the
-      // response is a normal 200 and the file is restarted cleanly.
-      final request = http.Request('GET', Uri.parse(streamUrl));
-      request.headers.addAll(_downloadHeaders);
-      if (existingBytes > 0) {
-        request.headers['Range'] = 'bytes=$existingBytes-';
-      }
-      final response = await client.send(request).timeout(const Duration(seconds: 30));
-      final status = response.statusCode;
-
-      if (status == 416) {
-        // The partial file no longer matches the remote track.
-        await _deleteIfExists(targetFile);
-        return const DownloadResult(
-          success: false,
-          error: 'Partial download expired. Retry to start over.',
-        );
-      }
-
-      if (status != 200 && status != 206) {
-        return DownloadResult(
-          success: false,
-          error: 'Download server responded with status $status',
-        );
-      }
-
-      final bool resuming = status == 206 && existingBytes > 0;
-      int? expectedTotal;
-      if (status == 206) {
-        final contentRange = response.headers['content-range'];
-        final match = RegExp(r'/(\d+)\s*$').firstMatch(contentRange ?? '');
-        expectedTotal = match == null ? null : int.tryParse(match.group(1)!);
-      } else {
-        final contentLength = response.contentLength ?? 0;
-        expectedTotal = contentLength > 0 ? contentLength : null;
-      }
-
-      if (!resuming && existingBytes > 0) {
-        // Range was ignored, so the response starts at byte zero.
-        await _deleteIfExists(targetFile);
-      }
-
-      var receivedBytes = resuming ? existingBytes : 0;
-      final sink = targetFile.openWrite(
-        mode: resuming ? FileMode.append : FileMode.write,
+      // 4. Download audio with progress tracking (0.0 -> 0.90). Every attempt
+      // asks the server for the bytes still missing, so a dropped socket
+      // resumes instead of starting over. When the server publishes a
+      // checksum, the finished file must match it before it is accepted.
+      final transfer = await _transferWithRetry(
+        client: client,
+        streamUrl: streamUrl,
+        partFile: targetFile,
+        songId: song.id,
+        onProgress: onProgress,
       );
-
-      try {
-        await for (final chunk in response.stream) {
-          if (isCancelled(song.id)) {
-            throw StateError('Download cancelled');
-          }
-          sink.add(chunk);
-          receivedBytes += chunk.length;
-          if (expectedTotal != null &&
-              expectedTotal > 0 &&
-              onProgress != null) {
-            final audioProgress = (receivedBytes / expectedTotal).clamp(
-              0.0,
-              1.0,
-            );
-            onProgress(audioProgress * 0.90);
-          }
-        }
-        await sink.flush();
-      } finally {
-        await sink.close();
-      }
-
-      final actualBytes = await targetFile.length();
-      if (actualBytes == 0) {
-        await _deleteIfExists(targetFile);
-        return const DownloadResult(
-          success: false,
-          error: 'Downloaded audio stream was empty',
-        );
-      }
-
-      // Integrity check: the file must contain exactly the bytes the server
-      // promised. A short write is rejected instead of becoming an unplayable
-      // offline track.
-      if (expectedTotal != null && actualBytes != expectedTotal) {
-        await _deleteIfExists(targetFile);
-        return DownloadResult(
-          success: false,
-          error:
-              'Integrity check failed: downloaded $actualBytes of $expectedTotal bytes',
-        );
-      }
+      final actualBytes = transfer.bytes;
 
       onProgress?.call(0.92);
 
@@ -503,10 +433,7 @@ class DownloadService {
           if (await targetFile.length() == 0) await targetFile.delete();
         } catch (_) {}
       }
-      return DownloadResult(
-        success: false,
-        error: e.toString(),
-      );
+      return DownloadResult(success: false, error: e.toString());
     } finally {
       _activeClients.remove(song.id);
       try {
@@ -619,6 +546,188 @@ class DownloadService {
     return total;
   }
 
+  /// Runs one transfer, retrying transient network and server failures. The
+  /// partial file stays on disk between attempts so each retry can ask for the
+  /// missing bytes with a Range request.
+  static Future<_TransferOutcome> _transferWithRetry({
+    required http.Client client,
+    required String streamUrl,
+    required File partFile,
+    required String songId,
+    required void Function(double progress)? onProgress,
+  }) async {
+    final checksum = _ChecksumHolder();
+    var lastError = 'Download failed';
+
+    for (var attempt = 1; attempt <= maxDownloadAttempts; attempt++) {
+      if (isCancelled(songId)) {
+        throw StateError('Download cancelled');
+      }
+
+      try {
+        final outcome = await _transferOnce(
+          client: client,
+          streamUrl: streamUrl,
+          partFile: partFile,
+          songId: songId,
+          onProgress: onProgress,
+          checksum: checksum,
+        );
+
+        final expected = checksum.value;
+        if (expected != null && !await expected.matches(partFile)) {
+          lastError = 'Integrity check failed: checksum did not match';
+          await _deleteIfExists(partFile);
+          if (attempt >= maxDownloadAttempts) break;
+          await Future<void>.delayed(_retryDelay * attempt);
+          continue;
+        }
+
+        return outcome;
+      } on _RangeExpiredException catch (error) {
+        lastError = error.message;
+        if (attempt >= maxDownloadAttempts) break;
+        await Future<void>.delayed(_retryDelay * attempt);
+      } on _DownloadHttpException catch (error) {
+        lastError = error.message;
+        if (!error.retryable) {
+          if (error.discardPartial) await _deleteIfExists(partFile);
+          throw _TransferException(lastError);
+        }
+        if (attempt >= maxDownloadAttempts) break;
+        await Future<void>.delayed(_retryDelay * attempt);
+      } catch (error) {
+        if (isCancelled(songId)) rethrow;
+        lastError = error.toString();
+        if (attempt >= maxDownloadAttempts) break;
+        await Future<void>.delayed(_retryDelay * attempt);
+      }
+    }
+
+    throw _TransferException(lastError);
+  }
+
+  /// One Range request and the bytes it returns. A 200 response means the
+  /// server ignored Range, so the partial file is restarted from byte zero.
+  static Future<_TransferOutcome> _transferOnce({
+    required http.Client client,
+    required String streamUrl,
+    required File partFile,
+    required String songId,
+    required void Function(double progress)? onProgress,
+    required _ChecksumHolder checksum,
+  }) async {
+    var existingBytes = 0;
+    try {
+      if (await partFile.exists()) existingBytes = await partFile.length();
+    } catch (_) {}
+
+    final request = http.Request('GET', Uri.parse(streamUrl));
+    request.headers.addAll(_downloadHeaders);
+    if (existingBytes > 0) {
+      request.headers['Range'] = 'bytes=$existingBytes-';
+    }
+
+    final response = await client
+        .send(request)
+        .timeout(const Duration(seconds: 45));
+    final status = response.statusCode;
+    checksum.value ??= DownloadChecksum.fromHeaders(response.headers);
+
+    if (status == 416) {
+      // The partial file no longer matches the remote track.
+      await _deleteIfExists(partFile);
+      throw const _RangeExpiredException(
+        'Partial download expired. Retrying from the start.',
+      );
+    }
+
+    if (status != 200 && status != 206) {
+      throw _DownloadHttpException(
+        'Download server responded with status $status',
+        retryable: _isRetryableStatus(status),
+        discardPartial: status >= 400 && status < 500,
+      );
+    }
+
+    final bool resuming = status == 206 && existingBytes > 0;
+    int? expectedTotal;
+    if (status == 206) {
+      final contentRange = response.headers['content-range'];
+      final rangeMatch = RegExp(r'/(\d+)\s*$').firstMatch(contentRange ?? '');
+      expectedTotal = rangeMatch == null
+          ? null
+          : int.tryParse(rangeMatch.group(1)!);
+
+      final startMatch = RegExp(r'bytes\s+(\d+)-')
+          .firstMatch(contentRange ?? '');
+      final start = startMatch == null
+          ? null
+          : int.tryParse(startMatch.group(1)!);
+      if (start != null && start != existingBytes) {
+        await _deleteIfExists(partFile);
+        throw const _DownloadHttpException(
+          'Server returned the wrong byte range. Restarting download.',
+          retryable: true,
+        );
+      }
+    } else {
+      final contentLength = response.contentLength ?? 0;
+      expectedTotal = contentLength > 0 ? contentLength : null;
+    }
+
+    if (!resuming && existingBytes > 0) {
+      // Range was ignored, so the response starts at byte zero.
+      await _deleteIfExists(partFile);
+    }
+
+    var receivedBytes = resuming ? existingBytes : 0;
+    final sink = partFile.openWrite(
+      mode: resuming ? FileMode.append : FileMode.write,
+    );
+
+    try {
+      await for (final chunk in response.stream) {
+        if (isCancelled(songId)) {
+          throw StateError('Download cancelled');
+        }
+        sink.add(chunk);
+        receivedBytes += chunk.length;
+        if (expectedTotal != null && expectedTotal > 0 && onProgress != null) {
+          final audioProgress = (receivedBytes / expectedTotal).clamp(0.0, 1.0);
+          onProgress(audioProgress * 0.90);
+        }
+      }
+      await sink.flush();
+    } finally {
+      await sink.close();
+    }
+
+    final actualBytes = await partFile.length();
+    if (actualBytes == 0) {
+      await _deleteIfExists(partFile);
+      throw const _DownloadHttpException(
+        'Downloaded audio stream was empty',
+        retryable: true,
+      );
+    }
+
+    if (expectedTotal != null && actualBytes != expectedTotal) {
+      if (actualBytes > expectedTotal) {
+        await _deleteIfExists(partFile);
+      }
+      throw _DownloadHttpException(
+        'Integrity check failed: downloaded $actualBytes of $expectedTotal bytes',
+        retryable: true,
+      );
+    }
+
+    return _TransferOutcome(bytes: actualBytes, checksum: checksum.value);
+  }
+
+  static bool _isRetryableStatus(int status) =>
+      status == 408 || status == 425 || status == 429 || status >= 500;
+
   static Future<void> _deleteIfExists(File file) async {
     try {
       if (await file.exists()) await file.delete();
@@ -634,3 +743,46 @@ class DownloadService {
   }
 }
 
+class _TransferOutcome {
+  const _TransferOutcome({required this.bytes, this.checksum});
+
+  /// Size of the finished file in bytes.
+  final int bytes;
+
+  /// The server checksum, when one was published.
+  final DownloadChecksum? checksum;
+}
+
+/// Keeps the checksum learned from the first response even when a later
+/// attempt fails or the stream is cut off.
+class _ChecksumHolder {
+  DownloadChecksum? value;
+}
+
+/// A download that cannot continue. [message] is safe to show to the user.
+class _TransferException implements Exception {
+  const _TransferException(this.message);
+
+  final String message;
+
+  @override
+  String toString() => message;
+}
+
+class _DownloadHttpException extends _TransferException {
+  const _DownloadHttpException(
+    super.message, {
+    required this.retryable,
+    this.discardPartial = false,
+  });
+
+  /// True for timeouts, rate limits and server errors that may clear up.
+  final bool retryable;
+
+  /// True when the temporary file is useless, for example after a 404.
+  final bool discardPartial;
+}
+
+class _RangeExpiredException extends _TransferException {
+  const _RangeExpiredException(super.message);
+}

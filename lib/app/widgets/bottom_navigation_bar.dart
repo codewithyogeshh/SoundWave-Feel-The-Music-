@@ -17,44 +17,47 @@ class FloatingBottomNavBar extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
 
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      child: GlassCard(
-        borderRadius: 32,
-        // Mirrors the mini player: light frost over a nearly clear fill, a
-        // white rim, a soft top-down sheen and a specular line on the top
-        // lip, with no dark body in any theme.
-        blur: 26,
-        glassBoost: 1.45,
-        specularEdge: true,
-        // Slightly brighter body than the page, so the pill does not turn
-        // black over a black list.
-        frostOpacity: 0.15,
-        // Empty shadow list from below stays empty: no black slab.
-        respectShadows: true,
-        color: Colors.white.withValues(alpha: 0.10),
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            Colors.white.withValues(alpha: 0.34),
-            Colors.white.withValues(alpha: 0.10),
-          ],
-        ),
-        borderColor: Colors.white.withValues(alpha: 0.60),
-        // No black slab behind the pill: the bar is only glass.
-        shadows: const [],
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceAround,
-          children: [
-            _buildNavItem(0, Icons.home_rounded, 'Home', reduceMotion),
-            _buildNavItem(1, Icons.explore_rounded, 'Explore', reduceMotion),
-            _buildNavItem(2, Icons.library_music_rounded, 'Library', reduceMotion),
-            _buildNavItem(3, Icons.search_rounded, 'Search', reduceMotion),
-            _buildNavItem(4, Icons.person_rounded, 'Profile', reduceMotion),
-          ],
-        ),
+    return GlassCard(
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+      borderRadius: 26,
+      // Mirrors the mini player: light frost over a nearly clear fill, a
+      // white rim, a soft top-down sheen and a specular line on the top
+      // lip, with no dark body in any theme.
+      blur: 26,
+      glassBoost: 1.45,
+      specularEdge: true,
+      // Slightly brighter body than the page, so the pill does not turn
+      // black over a black list.
+      frostOpacity: 0.15,
+      // Empty shadow list from below stays empty: no black slab.
+      respectShadows: true,
+      color: Colors.white.withValues(alpha: 0.10),
+      gradient: LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          Colors.white.withValues(alpha: 0.34),
+          Colors.white.withValues(alpha: 0.10),
+        ],
+      ),
+      borderColor: Colors.white.withValues(alpha: 0.60),
+      // No black slab behind the pill: the bar is only glass.
+      shadows: const [],
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          _buildNavItem(0, Icons.home_rounded, 'Home', reduceMotion),
+          _buildNavItem(1, Icons.explore_rounded, 'Explore', reduceMotion),
+          _buildNavItem(
+            2,
+            Icons.library_music_rounded,
+            'Library',
+            reduceMotion,
+          ),
+          _buildNavItem(3, Icons.search_rounded, 'Search', reduceMotion),
+          _buildNavItem(4, Icons.person_rounded, 'Profile', reduceMotion),
+        ],
       ),
     );
   }
@@ -73,7 +76,8 @@ class FloatingBottomNavBar extends ConsumerWidget {
     return Semantics(
       button: true,
       selected: isSelected,
-      label: label,
+      label: '$label tab',
+      hint: isSelected ? 'Currently selected' : 'Double tap to open',
       child: GestureDetector(
         onTap: () {
           if (!isSelected) {
@@ -91,18 +95,15 @@ class FloatingBottomNavBar extends ConsumerWidget {
                   : const Duration(milliseconds: 220),
               curve: Curves.easeOutCubic,
               padding: isSelected
-                  ? const EdgeInsets.symmetric(horizontal: 14, vertical: 9)
-                  : const EdgeInsets.all(9),
+                  ? const EdgeInsets.symmetric(horizontal: 12, vertical: 7)
+                  : const EdgeInsets.all(7),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(22),
                 gradient: isSelected
                     ? const LinearGradient(
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
-                        colors: [
-                          Color(0x8CFFFFFF),
-                          Color(0x3DFFFFFF),
-                        ],
+                        colors: [Color(0x8CFFFFFF), Color(0x3DFFFFFF)],
                       )
                     : null,
                 border: isSelected
@@ -125,7 +126,7 @@ class FloatingBottomNavBar extends ConsumerWidget {
                 children: [
                   Icon(
                     icon,
-                    size: 22,
+                    size: 20,
                     color: isSelected
                         ? selectedForeground
                         : Colors.white.withValues(alpha: 0.82),
@@ -135,7 +136,7 @@ class FloatingBottomNavBar extends ConsumerWidget {
                     Text(
                       label,
                       style: TextStyle(
-                        fontSize: 12,
+                        fontSize: 11,
                         fontWeight: FontWeight.w700,
                         color: selectedForeground,
                         letterSpacing: -0.2,

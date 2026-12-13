@@ -16,6 +16,7 @@ import 'package:soundwave/features/home/presentation/home_screen.dart';
 import 'package:soundwave/features/library/presentation/library_screen.dart';
 import 'package:soundwave/features/permissions/services/permission_service.dart';
 import 'package:soundwave/features/player/presentation/mini_player.dart';
+import 'package:soundwave/features/player/services/audio_handler.dart';
 import 'package:soundwave/features/profile/presentation/profile_screen.dart';
 import 'package:soundwave/features/search/presentation/search_screen.dart';
 import 'package:soundwave/shared/providers/library_provider.dart';
@@ -32,6 +33,7 @@ class MainShell extends ConsumerStatefulWidget {
 class _MainShellState extends ConsumerState<MainShell>
     with SingleTickerProviderStateMixin {
   int _currentIndex = 0;
+  SoundWaveAudioHandler? _audioHandler;
 
   /// Plays a short fade-through over the tab stack on every tab change. The
   /// stack itself stays mounted, so scroll positions and player state survive.
@@ -47,6 +49,27 @@ class _MainShellState extends ConsumerState<MainShell>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _checkAndShowFirstTimePermissionDialog();
     });
+    _audioHandler = ref.read(audioHandlerProvider);
+    _audioHandler?.autoPauseReason.addListener(_onAutoPause);
+  }
+
+  void _onAutoPause() {
+    if (!mounted) return;
+    final reason = _audioHandler?.autoPauseReason.value;
+    if (reason == null) return;
+    final message = reason == 'headphones'
+        ? 'Paused: headphones disconnected'
+        : 'Paused: audio interrupted';
+    ScaffoldMessenger.of(context).showSnackBar(
+      PremiumSnackBar(
+        backgroundColor: AppColors.secondaryBackground,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        content: Text(message),
+        duration: const Duration(seconds: 2),
+      ),
+    );
+    _audioHandler?.autoPauseReason.value = null;
   }
 
   Future<void> _checkAndShowFirstTimePermissionDialog() async {
@@ -126,7 +149,10 @@ class _MainShellState extends ConsumerState<MainShell>
 
                 // Highlights Container
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.05),
                     borderRadius: BorderRadius.circular(16),
@@ -160,7 +186,8 @@ class _MainShellState extends ConsumerState<MainShell>
                     final storage = ref.read(storageServiceProvider);
                     await storage.setPromptedAudioPermission(true);
 
-                    final granted = await PermissionService.requestAudioPermission();
+                    final granted =
+                        await PermissionService.requestAudioPermission();
                     if (granted) {
                       await ref.read(libraryProvider.notifier).scanLocalMusic();
                       if (mounted) {
@@ -173,7 +200,11 @@ class _MainShellState extends ConsumerState<MainShell>
                             ),
                             content: Row(
                               children: const [
-                                Icon(Icons.check_circle_rounded, color: AppColors.neonBlue, size: 20),
+                                Icon(
+                                  Icons.check_circle_rounded,
+                                  color: AppColors.neonBlue,
+                                  size: 20,
+                                ),
                                 SizedBox(width: 10),
                                 Text('Local songs synced to your library!'),
                               ],
@@ -241,6 +272,7 @@ class _MainShellState extends ConsumerState<MainShell>
 
   @override
   void dispose() {
+    _audioHandler?.autoPauseReason.removeListener(_onAutoPause);
     _tabTransition.dispose();
     super.dispose();
   }
@@ -255,7 +287,10 @@ class _MainShellState extends ConsumerState<MainShell>
     }
   }
 
-  Future<bool> _showExitConfirmationDialog(BuildContext context, AppThemeType theme) async {
+  Future<bool> _showExitConfirmationDialog(
+    BuildContext context,
+    AppThemeType theme,
+  ) async {
     final result = await showDialog<bool>(
       context: context,
       barrierDismissible: true,
@@ -315,7 +350,10 @@ class _MainShellState extends ConsumerState<MainShell>
           setState(() => _currentIndex = 0);
           return;
         }
-        final shouldExit = await _showExitConfirmationDialog(context, activeTheme);
+        final shouldExit = await _showExitConfirmationDialog(
+          context,
+          activeTheme,
+        );
         if (shouldExit && context.mounted) {
           SystemNavigator.pop();
         }
@@ -329,19 +367,17 @@ class _MainShellState extends ConsumerState<MainShell>
               curve: const Interval(0.0, 0.9, curve: Curves.easeOut),
             ),
             child: SlideTransition(
-              position: Tween<Offset>(
-                begin: const Offset(0, 0.014),
-                end: Offset.zero,
-              ).animate(
-                CurvedAnimation(
-                  parent: _tabTransition,
-                  curve: Curves.easeOutCubic,
-                ),
-              ),
-              child: IndexedStack(
-                index: _currentIndex,
-                children: screens,
-              ),
+              position:
+                  Tween<Offset>(
+                    begin: const Offset(0, 0.014),
+                    end: Offset.zero,
+                  ).animate(
+                    CurvedAnimation(
+                      parent: _tabTransition,
+                      curve: Curves.easeOutCubic,
+                    ),
+                  ),
+              child: IndexedStack(index: _currentIndex, children: screens),
             ),
           ),
         ),

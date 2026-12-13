@@ -6,12 +6,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:soundwave/app/router.dart';
 import 'package:soundwave/app/theme/app_theme.dart';
 import 'package:soundwave/core/dev/glass_debug.dart';
+import 'package:soundwave/features/maintenance/presentation/maintenance_screen.dart';
 import 'package:soundwave/features/splash/presentation/splash_screen.dart';
 import 'package:soundwave/features/update/presentation/update_available_dialog.dart';
 import 'package:soundwave/features/update/services/update_service.dart';
 import 'package:soundwave/features/widget/services/home_widget_service.dart';
 import 'package:soundwave/shared/providers/download_provider.dart';
 import 'package:soundwave/shared/providers/library_provider.dart';
+import 'package:soundwave/shared/providers/maintenance_provider.dart';
 import 'package:soundwave/shared/providers/player_provider.dart';
 import 'package:soundwave/shared/providers/theme_provider.dart';
 
@@ -22,7 +24,8 @@ class SoundWaveApp extends ConsumerStatefulWidget {
   ConsumerState<SoundWaveApp> createState() => _SoundWaveAppState();
 }
 
-class _SoundWaveAppState extends ConsumerState<SoundWaveApp> {
+class _SoundWaveAppState extends ConsumerState<SoundWaveApp>
+    with WidgetsBindingObserver {
   Timer? _updateTimer;
   Timer? _widgetProgressTimer;
   Timer? _downloadResumeTimer;
@@ -42,6 +45,10 @@ class _SoundWaveAppState extends ConsumerState<SoundWaveApp> {
   void initState() {
     super.initState();
     _showSplash = !_isWidgetTest;
+    WidgetsBinding.instance.addObserver(this);
+    // Keep the app in step with the remote maintenance switch. The first check
+    // runs during the splash, so the app never waits on the network.
+    Future.microtask(() => ref.read(maintenanceProvider.notifier).refresh());
     // Home screen widget: receive play/pause, next and previous taps.
     HomeWidgetService.listen(_handleWidgetAction);
     // Paint the widget with whatever is already loaded (e.g. the resumed song).
@@ -201,7 +208,15 @@ class _SoundWaveAppState extends ConsumerState<SoundWaveApp> {
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && mounted) {
+      ref.read(maintenanceProvider.notifier).refresh();
+    }
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _updateTimer?.cancel();
     _widgetProgressTimer?.cancel();
     _downloadResumeTimer?.cancel();
@@ -212,6 +227,8 @@ class _SoundWaveAppState extends ConsumerState<SoundWaveApp> {
   /// is never hunted for manually. Stays silent when offline.
   Future<void> _checkForUpdate() async {
     if (!mounted) return;
+    // A maintenance window hides the app, so an update prompt would be noise.
+    if (ref.read(maintenanceProvider).active) return;
 
     final update = await UpdateService.check();
     if (update == null || !mounted) return;
@@ -225,6 +242,7 @@ class _SoundWaveAppState extends ConsumerState<SoundWaveApp> {
   @override
   Widget build(BuildContext context) {
     final activeTheme = ref.watch(themeProvider);
+    final maintenance = ref.watch(maintenanceProvider);
 
     // Keep the home screen widget in step with the player.
     ref.listen<PlayerState>(playerProvider, (previous, next) {
@@ -262,6 +280,10 @@ class _SoundWaveAppState extends ConsumerState<SoundWaveApp> {
         return Stack(
           children: [
             child ?? const SizedBox.shrink(),
+            // Sits under the splash, so the launch animation still plays and
+            // then reveals the maintenance notice instead of the app.
+            if (maintenance.blocksApp)
+              Positioned.fill(child: MaintenanceScreen(state: maintenance)),
             Positioned.fill(
               child: AnimatedSwitcher(
                 duration: const Duration(milliseconds: 620),
@@ -273,10 +295,7 @@ class _SoundWaveAppState extends ConsumerState<SoundWaveApp> {
                 layoutBuilder: (currentChild, previousChildren) => Stack(
                   fit: StackFit.expand,
                   alignment: Alignment.center,
-                  children: [
-                    ...previousChildren,
-                    ?currentChild,
-                  ],
+                  children: [...previousChildren, ?currentChild],
                 ),
                 child: _showSplash
                     ? SplashScreen(
@@ -287,9 +306,7 @@ class _SoundWaveAppState extends ConsumerState<SoundWaveApp> {
                           if (mounted) setState(() => _showSplash = false);
                         },
                       )
-                    : const SizedBox.shrink(
-                        key: ValueKey('soundwave-ready'),
-                      ),
+                    : const SizedBox.shrink(key: ValueKey('soundwave-ready')),
               ),
             ),
             // Sits above the router so glass can be flipped from any screen,

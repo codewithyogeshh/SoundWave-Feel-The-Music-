@@ -123,18 +123,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         ? trendingAsync
         : ref.watch(onlineGenreSongsProvider(_selectedGenre));
 
-    final activeFeedAsync = _selectedGenre == 'All' ? trendingAsync : genreSongsAsync;
+    final activeFeedAsync = _selectedGenre == 'All'
+        ? trendingAsync
+        : genreSongsAsync;
     final offlineMode = ref.watch(offlineModeProvider);
     final activeSongs = activeFeedAsync.asData?.value ?? const <SongModel>[];
     final showTrendingSection =
         !offlineMode && (activeFeedAsync.isLoading || activeSongs.isNotEmpty);
-    final offlineFallbackHero = downloadedSongs.firstOrNull ?? localSongs.firstOrNull;
+    final offlineFallbackHero =
+        downloadedSongs.firstOrNull ?? localSongs.firstOrNull;
 
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: PremiumRefreshIndicator(
         onRefresh: _refreshFeeds,
         child: CustomScrollView(
+          // Keep a few off-screen tiles built so fast scrolls do not flash
+          // empty space while the next batch loads.
+          scrollCacheExtent: const ScrollCacheExtent.pixels(320),
           physics: const AlwaysScrollableScrollPhysics(
             parent: BouncingScrollPhysics(),
           ),
@@ -142,7 +148,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             // 1. Top Brand Header with live, functional shortcuts
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.only(left: 20, right: 20, top: 14, bottom: 8),
+                padding: const EdgeInsets.only(
+                  left: 20,
+                  right: 20,
+                  top: 14,
+                  bottom: 8,
+                ),
                 child: Reveal(
                   index: 0,
                   child: _buildTopHeader(
@@ -199,8 +210,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   );
                 }
                 if (offlineFallbackHero != null) {
-                  final offlineQueue =
-                      downloadedSongs.isNotEmpty ? downloadedSongs : localSongs;
+                  final offlineQueue = downloadedSongs.isNotEmpty
+                      ? downloadedSongs
+                      : localSongs;
                   return SliverToBoxAdapter(
                     child: _buildHeroBanner(
                       context,
@@ -218,14 +230,21 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                   ? const SliverToBoxAdapter(child: SizedBox.shrink())
                   : const SliverToBoxAdapter(
                       child: Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-                        child: ShimmerPlaceholder(height: 198, borderRadius: 26),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 20,
+                          vertical: 10,
+                        ),
+                        child: ShimmerPlaceholder(
+                          height: 198,
+                          borderRadius: 26,
+                        ),
                       ),
                     ),
               error: (_, _) {
                 if (offlineFallbackHero != null) {
-                  final offlineQueue =
-                      downloadedSongs.isNotEmpty ? downloadedSongs : localSongs;
+                  final offlineQueue = downloadedSongs.isNotEmpty
+                      ? downloadedSongs
+                      : localSongs;
                   return SliverToBoxAdapter(
                     child: _buildHeroBanner(
                       context,
@@ -242,9 +261,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             ),
 
             // 3. Curated Mood & Genre Filter Pills
-            SliverToBoxAdapter(
-              child: _buildGenrePills(activeTheme),
-            ),
+            SliverToBoxAdapter(child: _buildGenrePills(activeTheme)),
 
             const SliverToBoxAdapter(child: SizedBox(height: 12)),
 
@@ -288,17 +305,24 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         ],
                       ),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 9,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
                             colors: [
                               activeTheme.primaryAccent.withValues(alpha: 0.26),
-                              activeTheme.secondaryAccent.withValues(alpha: 0.18),
+                              activeTheme.secondaryAccent.withValues(
+                                alpha: 0.18,
+                              ),
                             ],
                           ),
                           borderRadius: BorderRadius.circular(9),
                           border: Border.all(
-                            color: activeTheme.primaryAccent.withValues(alpha: 0.45),
+                            color: activeTheme.primaryAccent.withValues(
+                              alpha: 0.45,
+                            ),
                             width: 0.8,
                           ),
                         ),
@@ -367,7 +391,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     ),
                   ),
                 ),
-                error: (_, _) => const SliverToBoxAdapter(child: SizedBox.shrink()),
+                error: (_, _) =>
+                    const SliverToBoxAdapter(child: SizedBox.shrink()),
               ),
               const SliverToBoxAdapter(child: SizedBox(height: 18)),
             ],
@@ -412,9 +437,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             // 6. Selected Genre / All Online Songs Feed
             SliverToBoxAdapter(
               child: SectionHeader(
-                title: _selectedGenre == 'All' ? 'Hot Online Tracks' : '$_selectedGenre Hits',
+                title: _selectedGenre == 'All'
+                    ? 'Hot Online Tracks'
+                    : '$_selectedGenre Hits',
                 actionText: 'Search more',
-                onActionTap: widget.onNavigateToSearch ?? widget.onNavigateToExplore,
+                onActionTap:
+                    widget.onNavigateToSearch ?? widget.onNavigateToExplore,
               ),
             ),
 
@@ -427,21 +455,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 }
 
                 return SliverList(
-                  delegate: SliverChildBuilderDelegate(
-                    (context, index) {
-                      final song = songs[index];
-                      return OnlineSongTile(
-                        song: song,
-                        playlist: songs,
-                      );
-                    },
-                    childCount: songs.length,
-                  ),
+                  delegate: SliverChildBuilderDelegate((context, index) {
+                    final song = songs[index];
+                    return OnlineSongTile(song: song, playlist: songs);
+                  }, childCount: songs.length),
                 );
               },
               loading: () => SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 6,
+                  ),
                   child: Column(
                     children: List.generate(
                       4,
@@ -464,13 +489,23 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             if (localSongs.isNotEmpty)
               SliverToBoxAdapter(
                 child: Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                  margin: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 8,
+                  ),
                   child: GlassCard(
                     borderRadius: 18,
                     blur: 0,
-                    color: activeTheme.secondaryBackground.withValues(alpha: 0.65),
-                    borderColor: activeTheme.primaryAccent.withValues(alpha: 0.25),
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                    color: activeTheme.secondaryBackground.withValues(
+                      alpha: 0.65,
+                    ),
+                    borderColor: activeTheme.primaryAccent.withValues(
+                      alpha: 0.25,
+                    ),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 14,
+                    ),
                     onTap: widget.onNavigateToLibrary,
                     child: Row(
                       children: [
@@ -478,7 +513,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                           width: 44,
                           height: 44,
                           decoration: BoxDecoration(
-                            color: activeTheme.primaryAccent.withValues(alpha: 0.16),
+                            color: activeTheme.primaryAccent.withValues(
+                              alpha: 0.16,
+                            ),
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Icon(
@@ -494,12 +531,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                             children: [
                               Text(
                                 'Device Storage Audio',
-                                style: AppTextStyles.songTitle.copyWith(fontSize: 14),
+                                style: AppTextStyles.songTitle.copyWith(
+                                  fontSize: 14,
+                                ),
                               ),
                               const SizedBox(height: 2),
                               Text(
                                 '${localSongs.length} local audio files on your phone',
-                                style: AppTextStyles.artistName.copyWith(fontSize: 11),
+                                style: AppTextStyles.artistName.copyWith(
+                                  fontSize: 11,
+                                ),
                               ),
                             ],
                           ),
@@ -524,14 +565,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
               ),
 
-            const SliverToBoxAdapter(
-              child: SizedBox(height: 175),
-            ),
+            const SliverToBoxAdapter(child: SizedBox(height: 175)),
           ],
         ),
       ),
     );
   }
-
 }
-
