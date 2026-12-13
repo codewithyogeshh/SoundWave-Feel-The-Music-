@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:audio_service/audio_service.dart';
 import 'package:audio_session/audio_session.dart';
@@ -83,9 +84,21 @@ class SoundWaveAudioHandler extends BaseAudioHandler with SeekHandler {
   // Platform equalizer effects are attached through the AudioPipeline at construction
   // (this just_audio version has no setAndroidAudioEffects). They default to disabled
   // and are enabled/configured by _restoreEqualizer().
-  late final AndroidEqualizer _androidEqualizer;
-  late final AndroidLoudnessEnhancer _loudnessEnhancer;
-  late final AudioPlayer _player;
+  /// Two players share the work: one plays, the other holds the next track.
+  /// The next song is loaded ahead of time, so a track change has no silence,
+  /// and at the end of a song the two volumes cross over for a smooth blend.
+  late final _PlayerSlot _slotA;
+  late final _PlayerSlot _slotB;
+  bool _slotAIsActive = true;
+
+  /// Notifies the UI when the audible player changes after a crossfade, so it
+  /// can move its position/duration listeners to the new player.
+  late final ValueNotifier<AudioPlayer> activePlayerNotifier;
+
+  _PlayerSlot get _activeSlot => _slotAIsActive ? _slotA : _slotB;
+  _PlayerSlot get _idleSlot => _slotAIsActive ? _slotB : _slotA;
+  AudioPlayer get _player => _activeSlot.player;
+
   List<SongModel> _currentQueue = [];
   int _currentIndex = 0;
   bool _isShuffle = false;
@@ -157,6 +170,27 @@ class SoundWaveAudioHandler extends BaseAudioHandler with SeekHandler {
 
   Timer? _fadeTimer;
 
+  // Crossfade: the next track is loaded into the idle player a few seconds
+  // before the current one ends, then both volumes ramp past each other.
+  // Crossfade is on by default at 4 s; zero turns it off and only the instant
+  // handover stays. Repeat-one and tracks under 30 s never crossfade.
+  bool _crossfadeEnabled = true;
+  Duration _crossfadeDuration = const Duration(seconds: 4);
+  static const Duration _crossfadeMinimumTrack = Duration(seconds: 30);
+
+  SongModel? _preparedSong;
+  int _preparedIndex = -1;
+  bool _preparedReady = false;
+  bool _preparing = false;
+  int _prepareGeneration = 0;
+  bool _crossfading = false;
+  Timer? _crossfadeTimer;
+
+  /// True when a second player can be used for the handover. The web player
+  /// keeps one cached audio element, so wall-to-wall playback is not offered
+  /// there; every other platform uses the two-player path.
+  bool get _twoPlayerSupported => !kIsWeb;
+
   /// The volume the listener actually asked for. Fades move away from it and
   /// always come back to it, so a fade never changes the saved level.
   double _targetVolume = 1.0;
@@ -204,18 +238,23 @@ class SoundWaveAudioHandler extends BaseAudioHandler with SeekHandler {
       previous._disposePreviousInstance();
     }
     _activeInstance = this;
-    _androidEqualizer = AndroidEqualizer();
-    _loudnessEnhancer = AndroidLoudnessEnhancer();
-    _player = AudioPlayer(
-      handleInterruptions: false,
-      audioPipeline: _androidEffectsSupported
-          ? AudioPipeline(
-              androidAudioEffects: [_androidEqualizer, _loudnessEnhancer],
-            )
-          : null,
-    );
+    _slotA = _createSlot();
+    _slotB = _createSlot();
+    activePlayerNotifier = ValueNotifier<AudioPlayer>(_slotA.player);
     _audioSessionReady = _initAudioSession();
     _listenToPlayerStreams();
+  }
+
+  _PlayerSlot _createSlot() {
+    final equalizer = AndroidEqualizer();
+    final loudness = AndroidLoudnessEnhancer();
+    final player = AudioPlayer(
+      handleInterruptions: false,
+      audioPipeline: _androidEffectsSupported
+          ? AudioPipeline(androidAudioEffects: [equalizer, loudness])
+          : null,
+    );
+    return _PlayerSlot(player: player, equalizer: equalizer, loudness: loudness);
   }
 
   /// Battery saver bypasses the equalizer/loudness DSP to reduce CPU use.
@@ -261,12 +300,15 @@ class SoundWaveAudioHandler extends BaseAudioHandler with SeekHandler {
     _isTransitioningTrack = false;
     _wasPlayingBeforeInterruption = false;
     _cancelVolumeFade();
+    _cancelCrossfade();
     _noisySub?.cancel();
     _interruptionSub?.cancel();
     _playbackEventSub?.cancel();
     _processingStateSub?.cancel();
     _recoveryPositionSub?.cancel();
-    unawaited(_player.dispose().catchError((_) {}));
+    unawaited(_slotA.player.dispose().catchError((_) {}));
+    unawaited(_slotB.player.dispose().catchError((_) {}));
+    activePlayerNotifier.dispose();
   }
 
   Future<void> _initAudioSession() async {
@@ -328,6 +370,12 @@ class SoundWaveAudioHandler extends BaseAudioHandler with SeekHandler {
   }
 
   void _listenToPlayerStreams() {
+    // Rebinding after a crossfade must not leave the old player's streams on.
+    _playbackEventSub?.cancel();
+    _processingStateSub?.cancel();
+    _recoveryPositionSub?.cancel();
+    activePlayerNotifier.value = _player;
+
     // Player state -> PlaybackState stream for system notification
     _playbackEventSub = _player.playbackEventStream.listen(
       (PlaybackEvent event) {
@@ -377,9 +425,14 @@ class SoundWaveAudioHandler extends BaseAudioHandler with SeekHandler {
           _restoreEqualizer();
         }
         if (state == ProcessingState.completed) {
+          if (_crossfading) return;
           if (_repeatMode == AudioServiceRepeatMode.one) {
             seek(Duration.zero);
             play();
+          } else if (_preparedReady && _preparedIndex == _nextQueueIndex) {
+            // The next song is already loaded and buffered, so start it now
+            // instead of loading it after this one has finished.
+            unawaited(_handOverPrepared());
           } else if (hasNext ||
               _isShuffle ||
               _repeatMode == AudioServiceRepeatMode.all) {
@@ -398,9 +451,11 @@ class SoundWaveAudioHandler extends BaseAudioHandler with SeekHandler {
     // Remember how far the current track got, so a stream that dies mid-song
     // restarts from the same second instead of from the beginning.
     _recoveryPositionSub = _player.positionStream.listen((position) {
-      if (!_disposed && position > Duration.zero) {
+      if (_disposed) return;
+      if (position > Duration.zero) {
         _lastKnownPosition = position;
       }
+      _maybePrepareNext(position);
     });
   }
 
@@ -504,6 +559,307 @@ class SoundWaveAudioHandler extends BaseAudioHandler with SeekHandler {
       if (gen == _loadGeneration) _isTransitioningTrack = false;
       _isRefreshingStream = false;
     }
+  }
+
+  /// Turns the crossfade on or off and sets its length. A crossfade of zero
+  /// keeps the instant handover but adds no volume ramp.
+  void setCrossfade({bool? enabled, Duration? duration}) {
+    if (enabled != null) _crossfadeEnabled = enabled;
+    if (duration != null) {
+      final ms = duration.inMilliseconds.clamp(0, 12000);
+      _crossfadeDuration = Duration(milliseconds: ms);
+    }
+  }
+
+  bool get crossfadeEnabled => _crossfadeEnabled;
+  Duration get crossfadeDuration => _crossfadeDuration;
+
+  /// The queue index a skip would move to, without changing anything. Used to
+  /// load the next song into the idle player and to match a prepared song
+  /// against the song that should really play next.
+  int? get _nextQueueIndex {
+    if (_currentQueue.isEmpty) return null;
+    if (_repeatMode == AudioServiceRepeatMode.one) return null;
+    if (_isShuffle) {
+      if (_shuffledIndices.length < 2) return null;
+      var pointer = _shufflePointer + 1;
+      if (pointer >= _shuffledIndices.length) {
+        if (_repeatMode != AudioServiceRepeatMode.all) return null;
+        pointer = 0;
+      }
+      final index = _shuffledIndices[pointer];
+      return (index >= 0 && index < _currentQueue.length) ? index : null;
+    }
+    if (_currentIndex + 1 < _currentQueue.length) return _currentIndex + 1;
+    if (_repeatMode == AudioServiceRepeatMode.all) return 0;
+    return null;
+  }
+
+  /// How long the blend lasts for a track of [trackLength]: never longer than
+  /// a third of the song, and off below 300 ms.
+  Duration _crossfadeLengthFor(Duration trackLength) {
+    if (!_crossfadeEnabled) return Duration.zero;
+    var ms = _crossfadeDuration.inMilliseconds;
+    final cap = trackLength.inMilliseconds ~/ 3;
+    if (ms > cap) ms = cap;
+    if (ms < 300) return Duration.zero;
+    return Duration(milliseconds: ms);
+  }
+
+  /// Runs on every position tick: loads the next song early and starts the
+  /// blend when the current song is close to its end.
+  void _maybePrepareNext(Duration position) {
+    if (_disposed ||
+        _crossfading ||
+        _isTransitioningTrack ||
+        _isRefreshingStream) {
+      return;
+    }
+    if (!_twoPlayerSupported) return;
+    if (_repeatMode == AudioServiceRepeatMode.one) return;
+
+    final song = currentSong;
+    final nextIndex = _nextQueueIndex;
+    if (song == null || nextIndex == null) return;
+
+    final trackLength = _player.duration ?? song.duration;
+    if (trackLength <= Duration.zero) return;
+
+    final remaining = trackLength - position;
+    if (remaining <= Duration.zero) return;
+
+    final fadeLength = trackLength < _crossfadeMinimumTrack
+        ? Duration.zero
+        : _crossfadeLengthFor(trackLength);
+
+    if (_preparedReady && _preparedIndex == nextIndex) {
+      if (fadeLength > Duration.zero && remaining <= fadeLength) {
+        unawaited(_crossfadeToPrepared(fadeLength));
+      }
+      return;
+    }
+
+    if (_preparing || _preparedReady) return;
+
+    // Start the load a few seconds before the blend so a network song is ready
+    // in time; a local file loads in milliseconds.
+    final lead = fadeLength + const Duration(seconds: 5);
+    if (remaining <= lead) {
+      unawaited(_prepareNext(nextIndex));
+    }
+  }
+
+  /// Loads the queue entry at [index] into the idle player, at volume zero.
+  Future<void> _prepareNext(int index) async {
+    if (_disposed || _crossfading || _preparing) return;
+    if (index < 0 || index >= _currentQueue.length) return;
+
+    _preparing = true;
+    final int gen = ++_prepareGeneration;
+    final slot = _idleSlot;
+    try {
+      SongModel track = _currentQueue[index];
+      if (track.sourceType == AudioSourceType.network &&
+          track.id.startsWith('online_') &&
+          (track.audioPath.isEmpty ||
+              track.audioPath.contains('jiotunepreview.jio.com'))) {
+        final resolved = await OnlineMusicService.resolveFullTrack(track);
+        if (gen != _prepareGeneration || _disposed) return;
+        if (resolved != null) {
+          track = resolved;
+          if (index < _currentQueue.length) _currentQueue[index] = track;
+        }
+      }
+
+      final item = _toMediaItem(track);
+      final source = _buildAudioSource(track, item);
+      if (source == null) return;
+
+      await slot.player.setVolume(0.0);
+      await slot.player.setAudioSource(source);
+      if (gen != _prepareGeneration || _disposed) return;
+
+      _preparedSong = track;
+      _preparedIndex = index;
+      _preparedReady = true;
+    } catch (e) {
+      if (gen == _prepareGeneration) {
+        debugPrint('Next track preload failed: $e');
+        _preparedReady = false;
+      }
+    } finally {
+      if (gen == _prepareGeneration) _preparing = false;
+    }
+  }
+
+  /// Starts the prepared song instantly once the current one has finished.
+  Future<void> _handOverPrepared() async {
+    if (_disposed || _crossfading || !_preparedReady) return;
+    final song = _preparedSong;
+    final index = _preparedIndex;
+    if (song == null || index < 0 || index >= _currentQueue.length) return;
+
+    _crossfading = true;
+    _isTransitioningTrack = true;
+    final outgoing = _activeSlot;
+    final incoming = _idleSlot;
+    final volume = _targetVolume.clamp(0.0, 1.0);
+
+    _commitTrackSwitch(song, index);
+    try {
+      await incoming.player.setVolume(volume);
+      await incoming.player.seek(Duration.zero);
+      await incoming.player.play();
+      await outgoing.player.pause();
+      await outgoing.player.seek(Duration.zero);
+    } catch (e) {
+      debugPrint('Gapless handover failed: $e');
+    }
+
+    _slotAIsActive = !_slotAIsActive;
+    await _finishTrackSwitch(volume);
+    _crossfading = false;
+    _isTransitioningTrack = false;
+  }
+
+  /// Blends the outgoing song into the prepared one with equal-power curves,
+  /// so the total loudness stays steady across the join.
+  Future<void> _crossfadeToPrepared(Duration length) async {
+    if (_disposed || _crossfading || !_preparedReady) return;
+    final song = _preparedSong;
+    final index = _preparedIndex;
+    if (song == null || index < 0 || index >= _currentQueue.length) return;
+
+    _crossfading = true;
+    _isTransitioningTrack = true;
+    final outgoing = _activeSlot;
+    final incoming = _idleSlot;
+    final volume = _targetVolume.clamp(0.0, 1.0);
+
+    // The lock screen and notification move to the new song as the blend starts.
+    _commitTrackSwitch(song, index);
+
+    final steps = (length.inMilliseconds / _fadeTick.inMilliseconds)
+        .ceil()
+        .clamp(1, 1000);
+    final done = Completer<void>();
+
+    try {
+      await incoming.player.setVolume(0.0);
+      await incoming.player.seek(Duration.zero);
+      await incoming.player.play();
+    } catch (e) {
+      debugPrint('Crossfade start failed: $e');
+    }
+
+    var step = 0;
+    _crossfadeTimer = Timer.periodic(_fadeTick, (timer) {
+      step++;
+      final t = (step / steps).clamp(0.0, 1.0);
+      final outGain = math.cos(t * math.pi / 2) * volume;
+      final inGain = math.sin(t * math.pi / 2) * volume;
+      unawaited(outgoing.player.setVolume(outGain));
+      unawaited(incoming.player.setVolume(inGain));
+      if (t >= 1.0 || _disposed) {
+        timer.cancel();
+        if (!done.isCompleted) done.complete();
+      }
+    });
+
+    await done.future;
+    _crossfadeTimer = null;
+
+    try {
+      await outgoing.player.pause();
+      await outgoing.player.seek(Duration.zero);
+    } catch (e) {
+      debugPrint('Crossfade finish failed: $e');
+    }
+    unawaited(outgoing.player.setVolume(volume));
+
+    _slotAIsActive = !_slotAIsActive;
+    await _finishTrackSwitch(volume);
+    _crossfading = false;
+    _isTransitioningTrack = false;
+  }
+
+  /// Points the engine, the notification and the queue state at the song that
+  /// is taking over.
+  void _commitTrackSwitch(SongModel song, int index) {
+    _currentIndex = index;
+    if (_isShuffle) {
+      final pointer = _shuffledIndices.indexOf(index);
+      if (pointer >= 0) _shufflePointer = pointer;
+    }
+    mediaItem.add(_toMediaItem(song));
+    playbackState.add(playbackState.value.copyWith(queueIndex: index));
+  }
+
+  /// Moves the listeners to the new active player and restores its volume.
+  Future<void> _finishTrackSwitch(double volume) async {
+    _listenToPlayerStreams();
+    try {
+      await _player.setVolume(volume);
+    } catch (_) {}
+    _lastKnownPosition = Duration.zero;
+    playbackState.add(
+      playbackState.value.copyWith(
+        updatePosition: Duration.zero,
+        bufferedPosition: Duration.zero,
+        queueIndex: _currentIndex,
+        processingState: AudioProcessingState.ready,
+        playing: true,
+      ),
+    );
+    _clearPrepared();
+  }
+
+  void _cancelCrossfade() {
+    _crossfadeTimer?.cancel();
+    _crossfadeTimer = null;
+    _crossfading = false;
+  }
+
+  void _clearPrepared() {
+    _preparedSong = null;
+    _preparedIndex = -1;
+    _preparedReady = false;
+    _preparing = false;
+    ++_prepareGeneration;
+  }
+
+  /// Drops the prepared song and silences the idle player. Called whenever the
+  /// user changes the queue or skips, so no half-started song can leak out.
+  void _resetIdleSlot() {
+    _cancelCrossfade();
+    _clearPrepared();
+    final idle = _idleSlot.player;
+    unawaited(idle.pause().catchError((_) {}));
+    unawaited(idle.setVolume(_targetVolume.clamp(0.0, 1.0)).catchError((_) {}));
+  }
+
+  AudioSource? _buildAudioSource(SongModel track, MediaItem item) {
+    if (track.sourceType == AudioSourceType.asset) {
+      return AudioSource.asset(track.audioPath);
+    }
+    if (track.sourceType == AudioSourceType.file) {
+      if (track.audioPath.startsWith('content://')) {
+        // Songs saved to the phone's Music/SoundWave folder are owned by
+        // Android's media database, so they are played through their URI.
+        return AudioSource.uri(Uri.parse(track.audioPath), tag: item);
+      }
+      if (!kIsWeb && !File(track.audioPath).existsSync()) {
+        debugPrint('Offline audio file missing: ${track.audioPath}');
+        return null;
+      }
+      return AudioSource.file(track.audioPath);
+    }
+    if (track.audioPath.isEmpty) return null;
+    return AudioSource.uri(
+      Uri.parse(track.audioPath),
+      headers: _httpHeaders,
+      tag: item,
+    );
   }
 
   bool get hasNext => _currentIndex < _currentQueue.length - 1;
@@ -656,6 +1012,9 @@ class SoundWaveAudioHandler extends BaseAudioHandler with SeekHandler {
   }) async {
     if (generation != _loadGeneration || _disposed) return;
 
+    // A new track in the active player makes any prepared song stale.
+    _resetIdleSlot();
+
     SongModel track = song;
     final provisionalMediaItem = _toMediaItem(track);
     mediaItem.add(provisionalMediaItem);
@@ -695,43 +1054,19 @@ class SoundWaveAudioHandler extends BaseAudioHandler with SeekHandler {
       final finalMediaItem = _toMediaItem(track);
       mediaItem.add(finalMediaItem);
 
-      final AudioSource source;
-      if (track.sourceType == AudioSourceType.asset) {
-        source = AudioSource.asset(track.audioPath);
-      } else if (track.sourceType == AudioSourceType.file) {
-        if (track.audioPath.startsWith('content://')) {
-          // Songs saved to the phone's Music/SoundWave folder are owned by
-          // Android's media database, so they are played through their URI.
-          source = AudioSource.uri(
-            Uri.parse(track.audioPath),
-            tag: finalMediaItem,
+      final source = _buildAudioSource(track, finalMediaItem);
+      if (source == null) {
+        // A saved queue can lose its stream URL entirely; resolve it again
+        // instead of leaving the song silent.
+        if (autoPlay && _canRefreshStream(track)) {
+          unawaited(
+            _recoverExpiredStream(
+              'missing stream URL',
+              position: startAt ?? Duration.zero,
+            ),
           );
-        } else {
-          if (!kIsWeb && !File(track.audioPath).existsSync()) {
-            debugPrint('Offline audio file missing: ${track.audioPath}');
-            return;
-          }
-          source = AudioSource.file(track.audioPath);
         }
-      } else {
-        if (track.audioPath.isEmpty) {
-          // A saved queue can lose its stream URL entirely; resolve it again
-          // instead of leaving the song silent.
-          if (autoPlay && _canRefreshStream(track)) {
-            unawaited(
-              _recoverExpiredStream(
-                'missing stream URL',
-                position: startAt ?? Duration.zero,
-              ),
-            );
-          }
-          return;
-        }
-        source = AudioSource.uri(
-          Uri.parse(track.audioPath),
-          headers: _httpHeaders,
-          tag: finalMediaItem,
-        );
+        return;
       }
 
       // just_audio_web caches the loaded audio source tree by message id and
@@ -805,6 +1140,7 @@ class SoundWaveAudioHandler extends BaseAudioHandler with SeekHandler {
     if (_disposed) return;
     _wasPlayingBeforeInterruption = false;
     _userPausedDuringLoad = true;
+    _resetIdleSlot();
     try {
       await _fadeOutForPause();
       await _player.pause();
@@ -820,6 +1156,7 @@ class SoundWaveAudioHandler extends BaseAudioHandler with SeekHandler {
     _wasPlayingBeforeInterruption = false;
     _userPausedDuringLoad = true;
     _cancelVolumeFade();
+    _resetIdleSlot();
     try {
       await _player.stop();
     } catch (e) {
@@ -907,12 +1244,14 @@ class SoundWaveAudioHandler extends BaseAudioHandler with SeekHandler {
   @override
   Future<void> setRepeatMode(AudioServiceRepeatMode repeatMode) async {
     _repeatMode = repeatMode;
+    _resetIdleSlot();
     playbackState.add(playbackState.value.copyWith(repeatMode: repeatMode));
   }
 
   @override
   Future<void> setShuffleMode(AudioServiceShuffleMode shuffleMode) async {
     _isShuffle = shuffleMode == AudioServiceShuffleMode.all;
+    _resetIdleSlot();
     if (_isShuffle) {
       _resetShuffleIndices();
     }
@@ -972,6 +1311,7 @@ class SoundWaveAudioHandler extends BaseAudioHandler with SeekHandler {
     if (_isShuffle) {
       _extendShuffleIndices();
     }
+    _resetIdleSlot();
     final mediaItems = _currentQueue.map(_toMediaItem).toList();
     queue.add(mediaItems);
     playbackState.add(playbackState.value.copyWith(queueIndex: _currentIndex));
@@ -1002,6 +1342,7 @@ class SoundWaveAudioHandler extends BaseAudioHandler with SeekHandler {
     if (_disposed || _currentQueue.isEmpty) return;
     final current = currentSong;
     if (current == null) return;
+    _resetIdleSlot();
     _currentQueue = [current];
     _currentIndex = 0;
     final mediaItems = _currentQueue.map(_toMediaItem).toList();
@@ -1037,12 +1378,20 @@ class SoundWaveAudioHandler extends BaseAudioHandler with SeekHandler {
   Future<void> _restoreEqualizer() async {
     if (_disposed || !_androidEffectsSupported) return;
 
+    // Both players get the same curve: either of them can be the audible one
+    // after a crossfade, so switching songs must not lose the sound shape.
+    await _applyEqualizer(_slotA);
+    await _applyEqualizer(_slotB);
+  }
+
+  Future<void> _applyEqualizer(_PlayerSlot slot) async {
+    if (_disposed) return;
     try {
       // Effects are part of the player's AudioPipeline and default to disabled.
       // Enable both so they are heard; if the user turned the EQ off, bypass them.
       final enableEffects = _lastEqEnabled && !_batterySaver;
-      await _androidEqualizer.setEnabled(enableEffects);
-      await _loudnessEnhancer.setEnabled(enableEffects);
+      await slot.equalizer.setEnabled(enableEffects);
+      await slot.loudness.setEnabled(enableEffects);
       if (!enableEffects) return;
 
       // Effective band gains: preset curve + dynamic bass-boost emphasis on the low bands (60Hz & 230Hz)
@@ -1051,7 +1400,7 @@ class SoundWaveAudioHandler extends BaseAudioHandler with SeekHandler {
       gains[1] = (gains[1] + _lastBassBoost * 3.0).clamp(-12.0, 12.0);
 
       // Timeout guarded in case parameters completer is waiting on native ExoPlayer audio session
-      final params = await _androidEqualizer.parameters.timeout(
+      final params = await slot.equalizer.parameters.timeout(
         const Duration(milliseconds: 400),
       );
       final count = params.bands.length < gains.length
@@ -1062,11 +1411,24 @@ class SoundWaveAudioHandler extends BaseAudioHandler with SeekHandler {
       }
 
       // Virtualizer -> dynamic presence and loudness boost
-      await _loudnessEnhancer.setTargetGain(
+      await slot.loudness.setTargetGain(
         (_lastVirtualizer * 3.5).clamp(0.0, 5.0),
       );
     } catch (e) {
       debugPrint('Equalizer apply status: $e');
     }
   }
+}
+
+/// One just_audio player together with its own platform effects.
+class _PlayerSlot {
+  _PlayerSlot({
+    required this.player,
+    required this.equalizer,
+    required this.loudness,
+  });
+
+  final AudioPlayer player;
+  final AndroidEqualizer equalizer;
+  final AndroidLoudnessEnhancer loudness;
 }

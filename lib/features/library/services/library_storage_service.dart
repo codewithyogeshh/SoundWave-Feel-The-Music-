@@ -37,6 +37,8 @@ class LibraryStorageService {
   static const String _keySkipSilence = 'sw_skip_silence';
   static const String _keyPlaybackVolume = 'sw_playback_volume';
   static const String _keyAudioFadeMs = 'sw_audio_fade_ms';
+  static const String _keyCrossfadeEnabled = 'sw_crossfade_enabled';
+  static const String _keyCrossfadeMs = 'sw_crossfade_ms';
   static const String _keyDownloadDestination = 'sw_download_destination';
   static const String _keyDownloadQueue = 'sw_download_queue_v1';
   static const String _keyWifiOnlyDownloads = 'sw_wifi_only_downloads';
@@ -490,6 +492,25 @@ class LibraryStorageService {
 
   Future<void> setAudioFadeMs(int value) async {
     await _prefs.setInt(_keyAudioFadeMs, value.clamp(0, 5000));
+  }
+
+  /// Blends the end of one song into the start of the next. On by default.
+  bool getCrossfadeEnabled() {
+    return _prefs.getBool(_keyCrossfadeEnabled) ?? true;
+  }
+
+  Future<void> setCrossfadeEnabled(bool value) async {
+    await _prefs.setBool(_keyCrossfadeEnabled, value);
+  }
+
+  /// Length of the crossfade in milliseconds. 0 keeps the instant handover
+  /// but turns the volume blend off. The shipped default is 4 seconds.
+  int getCrossfadeMs() {
+    return (_prefs.getInt(_keyCrossfadeMs) ?? 4000).clamp(0, 12000);
+  }
+
+  Future<void> setCrossfadeMs(int value) async {
+    await _prefs.setInt(_keyCrossfadeMs, value.clamp(0, 12000));
   }
 
   /// Where downloads go: 'inApp' (SoundWave's own offline store) or 'phone'

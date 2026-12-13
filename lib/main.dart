@@ -44,6 +44,10 @@ Future<void> main() async {
   audioHandler.setFadeDuration(
     Duration(milliseconds: storageService.getAudioFadeMs()),
   );
+  audioHandler.setCrossfade(
+    enabled: storageService.getCrossfadeEnabled(),
+    duration: Duration(milliseconds: storageService.getCrossfadeMs()),
+  );
   OnlineMusicService.highQualityStreams = storageService
       .getHighQualityStreams();
   OnlineMusicService.offlineMode = storageService.getOfflineMode();
