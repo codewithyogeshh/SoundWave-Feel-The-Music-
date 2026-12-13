@@ -64,6 +64,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final offlineMode = ref.watch(offlineModeProvider);
     final audioFade = ref.watch(audioFadeProvider);
     final crossfade = ref.watch(crossfadeProvider);
+    final crossfadeLength = ref.watch(crossfadeLengthProvider);
     final downloadDestination = ref.watch(downloadDestinationProvider);
     final wifiOnlyDownloads = ref.watch(wifiOnlyDownloadsProvider);
     final lyricsCacheCount = storage.getCachedLyricsCount();
@@ -592,7 +593,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 icon: Icons.compare_arrows_rounded,
                 title: 'Crossfade',
                 subtitle: crossfade
-                    ? '4 s blend — the next song starts before this one ends'
+                    ? '${_secondsLabel(crossfadeLength)} blend — the next song '
+                          'starts before this one ends'
                     : 'Off — the next song starts as this one ends',
                 iconColor: currentTheme.highlightColor,
                 value: crossfade,
@@ -602,7 +604,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     PremiumSnackBar(
                       content: Text(
                         val
-                            ? 'Crossfade on — songs blend for 4 seconds'
+                            ? 'Crossfade on — a '
+                                  '${crossfadeLength.inSeconds}-second blend'
                             : 'Crossfade off — songs change instantly',
                       ),
                       duration: const Duration(seconds: 1),
@@ -610,6 +613,17 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   );
                 },
               ),
+              if (crossfade) ...[
+                const SizedBox(height: 10),
+                _buildSettingsTile(
+                  icon: Icons.timelapse_rounded,
+                  title: 'Crossfade Length',
+                  subtitle: '${_secondsLabel(crossfadeLength)} — pick 2, 4, 6 or '
+                      '8 seconds',
+                  iconColor: currentTheme.highlightColor,
+                  onTap: () => _showCrossfadeLengthSheet(currentTheme),
+                ),
+              ],
               const SizedBox(height: 10),
 
               // Android-only: the platform audio effects don't exist on web/iOS.
@@ -1470,6 +1484,115 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                 Icons.check_circle_rounded,
                                 size: 20,
                                 color: activeTheme.highlightColor,
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  );
+                }),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// 2 s, 4 s… — used by the crossfade tiles.
+  String _secondsLabel(Duration duration) => '${duration.inSeconds} s';
+
+  void _showCrossfadeLengthSheet(AppThemeType activeTheme) {
+    final selected = ref.read(crossfadeLengthProvider);
+
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (sheetContext) => SafeArea(
+        child: SingleChildScrollView(
+          child: Container(
+            margin: const EdgeInsets.all(10),
+            padding: const EdgeInsets.fromLTRB(18, 12, 18, 18),
+            decoration: premiumSheetDecoration(activeTheme, radius: 26),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                PremiumSheetHandle(theme: activeTheme),
+                PremiumSheetHeader(
+                  theme: activeTheme,
+                  icon: Icons.timelapse_rounded,
+                  title: 'Crossfade Length',
+                  subtitle: 'How long two songs overlap',
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'A longer blend overlaps the songs more. Short songs always '
+                  'use a shorter blend so they never cut early.',
+                  style: AppTextStyles.subtitle.copyWith(
+                    fontSize: 12,
+                    height: 1.35,
+                    color: Colors.white.withValues(alpha: 0.68),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                ...CrossfadeLengthNotifier.options.map((option) {
+                  final isSelected = option == selected;
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(14),
+                      onTap: () {
+                        HapticFeedback.selectionClick();
+                        ref
+                            .read(crossfadeLengthProvider.notifier)
+                            .setDuration(option);
+                        Navigator.of(sheetContext).pop();
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          PremiumSnackBar(
+                            content: Text(
+                              'Crossfade set to ${_secondsLabel(option)}',
+                            ),
+                            duration: const Duration(seconds: 1),
+                          ),
+                        );
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 12,
+                        ),
+                        decoration: BoxDecoration(
+                          color: isSelected
+                              ? activeTheme.primaryAccent.withValues(alpha: 0.22)
+                              : Colors.white.withValues(alpha: 0.05),
+                          borderRadius: BorderRadius.circular(14),
+                          border: Border.all(
+                            color: isSelected
+                                ? activeTheme.highlightColor.withValues(alpha: 0.7)
+                                : Colors.white.withValues(alpha: 0.1),
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                _secondsLabel(option),
+                                style: TextStyle(
+                                  fontSize: 13.5,
+                                  fontWeight: isSelected
+                                      ? FontWeight.w800
+                                      : FontWeight.w600,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                            if (isSelected)
+                              Icon(
+                                Icons.check_circle_rounded,
+                                color: activeTheme.highlightColor,
+                                size: 18,
                               ),
                           ],
                         ),
