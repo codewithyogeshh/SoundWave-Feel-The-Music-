@@ -7,10 +7,15 @@ class AppBackground extends ConsumerWidget {
   final Widget child;
   final bool showGlow;
 
+  /// Extra layer painted over the theme gradient but below the page content.
+  /// Used by the player to add light taken from the current cover art.
+  final Widget? behind;
+
   const AppBackground({
     super.key,
     required this.child,
     this.showGlow = true,
+    this.behind,
   });
 
   @override
@@ -28,6 +33,7 @@ class AppBackground extends ConsumerWidget {
       ),
       child: Stack(
         children: [
+          if (behind != null) Positioned.fill(child: behind!),
           if (showGlow && !batterySaver) ...[
             // Top-center Theme Glow
             Positioned(

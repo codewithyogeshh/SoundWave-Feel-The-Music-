@@ -2,8 +2,8 @@ import 'dart:io';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:soundwave/core/services/device_artwork_service.dart';
 import 'package:soundwave/core/widgets/premium_loading_indicator.dart';
-import 'package:on_audio_query/on_audio_query.dart';
 import 'package:soundwave/app/theme/app_colors.dart';
 
 class AlbumArtwork extends StatelessWidget {
@@ -370,7 +370,6 @@ class _CachedOnAudioQueryArtwork extends StatefulWidget {
 
 class _CachedOnAudioQueryArtworkState
     extends State<_CachedOnAudioQueryArtwork> {
-  static final Map<String, Uint8List?> _memoryCache = {};
   Uint8List? _bytes;
 
   @override
@@ -388,68 +387,26 @@ class _CachedOnAudioQueryArtworkState
   }
 
   void _loadArtwork() {
-    // 1. Try Song ID in cache
-    if (widget.songId != null) {
-      final songKey = 'song_${widget.songId}';
-      if (_memoryCache.containsKey(songKey)) {
-        _bytes = _memoryCache[songKey];
-        return;
-      }
+    final songId = widget.songId;
+    final albumId = widget.albumId;
+
+    // Artwork that is already loaded is shown at once. The player backdrop
+    // reads the same bytes from this shared cache.
+    final known = DeviceArtworkService.peek(songId: songId, albumId: albumId);
+    if (known != null) {
+      _bytes = known;
+      return;
     }
 
-    // 2. Try Album ID in cache
-    if (widget.albumId != null) {
-      final albumKey = 'album_${widget.albumId}';
-      if (_memoryCache.containsKey(albumKey)) {
-        _bytes = _memoryCache[albumKey];
-        return;
-      }
-    }
-
-    // 3. Query native artwork: Try Song first (ArtworkType.AUDIO), fallback to Album (ArtworkType.ALBUM)
-    if (widget.songId != null) {
-      final songKey = 'song_${widget.songId}';
-      OnAudioQuery()
-          .queryArtwork(
-        widget.songId!,
-        ArtworkType.AUDIO,
-        format: ArtworkFormat.JPEG,
-        size: (widget.size * 2).clamp(120.0, 600.0).toInt(),
-        quality: 85,
-      )
-          .then((data) {
-        if (data != null && data.isNotEmpty) {
-          _memoryCache[songKey] = data;
-          if (mounted) setState(() => _bytes = data);
-        } else if (widget.albumId != null) {
-          _queryAlbumArtwork();
-        }
-      }).catchError((_) {
-        if (widget.albumId != null) _queryAlbumArtwork();
-      });
-    } else if (widget.albumId != null) {
-      _queryAlbumArtwork();
-    }
-  }
-
-  void _queryAlbumArtwork() {
-    if (widget.albumId == null) return;
-    final albumKey = 'album_${widget.albumId}';
-    OnAudioQuery()
-        .queryArtwork(
-      widget.albumId!,
-      ArtworkType.ALBUM,
-      format: ArtworkFormat.JPEG,
-      size: (widget.size * 2).clamp(120.0, 600.0).toInt(),
-      quality: 85,
-    )
-        .then((data) {
-      _memoryCache[albumKey] = data;
-      if (widget.songId != null) {
-        _memoryCache['song_${widget.songId}'] = data;
-      }
-      if (mounted) setState(() => _bytes = data);
-    }).catchError((_) {});
+    DeviceArtworkService.load(
+      songId: songId,
+      albumId: albumId,
+      size: widget.size,
+    ).then((data) {
+      if (!mounted || data == null || data.isEmpty) return;
+      if (widget.songId != songId || widget.albumId != albumId) return;
+      setState(() => _bytes = data);
+    });
   }
 
   @override

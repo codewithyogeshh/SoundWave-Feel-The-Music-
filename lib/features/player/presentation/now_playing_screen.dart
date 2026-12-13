@@ -13,6 +13,7 @@ import 'package:soundwave/app/theme/theme_model.dart';
 import 'package:soundwave/core/utils/duration_formatter.dart';
 import 'package:soundwave/core/widgets/album_artwork.dart';
 import 'package:soundwave/core/widgets/animated_equalizer.dart';
+import 'package:soundwave/core/widgets/artwork_backdrop.dart';
 import 'package:soundwave/core/widgets/app_background.dart';
 import 'package:soundwave/core/widgets/glass_card.dart';
 import 'package:soundwave/core/widgets/premium_dialog.dart';
@@ -66,6 +67,7 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
     final activeTheme = ref.watch(themeProvider);
     final libState = ref.watch(libraryProvider);
     final sleepTimer = ref.watch(sleepTimerProvider);
+    final batterySaver = ref.watch(batterySaverProvider);
     final song = playerState.currentSong;
 
     if (song == null) {
@@ -98,6 +100,13 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
 
     return Scaffold(
       body: AppBackground(
+        // Cover-art light: the player picks up the colours of the song.
+        behind: ArtworkBackdrop(
+          artworkPath: song.artworkPath,
+          songId: song.rawId,
+          albumId: song.albumId,
+          enabled: !batterySaver,
+        ),
         child: SafeArea(
           bottom: true,
           top: true,
