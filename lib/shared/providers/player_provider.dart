@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:just_audio/just_audio.dart';
 import 'package:soundwave/core/constants/sample_music_data.dart';
 import 'package:soundwave/features/online/services/online_music_service.dart';
 import 'package:soundwave/features/player/models/song_model.dart';
@@ -79,6 +80,7 @@ class PlayerNotifier extends Notifier<PlayerState> {
   StreamSubscription? _posSub;
   StreamSubscription? _durSub;
   StreamSubscription? _bufSub;
+  ValueNotifier<AudioPlayer>? _activePlayerNotifier;
   int _playRequestId = 0;
   bool _isDisposed = false;
 
@@ -122,6 +124,7 @@ class PlayerNotifier extends Notifier<PlayerState> {
       unawaited(_flushListenedTime());
       _playbackSub?.cancel();
       _mediaSub?.cancel();
+      _activePlayerNotifier?.removeListener(_bindPlayerStreams);
       _posSub?.cancel();
       _durSub?.cancel();
       _bufSub?.cancel();
@@ -199,24 +202,12 @@ class PlayerNotifier extends Notifier<PlayerState> {
       }
     });
 
-    _posSub = _handler.player.positionStream.listen((pos) {
-      if (_isDisposed) return;
-      _accrueListenedTime(pos);
-      state = state.copyWith(position: pos);
-      _scheduleSessionSave();
-    });
-
-    _durSub = _handler.player.durationStream.listen((dur) {
-      if (_isDisposed) return;
-      if (dur != null) {
-        state = state.copyWith(duration: dur);
-      }
-    });
-
-    _bufSub = _handler.player.bufferedPositionStream.listen((buf) {
-      if (_isDisposed) return;
-      state = state.copyWith(bufferedPosition: buf);
-    });
+    _bindPlayerStreams();
+    // A crossfade moves playback to the other player; follow it, otherwise
+    // the position and duration would freeze on the finished song. The
+    // notifier is kept so dispose does not have to read the provider.
+    _activePlayerNotifier = _handler.activePlayerNotifier;
+    _activePlayerNotifier!.addListener(_bindPlayerStreams);
 
     _mediaSub = _handler.mediaItem.listen((item) {
       if (_isDisposed || item == null) return;
@@ -260,6 +251,36 @@ class PlayerNotifier extends Notifier<PlayerState> {
         _recordHistory(fallback);
         _recordSkipIfNeeded(previousSong, previousPosition, fallback.id);
       }
+    });
+  }
+
+  /// Moves the position/duration/buffer listeners to the player that is now
+  /// making the sound. Called at startup and after every crossfade handover.
+  void _bindPlayerStreams() {
+    if (_isDisposed) return;
+    _posSub?.cancel();
+    _durSub?.cancel();
+    _bufSub?.cancel();
+
+    final player = _handler.player;
+
+    _posSub = player.positionStream.listen((pos) {
+      if (_isDisposed) return;
+      _accrueListenedTime(pos);
+      state = state.copyWith(position: pos);
+      _scheduleSessionSave();
+    });
+
+    _durSub = player.durationStream.listen((dur) {
+      if (_isDisposed) return;
+      if (dur != null) {
+        state = state.copyWith(duration: dur);
+      }
+    });
+
+    _bufSub = player.bufferedPositionStream.listen((buf) {
+      if (_isDisposed) return;
+      state = state.copyWith(bufferedPosition: buf);
     });
   }
 

@@ -206,6 +206,42 @@ class AudioFadeNotifier extends Notifier<Duration> {
   }
 }
 
+/// Blends the end of a song into the start of the next one. The next track is
+/// already loaded when the blend begins, so there is never a silent gap.
+final crossfadeProvider = NotifierProvider<CrossfadeNotifier, bool>(
+  CrossfadeNotifier.new,
+);
+
+class CrossfadeNotifier extends Notifier<bool> {
+  @override
+  bool build() {
+    bool saved = true;
+    try {
+      final storage = ref.read(storageServiceProvider);
+      saved = storage.getCrossfadeEnabled();
+      ref
+          .read(audioHandlerProvider)
+          .setCrossfade(
+            enabled: saved,
+            duration: Duration(milliseconds: storage.getCrossfadeMs()),
+          );
+    } catch (_) {
+      // Storage or the audio engine is not available (isolated tests).
+    }
+    return saved;
+  }
+
+  Future<void> setEnabled(bool value) async {
+    state = value;
+    try {
+      ref.read(audioHandlerProvider).setCrossfade(enabled: value);
+    } catch (_) {}
+    try {
+      await ref.read(storageServiceProvider).setCrossfadeEnabled(value);
+    } catch (_) {}
+  }
+}
+
 /// When on, ExoPlayer (Android) skips silent passages so tracks with long
 /// quiet gaps feel snappier. A no-op on platforms without the effect.
 final skipSilenceProvider =

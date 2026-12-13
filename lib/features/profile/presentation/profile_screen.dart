@@ -63,6 +63,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final highQualityStreams = ref.watch(highQualityStreamProvider);
     final offlineMode = ref.watch(offlineModeProvider);
     final audioFade = ref.watch(audioFadeProvider);
+    final crossfade = ref.watch(crossfadeProvider);
     final downloadDestination = ref.watch(downloadDestinationProvider);
     final wifiOnlyDownloads = ref.watch(wifiOnlyDownloadsProvider);
     final lyricsCacheCount = storage.getCachedLyricsCount();
@@ -584,6 +585,30 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     : '${_fadeLabel(audioFade)} ramp when a song starts or pauses',
                 iconColor: currentTheme.primaryAccent,
                 onTap: () => _showFadeSheet(currentTheme),
+              ),
+              const SizedBox(height: 10),
+
+              _buildSwitchTile(
+                icon: Icons.compare_arrows_rounded,
+                title: 'Crossfade',
+                subtitle: crossfade
+                    ? '4 s blend — the next song starts before this one ends'
+                    : 'Off — the next song starts as this one ends',
+                iconColor: currentTheme.highlightColor,
+                value: crossfade,
+                onChanged: (val) {
+                  ref.read(crossfadeProvider.notifier).setEnabled(val);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    PremiumSnackBar(
+                      content: Text(
+                        val
+                            ? 'Crossfade on — songs blend for 4 seconds'
+                            : 'Crossfade off — songs change instantly',
+                      ),
+                      duration: const Duration(seconds: 1),
+                    ),
+                  );
+                },
               ),
               const SizedBox(height: 10),
 
