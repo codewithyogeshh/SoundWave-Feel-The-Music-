@@ -7,16 +7,16 @@ import 'package:soundwave/app/theme/theme_model.dart';
 import 'package:soundwave/app/widgets/bottom_navigation_bar.dart';
 import 'package:soundwave/core/widgets/app_background.dart';
 import 'package:soundwave/core/widgets/bottom_glass_wash.dart';
+import 'package:soundwave/core/widgets/glass_sheet_surface.dart';
 import 'package:soundwave/core/widgets/gradient_button.dart';
 import 'package:soundwave/core/widgets/premium_dialog.dart';
-import 'package:soundwave/core/widgets/premium_sheet.dart';
+import 'package:soundwave/core/widgets/sheet_backdrop_frost.dart';
 import 'package:soundwave/core/widgets/premium_snackbar.dart';
 import 'package:soundwave/features/explore/presentation/explore_screen.dart';
 import 'package:soundwave/features/home/presentation/home_screen.dart';
 import 'package:soundwave/features/library/presentation/library_screen.dart';
 import 'package:soundwave/features/permissions/services/permission_service.dart';
 import 'package:soundwave/features/player/presentation/mini_player.dart';
-import 'package:soundwave/features/player/services/audio_handler.dart';
 import 'package:soundwave/features/profile/presentation/profile_screen.dart';
 import 'package:soundwave/features/search/presentation/search_screen.dart';
 import 'package:soundwave/shared/providers/library_provider.dart';
@@ -33,7 +33,6 @@ class MainShell extends ConsumerStatefulWidget {
 class _MainShellState extends ConsumerState<MainShell>
     with SingleTickerProviderStateMixin {
   int _currentIndex = 0;
-  SoundWaveAudioHandler? _audioHandler;
 
   /// Plays a short fade-through over the tab stack on every tab change. The
   /// stack itself stays mounted, so scroll positions and player state survive.
@@ -49,27 +48,6 @@ class _MainShellState extends ConsumerState<MainShell>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _checkAndShowFirstTimePermissionDialog();
     });
-    _audioHandler = ref.read(audioHandlerProvider);
-    _audioHandler?.autoPauseReason.addListener(_onAutoPause);
-  }
-
-  void _onAutoPause() {
-    if (!mounted) return;
-    final reason = _audioHandler?.autoPauseReason.value;
-    if (reason == null) return;
-    final message = reason == 'headphones'
-        ? 'Paused: headphones disconnected'
-        : 'Paused: audio interrupted';
-    ScaffoldMessenger.of(context).showSnackBar(
-      PremiumSnackBar(
-        backgroundColor: AppColors.secondaryBackground,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        content: Text(message),
-        duration: const Duration(seconds: 2),
-      ),
-    );
-    _audioHandler?.autoPauseReason.value = null;
   }
 
   Future<void> _checkAndShowFirstTimePermissionDialog() async {
@@ -94,156 +72,167 @@ class _MainShellState extends ConsumerState<MainShell>
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
+      // Blur only the sheet surface. This route skips the shared full screen
+      // frost, so the page behind the permission sheet stays sharp.
+      routeSettings: const RouteSettings(name: kSelfFrostSheetRouteName),
       builder: (ctx) {
-        return Container(
-          margin: const EdgeInsets.all(10),
-          decoration: premiumSheetDecoration(activeTheme, radius: 28),
-          padding: const EdgeInsets.fromLTRB(22, 18, 22, 22),
-          child: SafeArea(
-            top: false,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // Glowing Music Icon
-                Container(
-                  width: 72,
-                  height: 72,
-                  decoration: BoxDecoration(
-                    gradient: activeTheme.primaryGradient,
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: activeTheme.primaryAccent.withValues(alpha: 0.4),
-                        blurRadius: 20,
-                        spreadRadius: 2,
-                      ),
-                    ],
-                  ),
-                  child: const Icon(
-                    Icons.audio_file_rounded,
-                    color: Colors.white,
-                    size: 38,
-                  ),
-                ),
-                const SizedBox(height: 18),
-
-                // Title
-                Text(
-                  'Add Your Phone Music',
-                  textAlign: TextAlign.center,
-                  style: AppTextStyles.cardTitle.copyWith(fontSize: 22),
-                ),
-                const SizedBox(height: 8),
-
-                // Subtitle
-                Text(
-                  'SoundWave needs audio permission to scan and play all downloaded songs stored on your device.',
-                  textAlign: TextAlign.center,
-                  style: AppTextStyles.subtitle.copyWith(
-                    fontSize: 13,
-                    color: AppColors.textSecondary,
-                    height: 1.45,
-                  ),
-                ),
-                const SizedBox(height: 20),
-
-                // Highlights Container
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 12,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.05),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.1),
+        return Padding(
+          padding: const EdgeInsets.all(10),
+          child: GlassSheetSurface(
+            theme: activeTheme,
+            radius: 28,
+            clipRadius: BorderRadius.circular(28),
+            padding: const EdgeInsets.fromLTRB(22, 18, 22, 22),
+            child: SafeArea(
+              top: false,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Glowing Music Icon
+                  Container(
+                    width: 72,
+                    height: 72,
+                    decoration: BoxDecoration(
+                      gradient: activeTheme.primaryGradient,
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: activeTheme.primaryAccent.withValues(
+                            alpha: 0.4,
+                          ),
+                          blurRadius: 20,
+                          spreadRadius: 2,
+                        ),
+                      ],
+                    ),
+                    child: const Icon(
+                      Icons.audio_file_rounded,
+                      color: Colors.white,
+                      size: 38,
                     ),
                   ),
-                  child: Column(
-                    children: [
-                      _buildPermissionFeature(
-                        Icons.folder_open_rounded,
-                        'Scans Download and Music folders automatically',
-                      ),
-                      const SizedBox(height: 10),
-                      _buildPermissionFeature(
-                        Icons.offline_pin_rounded,
-                        '100% offline playback with high-fidelity sound',
-                      ),
-                    ],
+                  const SizedBox(height: 18),
+
+                  // Title
+                  Text(
+                    'Add Your Phone Music',
+                    textAlign: TextAlign.center,
+                    style: AppTextStyles.cardTitle.copyWith(fontSize: 22),
                   ),
-                ),
-                const SizedBox(height: 24),
+                  const SizedBox(height: 8),
 
-                // Primary Action Button
-                GradientButton.pill(
-                  width: double.infinity,
-                  height: 50,
-                  gradient: AppColors.accentGradient,
-                  onPressed: () async {
-                    Navigator.pop(ctx);
-                    final storage = ref.read(storageServiceProvider);
-                    await storage.setPromptedAudioPermission(true);
+                  // Subtitle
+                  Text(
+                    'SoundWave needs audio permission to scan and play all downloaded songs stored on your device.',
+                    textAlign: TextAlign.center,
+                    style: AppTextStyles.subtitle.copyWith(
+                      fontSize: 13,
+                      color: AppColors.textSecondary,
+                      height: 1.45,
+                    ),
+                  ),
+                  const SizedBox(height: 20),
 
-                    final granted =
-                        await PermissionService.requestAudioPermission();
-                    if (granted) {
-                      await ref.read(libraryProvider.notifier).scanLocalMusic();
-                      if (mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          PremiumSnackBar(
-                            backgroundColor: AppColors.secondaryBackground,
-                            behavior: SnackBarBehavior.floating,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
+                  // Highlights Container
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.05),
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.1),
+                      ),
+                    ),
+                    child: Column(
+                      children: [
+                        _buildPermissionFeature(
+                          Icons.folder_open_rounded,
+                          'Scans Download and Music folders automatically',
+                        ),
+                        const SizedBox(height: 10),
+                        _buildPermissionFeature(
+                          Icons.offline_pin_rounded,
+                          '100% offline playback with high-fidelity sound',
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+
+                  // Primary Action Button
+                  GradientButton.pill(
+                    width: double.infinity,
+                    height: 50,
+                    gradient: AppColors.accentGradient,
+                    onPressed: () async {
+                      Navigator.pop(ctx);
+                      final storage = ref.read(storageServiceProvider);
+                      await storage.setPromptedAudioPermission(true);
+
+                      final granted =
+                          await PermissionService.requestAudioPermission();
+                      if (granted) {
+                        await ref
+                            .read(libraryProvider.notifier)
+                            .scanLocalMusic();
+                        if (mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            PremiumSnackBar(
+                              backgroundColor: AppColors.secondaryBackground,
+                              behavior: SnackBarBehavior.floating,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                              content: Row(
+                                children: const [
+                                  Icon(
+                                    Icons.check_circle_rounded,
+                                    color: AppColors.neonBlue,
+                                    size: 20,
+                                  ),
+                                  SizedBox(width: 10),
+                                  Text('Local songs synced to your library!'),
+                                ],
+                              ),
                             ),
-                            content: Row(
-                              children: const [
-                                Icon(
-                                  Icons.check_circle_rounded,
-                                  color: AppColors.neonBlue,
-                                  size: 20,
-                                ),
-                                SizedBox(width: 10),
-                                Text('Local songs synced to your library!'),
-                              ],
+                          );
+                        }
+                      } else {
+                        if (mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            PremiumSnackBar(
+                              backgroundColor: AppColors.secondaryBackground,
+                              behavior: SnackBarBehavior.floating,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                              content: const Text(
+                                'Permission not granted. You can scan anytime from Library.',
+                              ),
                             ),
-                          ),
-                        );
+                          );
+                        }
                       }
-                    } else {
-                      if (mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          PremiumSnackBar(
-                            backgroundColor: AppColors.secondaryBackground,
-                            behavior: SnackBarBehavior.floating,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                            content: const Text(
-                              'Permission not granted. You can scan anytime from Library.',
-                            ),
-                          ),
-                        );
-                      }
-                    }
-                  },
-                  text: 'Allow Permission & Add Songs',
-                  icon: Icons.check_circle_rounded,
-                ),
-                const SizedBox(height: 10),
+                    },
+                    text: 'Allow Permission & Add Songs',
+                    icon: Icons.check_circle_rounded,
+                  ),
+                  const SizedBox(height: 10),
 
-                // Secondary Action Button
-                premiumDialogGhostButton(
-                  label: 'Maybe Later',
-                  onPressed: () async {
-                    Navigator.pop(ctx);
-                    final storage = ref.read(storageServiceProvider);
-                    await storage.setPromptedAudioPermission(true);
-                  },
-                ),
-              ],
+                  // Secondary Action Button
+                  premiumDialogGhostButton(
+                    label: 'Maybe Later',
+                    onPressed: () async {
+                      Navigator.pop(ctx);
+                      final storage = ref.read(storageServiceProvider);
+                      await storage.setPromptedAudioPermission(true);
+                    },
+                  ),
+                ],
+              ),
             ),
           ),
         );
@@ -272,7 +261,6 @@ class _MainShellState extends ConsumerState<MainShell>
 
   @override
   void dispose() {
-    _audioHandler?.autoPauseReason.removeListener(_onAutoPause);
     _tabTransition.dispose();
     super.dispose();
   }
