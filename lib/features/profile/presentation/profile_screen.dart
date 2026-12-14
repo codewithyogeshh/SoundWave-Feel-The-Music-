@@ -595,7 +595,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 subtitle: crossfade
                     ? '${_secondsLabel(crossfadeLength)} blend — the next song '
                           'starts before this one ends'
-                    : 'Off — the next song starts as this one ends',
+                    : 'Off — selected blend '
+                          '${_secondsLabel(crossfadeLength)} (change anytime)',
                 iconColor: currentTheme.highlightColor,
                 value: crossfade,
                 onChanged: (val) {
@@ -613,17 +614,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                   );
                 },
               ),
-              if (crossfade) ...[
-                const SizedBox(height: 10),
-                _buildSettingsTile(
-                  icon: Icons.timelapse_rounded,
-                  title: 'Crossfade Length',
-                  subtitle: '${_secondsLabel(crossfadeLength)} — pick 2, 4, 6 or '
-                      '8 seconds',
-                  iconColor: currentTheme.highlightColor,
-                  onTap: () => _showCrossfadeLengthSheet(currentTheme),
-                ),
-              ],
+              const SizedBox(height: 10),
+              _buildSettingsTile(
+                icon: Icons.timelapse_rounded,
+                title: 'Crossfade Length',
+                subtitle: '${_secondsLabel(crossfadeLength)} — pick 2, 4, 6 or '
+                    '8 seconds',
+                iconColor: currentTheme.highlightColor,
+                onTap: () => _showCrossfadeLengthSheet(currentTheme),
+              ),
               const SizedBox(height: 10),
 
               // Android-only: the platform audio effects don't exist on web/iOS.
