@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:just_audio/just_audio.dart' as ja;
 import 'package:soundwave/app/theme/app_colors.dart';
 import 'package:soundwave/app/theme/text_styles.dart';
 import 'package:soundwave/app/theme/theme_model.dart';
@@ -38,6 +41,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   /// real versionName), so store builds show the right version too.
   String _versionLabel = '';
 
+  /// Short samples played from the crossfade length sheet. This player is
+  /// separate from the music engine so a preview never changes the queue.
+  ja.AudioPlayer? _crossfadePreviewPlayer;
+  StreamSubscription<ja.PlayerState>? _crossfadePreviewSub;
+  final ValueNotifier<int?> _previewingCrossfadeSeconds = ValueNotifier<int?>(
+    null,
+  );
+  bool _previewPausedMain = false;
+
   @override
   void initState() {
     super.initState();
@@ -45,6 +57,14 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       if (!mounted || version == null) return;
       setState(() => _versionLabel = ' v$version');
     });
+  }
+
+  @override
+  void dispose() {
+    _crossfadePreviewSub?.cancel();
+    _crossfadePreviewPlayer?.dispose();
+    _previewingCrossfadeSeconds.dispose();
+    super.dispose();
   }
 
   @override
@@ -1574,6 +1594,58 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     return 'Current song: full ${_secondsLabel(preferred)} blend.';
   }
 
+  Future<void> _toggleCrossfadePreview(Duration option) async {
+    final seconds = option.inSeconds;
+    final player = _crossfadePreviewPlayer ??= ja.AudioPlayer();
+    _crossfadePreviewSub ??= player.playerStateStream.listen((state) {
+      if (state.processingState == ja.ProcessingState.completed) {
+        unawaited(_finishCrossfadePreview());
+      }
+    });
+
+    if (_previewingCrossfadeSeconds.value == seconds) {
+      await _finishCrossfadePreview();
+      return;
+    }
+
+    _previewingCrossfadeSeconds.value = seconds;
+    try {
+      // Pause the main song so only the sample is audible.
+      if (!_previewPausedMain && mounted && ref.read(playerProvider).isPlaying) {
+        _previewPausedMain = true;
+        await ref.read(playerProvider.notifier).pause();
+      }
+      await player.stop();
+      await player.setAsset('assets/audio/crossfade_preview_${seconds}s.wav');
+      if (_previewingCrossfadeSeconds.value != seconds) return;
+      await player.play();
+    } catch (_) {
+      if (_previewingCrossfadeSeconds.value == seconds) {
+        _previewingCrossfadeSeconds.value = null;
+        await _resumeMainAfterPreview();
+      }
+    }
+  }
+
+  Future<void> _finishCrossfadePreview() async {
+    _previewingCrossfadeSeconds.value = null;
+    try {
+      await _crossfadePreviewPlayer?.stop();
+    } catch (_) {}
+    await _resumeMainAfterPreview();
+  }
+
+  Future<void> _resumeMainAfterPreview() async {
+    if (!_previewPausedMain) return;
+    _previewPausedMain = false;
+    if (!mounted) return;
+    try {
+      if (!ref.read(playerProvider).isPlaying) {
+        await ref.read(playerProvider.notifier).togglePlayPause();
+      }
+    } catch (_) {}
+  }
+
   void _showCrossfadeLengthSheet(
     AppThemeType activeTheme, {
     required Duration trackLength,
@@ -1632,6 +1704,28 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     ),
                   ),
                 ],
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Icon(
+                      Icons.headphones_rounded,
+                      size: 14,
+                      color: activeTheme.highlightColor,
+                    ),
+                    const SizedBox(width: 6),
+                    Expanded(
+                      child: Text(
+                        'Tap the play button on any option to hear a short '
+                        'preview of that blend.',
+                        style: AppTextStyles.subtitle.copyWith(
+                          fontSize: 11.5,
+                          height: 1.3,
+                          color: Colors.white.withValues(alpha: 0.62),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
                 const SizedBox(height: 14),
                 ...CrossfadeLengthNotifier.options.map((option) {
                   final isSelected = option == selected;
@@ -1684,6 +1778,56 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                                 ),
                               ),
                             ),
+                            ValueListenableBuilder<int?>(
+                              valueListenable: _previewingCrossfadeSeconds,
+                              builder: (context, playingSeconds, _) {
+                                final isPlaying =
+                                    playingSeconds == option.inSeconds;
+                                return Padding(
+                                  padding: const EdgeInsets.only(right: 6),
+                                  child: Material(
+                                    color: Colors.transparent,
+                                    shape: const CircleBorder(),
+                                    child: InkResponse(
+                                      radius: 22,
+                                      onTap: () {
+                                        HapticFeedback.selectionClick();
+                                        _toggleCrossfadePreview(option);
+                                      },
+                                      child: Container(
+                                        width: 34,
+                                        height: 34,
+                                        decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          color: isPlaying
+                                              ? activeTheme.primaryAccent
+                                                  .withValues(alpha: 0.28)
+                                              : Colors.white.withValues(
+                                                  alpha: 0.08,
+                                                ),
+                                          border: Border.all(
+                                            color: isPlaying
+                                                ? activeTheme.highlightColor
+                                                : Colors.white.withValues(
+                                                    alpha: 0.18,
+                                                  ),
+                                          ),
+                                        ),
+                                        child: Icon(
+                                          isPlaying
+                                              ? Icons.stop_rounded
+                                              : Icons.play_arrow_rounded,
+                                          size: 19,
+                                          color: isPlaying
+                                              ? activeTheme.highlightColor
+                                              : Colors.white,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
                             if (isSelected)
                               Icon(
                                 Icons.check_circle_rounded,
@@ -1701,7 +1845,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           ),
         ),
       ),
-    );
+    ).whenComplete(() {
+      unawaited(_finishCrossfadePreview());
+    });
   }
 
   void _showFadeSheet(AppThemeType activeTheme) {
