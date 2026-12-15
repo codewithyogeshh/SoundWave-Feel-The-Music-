@@ -16,6 +16,7 @@ import 'package:soundwave/features/online/services/download_service.dart';
 import 'package:soundwave/features/profile/services/app_share_service.dart';
 import 'package:soundwave/features/player/models/song_model.dart';
 import 'package:soundwave/features/player/services/equalizer_service.dart';
+import 'package:soundwave/features/player/utils/crossfade_policy.dart';
 import 'package:soundwave/features/update/services/update_service.dart';
 import 'package:soundwave/shared/providers/library_provider.dart';
 import 'package:soundwave/shared/providers/playback_prefs_provider.dart';
@@ -65,6 +66,19 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final audioFade = ref.watch(audioFadeProvider);
     final crossfade = ref.watch(crossfadeProvider);
     final crossfadeLength = ref.watch(crossfadeLengthProvider);
+    final currentTrackLength = ref.watch(
+      playerProvider.select((state) {
+        final live = state.duration;
+        return live > Duration.zero
+            ? live
+            : (state.currentSong?.duration ?? Duration.zero);
+      }),
+    );
+    final effectiveCrossfade = CrossfadePolicy.effectiveLength(
+      preferred: crossfadeLength,
+      trackLength: currentTrackLength,
+      enabled: crossfade,
+    );
     final downloadDestination = ref.watch(downloadDestinationProvider);
     final wifiOnlyDownloads = ref.watch(wifiOnlyDownloadsProvider);
     final lyricsCacheCount = storage.getCachedLyricsCount();
@@ -592,11 +606,12 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               _buildSwitchTile(
                 icon: Icons.compare_arrows_rounded,
                 title: 'Crossfade',
-                subtitle: crossfade
-                    ? '${_secondsLabel(crossfadeLength)} blend — the next song '
-                          'starts before this one ends'
-                    : 'Off — selected blend '
-                          '${_secondsLabel(crossfadeLength)} (change anytime)',
+                subtitle: _crossfadeSubtitles(
+                  enabled: crossfade,
+                  preferred: crossfadeLength,
+                  effective: effectiveCrossfade,
+                  trackLength: currentTrackLength,
+                ),
                 iconColor: currentTheme.highlightColor,
                 value: crossfade,
                 onChanged: (val) {
@@ -618,10 +633,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
               _buildSettingsTile(
                 icon: Icons.timelapse_rounded,
                 title: 'Crossfade Length',
-                subtitle: '${_secondsLabel(crossfadeLength)} — pick 2, 4, 6 or '
-                    '8 seconds',
+                subtitle: _crossfadeLengthTileSubtitle(
+                  preferred: crossfadeLength,
+                  effective: effectiveCrossfade,
+                ),
                 iconColor: currentTheme.highlightColor,
-                onTap: () => _showCrossfadeLengthSheet(currentTheme),
+                onTap: () => _showCrossfadeLengthSheet(
+                  currentTheme,
+                  trackLength: currentTrackLength,
+                ),
               ),
               const SizedBox(height: 10),
 
@@ -1501,8 +1521,68 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   /// 2 s, 4 s… — used by the crossfade tiles.
   String _secondsLabel(Duration duration) => '${duration.inSeconds} s';
 
-  void _showCrossfadeLengthSheet(AppThemeType activeTheme) {
+  String _crossfadeSubtitles({
+    required bool enabled,
+    required Duration preferred,
+    required Duration effective,
+    required Duration trackLength,
+  }) {
+    final selected = _secondsLabel(preferred);
+    if (!enabled) {
+      return 'Off — selected blend $selected (change anytime)';
+    }
+    if (trackLength > Duration.zero &&
+        trackLength < CrossfadePolicy.minimumTrackLength) {
+      return '$selected blend — this short song changes without a blend';
+    }
+    if (effective > Duration.zero && effective < preferred) {
+      return '$selected blend — this song uses ${_secondsLabel(effective)} '
+          'so it does not cut early';
+    }
+    return '$selected blend — the next song starts before this one ends';
+  }
+
+  String _crossfadeLengthTileSubtitle({
+    required Duration preferred,
+    required Duration effective,
+  }) {
+    final selected = _secondsLabel(preferred);
+    if (effective > Duration.zero && effective < preferred) {
+      return '$selected — this song uses ${_secondsLabel(effective)}';
+    }
+    return '$selected — pick 2, 4, 6 or 8 seconds';
+  }
+
+  String _crossfadeSheetNote({
+    required bool enabled,
+    required Duration preferred,
+    required Duration effective,
+    required Duration trackLength,
+  }) {
+    if (!enabled) {
+      return 'Crossfade is off — this length will be used when you turn it on.';
+    }
+    if (trackLength < CrossfadePolicy.minimumTrackLength) {
+      return 'Current song is under '
+          '${CrossfadePolicy.minimumTrackLength.inSeconds} s, so it changes '
+          'without a blend.';
+    }
+    if (effective > Duration.zero && effective < preferred) {
+      return 'Current song: ${_secondsLabel(effective)} blend '
+          '(shorter so it never cuts early).';
+    }
+    return 'Current song: full ${_secondsLabel(preferred)} blend.';
+  }
+
+  void _showCrossfadeLengthSheet(
+    AppThemeType activeTheme, {
+    required Duration trackLength,
+  }) {
     final selected = ref.read(crossfadeLengthProvider);
+    final effective = CrossfadePolicy.effectiveLength(
+      preferred: selected,
+      trackLength: trackLength,
+    );
 
     showModalBottomSheet<void>(
       context: context,
@@ -1535,6 +1615,23 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                     color: Colors.white.withValues(alpha: 0.68),
                   ),
                 ),
+                if (trackLength > Duration.zero) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    _crossfadeSheetNote(
+                      enabled: ref.read(crossfadeProvider),
+                      preferred: selected,
+                      effective: effective,
+                      trackLength: trackLength,
+                    ),
+                    style: AppTextStyles.subtitle.copyWith(
+                      fontSize: 12,
+                      height: 1.35,
+                      fontWeight: FontWeight.w700,
+                      color: activeTheme.highlightColor.withValues(alpha: 0.9),
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 14),
                 ...CrossfadeLengthNotifier.options.map((option) {
                   final isSelected = option == selected;

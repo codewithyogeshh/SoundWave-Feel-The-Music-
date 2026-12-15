@@ -595,6 +595,8 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
                     ),
                   ),
                 ),
+                const SizedBox(width: 6),
+                _buildCrossfadeChip(context, activeTheme),
               ],
               ),
             ),
@@ -703,6 +705,64 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
           ],
         ),
       ],
+      ),
+    );
+  }
+
+  /// Quick crossfade pill in the player header. Tap turns it on or off;
+  /// long press opens the length picker.
+  Widget _buildCrossfadeChip(BuildContext context, AppThemeType activeTheme) {
+    final enabled = ref.watch(crossfadeProvider);
+    final length = ref.watch(crossfadeLengthProvider);
+    return Tooltip(
+      message: 'Crossfade: tap to turn on or off, long press for length',
+      child: GestureDetector(
+        onTap: () {
+          HapticFeedback.selectionClick();
+          ref.read(crossfadeProvider.notifier).setEnabled(!enabled);
+        },
+        onLongPress: () {
+          HapticFeedback.selectionClick();
+          _showCrossfadeSheet(context, activeTheme);
+        },
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+          decoration: BoxDecoration(
+            color: enabled
+                ? activeTheme.primaryAccent.withValues(alpha: 0.2)
+                : Colors.white.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(8),
+            border: enabled
+                ? Border.all(
+                    color: activeTheme.primaryAccent.withValues(alpha: 0.45),
+                    width: 0.8,
+                  )
+                : null,
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.compare_arrows_rounded,
+                size: 11,
+                color: enabled
+                    ? activeTheme.primaryAccent
+                    : AppColors.textMuted,
+              ),
+              const SizedBox(width: 3),
+              Text(
+                enabled ? '${length.inSeconds}s' : 'Off',
+                style: TextStyle(
+                  color: enabled
+                      ? activeTheme.primaryAccent
+                      : AppColors.textMuted,
+                  fontSize: 10,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -2486,6 +2546,11 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
     final currentSpeed = ref.read(playerProvider).playbackSpeed;
     final speedLabel =
         '${currentSpeed.toStringAsFixed(currentSpeed % 1 == 0 ? 0 : 2)}x speed';
+    final crossfadeEnabled = ref.read(crossfadeProvider);
+    final crossfadeLength = ref.read(crossfadeLengthProvider);
+    final crossfadeLabel = crossfadeEnabled
+        ? 'On — ${crossfadeLength.inSeconds} s blend'
+        : 'Off — selected ${crossfadeLength.inSeconds} s';
 
     showModalBottomSheet(
       context: context,
@@ -2532,6 +2597,17 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
               ),
               PremiumSheetRow(
                 theme: activeTheme,
+                icon: Icons.compare_arrows_rounded,
+                accent: activeTheme.highlightColor,
+                title: 'Crossfade',
+                subtitle: crossfadeLabel,
+                onTap: () {
+                  Navigator.pop(ctx);
+                  _showCrossfadeSheet(context, activeTheme);
+                },
+              ),
+              PremiumSheetRow(
+                theme: activeTheme,
                 icon: Icons.timer_outlined,
                 title: 'Sleep Timer & Fade-Out',
                 subtitle: sleepTimer.isActive
@@ -2559,6 +2635,121 @@ class _NowPlayingScreenState extends ConsumerState<NowPlayingScreen> {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  void _showCrossfadeSheet(
+    BuildContext context,
+    AppThemeType activeTheme,
+  ) {
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (sheetContext) => Consumer(
+        builder: (context, ref, _) {
+          final enabled = ref.watch(crossfadeProvider);
+          final selected = ref.watch(crossfadeLengthProvider);
+          return SafeArea(
+            child: SingleChildScrollView(
+              child: Container(
+                margin: const EdgeInsets.all(10),
+                padding: const EdgeInsets.fromLTRB(18, 12, 18, 18),
+                decoration: premiumSheetDecoration(activeTheme, radius: 26),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    PremiumSheetHandle(theme: activeTheme),
+                    PremiumSheetHeader(
+                      theme: activeTheme,
+                      icon: Icons.compare_arrows_rounded,
+                      title: 'Crossfade',
+                      subtitle: 'Blend the end of one song into the next',
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                enabled ? 'On' : 'Off',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                enabled
+                                    ? 'Next song blends in over '
+                                          '${selected.inSeconds} s'
+                                    : 'Songs change instantly — selected '
+                                          '${selected.inSeconds} s',
+                                style: AppTextStyles.subtitle.copyWith(
+                                  fontSize: 11.5,
+                                  color: Colors.white.withValues(alpha: 0.68),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        Switch(
+                          value: enabled,
+                          activeThumbColor: activeTheme.highlightColor,
+                          activeTrackColor: activeTheme.primaryAccent,
+                          inactiveThumbColor: Colors.white.withValues(
+                            alpha: 0.7,
+                          ),
+                          inactiveTrackColor: Colors.white.withValues(
+                            alpha: 0.18,
+                          ),
+                          onChanged: (value) {
+                            HapticFeedback.selectionClick();
+                            ref
+                                .read(crossfadeProvider.notifier)
+                                .setEnabled(value);
+                          },
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      'Blend length',
+                      style: AppTextStyles.subtitle.copyWith(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white.withValues(alpha: 0.72),
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: CrossfadeLengthNotifier.options.map((option) {
+                        return premiumChoiceChip(
+                          theme: activeTheme,
+                          label: '${option.inSeconds} s',
+                          selected: option == selected,
+                          onTap: () {
+                            HapticFeedback.selectionClick();
+                            ref
+                                .read(crossfadeLengthProvider.notifier)
+                                .setDuration(option);
+                          },
+                        );
+                      }).toList(),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
       ),
     );
   }

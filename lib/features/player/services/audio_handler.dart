@@ -9,6 +9,7 @@ import 'package:flutter/services.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:soundwave/features/online/services/online_music_service.dart';
 import 'package:soundwave/features/player/models/song_model.dart';
+import 'package:soundwave/features/player/utils/crossfade_policy.dart';
 
 Future<SoundWaveAudioHandler> initAudioService() async {
   return await AudioService.init(
@@ -176,7 +177,6 @@ class SoundWaveAudioHandler extends BaseAudioHandler with SeekHandler {
   // handover stays. Repeat-one and tracks under 30 s never crossfade.
   bool _crossfadeEnabled = true;
   Duration _crossfadeDuration = const Duration(seconds: 4);
-  static const Duration _crossfadeMinimumTrack = Duration(seconds: 30);
 
   SongModel? _preparedSong;
   int _preparedIndex = -1;
@@ -588,6 +588,11 @@ class SoundWaveAudioHandler extends BaseAudioHandler with SeekHandler {
       final ms = duration.inMilliseconds.clamp(0, 12000);
       _crossfadeDuration = Duration(milliseconds: ms);
     }
+    // Turning crossfade off during a running blend stops it at once. The song
+    // fading in stays audible at the listener's volume.
+    if (!_crossfadeEnabled && _crossfading) {
+      unawaited(_settleCrossfade());
+    }
   }
 
   bool get crossfadeEnabled => _crossfadeEnabled;
@@ -638,12 +643,11 @@ class SoundWaveAudioHandler extends BaseAudioHandler with SeekHandler {
   /// How long the blend lasts for a track of [trackLength]: never longer than
   /// a third of the song, and off below 300 ms.
   Duration _crossfadeLengthFor(Duration trackLength) {
-    if (!_crossfadeEnabled) return Duration.zero;
-    var ms = _crossfadeDuration.inMilliseconds;
-    final cap = trackLength.inMilliseconds ~/ 3;
-    if (ms > cap) ms = cap;
-    if (ms < 300) return Duration.zero;
-    return Duration(milliseconds: ms);
+    return CrossfadePolicy.effectiveLength(
+      preferred: _crossfadeDuration,
+      trackLength: trackLength,
+      enabled: _crossfadeEnabled,
+    );
   }
 
   /// Runs on every position tick: loads the next song early and starts the
@@ -669,9 +673,7 @@ class SoundWaveAudioHandler extends BaseAudioHandler with SeekHandler {
     final remaining = trackLength - position;
     if (remaining <= Duration.zero) return;
 
-    final fadeLength = trackLength < _crossfadeMinimumTrack
-        ? Duration.zero
-        : _crossfadeLengthFor(trackLength);
+    final fadeLength = _crossfadeLengthFor(trackLength);
 
     if (_preparedReady && _preparedIndex == nextIndex) {
       if (fadeLength > Duration.zero && remaining <= fadeLength) {
