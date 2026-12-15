@@ -17,6 +17,7 @@ import 'package:soundwave/features/home/presentation/home_screen.dart';
 import 'package:soundwave/features/library/presentation/library_screen.dart';
 import 'package:soundwave/features/permissions/services/permission_service.dart';
 import 'package:soundwave/features/player/presentation/mini_player.dart';
+import 'package:soundwave/features/player/services/audio_handler.dart';
 import 'package:soundwave/features/profile/presentation/profile_screen.dart';
 import 'package:soundwave/features/search/presentation/search_screen.dart';
 import 'package:soundwave/shared/providers/library_provider.dart';
@@ -33,6 +34,7 @@ class MainShell extends ConsumerStatefulWidget {
 class _MainShellState extends ConsumerState<MainShell>
     with SingleTickerProviderStateMixin {
   int _currentIndex = 0;
+  SoundWaveAudioHandler? _audioHandler;
 
   /// Plays a short fade-through over the tab stack on every tab change. The
   /// stack itself stays mounted, so scroll positions and player state survive.
@@ -48,6 +50,27 @@ class _MainShellState extends ConsumerState<MainShell>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _checkAndShowFirstTimePermissionDialog();
     });
+    _audioHandler = ref.read(audioHandlerProvider);
+    _audioHandler?.autoPauseReason.addListener(_onAutoPause);
+  }
+
+  void _onAutoPause() {
+    if (!mounted) return;
+    final reason = _audioHandler?.autoPauseReason.value;
+    if (reason == null) return;
+    final message = reason == 'headphones'
+        ? 'Paused: headphones disconnected'
+        : 'Paused: audio interrupted';
+    ScaffoldMessenger.of(context).showSnackBar(
+      PremiumSnackBar(
+        backgroundColor: AppColors.secondaryBackground,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        content: Text(message),
+        duration: const Duration(seconds: 2),
+      ),
+    );
+    _audioHandler?.autoPauseReason.value = null;
   }
 
   Future<void> _checkAndShowFirstTimePermissionDialog() async {
@@ -261,6 +284,7 @@ class _MainShellState extends ConsumerState<MainShell>
 
   @override
   void dispose() {
+    _audioHandler?.autoPauseReason.removeListener(_onAutoPause);
     _tabTransition.dispose();
     super.dispose();
   }
